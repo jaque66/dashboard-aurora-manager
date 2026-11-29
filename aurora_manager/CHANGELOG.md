@@ -3,19 +3,19 @@
 ## 3.8.1 – 2026-11-29
 
 **PL**
-- Wygaszacz przejmuje tło i styl każdego motywu Pulse (Świąteczny, Matrix, Jarvis, Vice City, pory roku, Kosmos, Zorza, Głębia, Hologram, Strumienie, Tech 3D, Material You); pogodowe tło zostaje tylko w motywie Standardowym.
+- Wygaszacz: kafelki z powiadomieniami przejmują styl wybranego motywu Pulse (także Material You i jego kolorystykę); pogodowe tło i animacje zostają bez zmian.
 
 **EN**
-- The screensaver adopts the background and style of every Pulse theme (Christmas, Matrix, Jarvis, Vice City, seasons, Space, Aurora, Deep, Hologram, Streams, Tech 3D, Material You); the weather background stays only in the Standard theme.
+- Screensaver: the notification tiles adopt the style of the selected Pulse theme (including Material You and its colour variant); the weather background and animations are unchanged.
 
 ## 3.8.0 – 2026-11-29
 
 **PL**
-- Wygaszacz w motywie Material You ma teraz własny wygląd (płaskie tło, tonalne kafelki, zegar bez poświaty) i używa wybranej kolorystyki.
+- Wygaszacz w motywie Material You: tonalne kafelki w wybranej kolorystyce.
 - Material You: 11 wersji kolorystycznych (dodane: błękitny, żółty, czerwony, indygo, grafit).
 
 **EN**
-- The screensaver in the Material You theme now has its own look (flat background, tonal tiles, clock without glow) and uses the chosen colour variant.
+- Screensaver in the Material You theme: tonal tiles in the chosen colour variant.
 - Material You: 11 colour variants (added: cyan, yellow, red, indigo, graphite).
 
 ## 3.7.1 – 2026-11-29
