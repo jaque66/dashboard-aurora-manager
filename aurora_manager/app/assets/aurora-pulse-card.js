@@ -1306,9 +1306,9 @@ ha-icon { --mdc-icon-size: 22px; }
 /* ustawienia: progi klimatu */
 .thr { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); } .thr span { flex: 1; font-size: 14px; } .thr b { min-width: 64px; text-align: center; font-size: 17px; font-weight: 600; } .thr button { width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; padding: 0 0 3px; font-size: 24px; line-height: 1; font-family: Roboto, sans-serif; }
 /* telefon: kafelki Teraz / Szkola / Pokoje "zespolone z tlem" - przezroczyste, delikatnie podbarwione, bez ciezkiego cienia i ramki */
-#root .chip.gl, #root .rm.gl { background: linear-gradient(145deg, color-mix(in srgb, var(--cc, var(--rc, #7aa2ff)) 9%, rgba(255,255,255,.14)), rgba(255,255,255,.04)) !important; border: 1px solid rgba(255,255,255,.17) !important; box-shadow: 0 10px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.18) !important; }   /* standard: kafelki jak kafelek pogody (.gl) */
+#root .chip.gl, #root .rm.gl { background: linear-gradient(145deg, color-mix(in srgb, var(--cc, var(--rc, #7aa2ff)) 9%, rgba(255,255,255,.14)), rgba(255,255,255,.04)) !important; border: 1px solid rgba(255,255,255,.17) !important; box-shadow: 0 4px 14px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.18) !important; }   /* standard: kafelki jak kafelek pogody (.gl); lekki cien, zeby nie zlewal sie w ciemne plamy */
 #root .chip.gl.hot { border-color: color-mix(in srgb, var(--cc, #ffb340) 55%, transparent) !important; }
-#root .rm.gl::before { opacity: .32; }
+#root .rm.gl::before { display: none; }   /* bez kolorowych plam w rogu kafelkow pokoi */
 /* telefon: przewijanie - animacje w tle wstrzymane, warstwy kafelkow izolowane (bez glicza pulsu i kafelkow pod spodem) */
 #root.scr *, #root.scr *::before, #root.scr *::after { animation-play-state: paused !important; }
 #root .rm::before { animation: none !important; }
