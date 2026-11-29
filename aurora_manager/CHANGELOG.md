@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.8.2 – 2026-11-29
+
+**PL**
+- Material You: ikona świateł w doku podświetla się na żółto, gdy świeci się jakieś światło (jak w pozostałych motywach).
+
+**EN**
+- Material You: the lights icon in the dock is highlighted in yellow when any light is on (like in the other themes).
+
 ## 3.8.1 – 2026-11-29
 
 **PL**
