@@ -1633,9 +1633,16 @@ ${MD_VARS_CSS}
 #root.tb #rmn { left: 104px; right: auto; width: 380px; bottom: 20px; max-height: 80%; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
-/* kontur pokoju w kafelku: tablet i telefon; mocniej swieci, gdy ktos jest w pokoju lub swieci sie swiatlo */
-.rm .art { position: absolute; right: -10px; top: -10px; --mdc-icon-size: 80px; width: 80px; height: 80px; color: var(--rc); opacity: .14; pointer-events: none; z-index: -1; transform: rotate(-8deg); transition: opacity .4s, filter .4s; }
-.rm.act .art { opacity: .34; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); }
+/* kontur pokoju w kafelku (ikona cienka kreska, 0,5 px, 120%, widocznosc 30%) i znacznik obecnosci w miejscu dawnej ikony */
+.rm .art { position: absolute; top: -17px; right: -17px; width: 115px; height: 115px; color: var(--rc); fill: none; stroke: currentColor; stroke-width: .5px; stroke-linecap: round; stroke-linejoin: round; opacity: .3; transform: rotate(-8deg); pointer-events: none; z-index: -1; transition: opacity .4s, filter .4s; }
+.rm .art * { vector-effect: non-scaling-stroke; }
+.rm.act .art { opacity: .66; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rc) 65%, transparent)); }
+.rm .mk { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); transition: background .3s, box-shadow .3s, border-color .3s; }
+.rm .mk i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.rm.po .mk { background: rgba(63,224,165,.16); border-color: rgba(63,224,165,.55); box-shadow: 0 0 14px rgba(63,224,165,.35); }
+.rm.po .mk i { background: #3fe0a5; box-shadow: 0 0 8px #3fe0a5; }
+#root.tb .rm .art { width: 84px; height: 84px; top: -10px; right: -8px; }
+
 /* telefon: wieksze kafelki pokojow (2 kolumny, wyzsze, wieksze napisy i ikony) */
 #root.tb .rm .art { --mdc-icon-size: 64px; width: 64px; height: 64px; right: -6px; top: -8px; }
 #root:not(.tb) .rooms { gap: 12px; }
@@ -1644,7 +1651,8 @@ ${MD_VARS_CSS}
 #root:not(.tb) .rm .ri { width: 44px; height: 44px; } #root:not(.tb) .rm .ri ha-icon { --mdc-icon-size: 24px; }
 #root:not(.tb) .rm .rn { font-size: 16.5px; }
 #root:not(.tb) .rm .rv { margin-top: auto; padding: 14px 0 0; gap: 8px; } #root:not(.tb) .rm .rv b { font-size: 31px; } #root:not(.tb) .rm .rv b em { font-size: 14px; } #root:not(.tb) .rm .rv span { font-size: 16px; }
-#root:not(.tb) .rm .art { --mdc-icon-size: 92px; width: 92px; height: 92px; right: -14px; top: -14px; }
+#root:not(.tb) .rm .mk { width: 44px; height: 44px; }
+#root:not(.tb) .rm.nomk .rh { grid-template-columns: minmax(0, 1fr); }
 #root:not(.tb) .rm .lbi { right: 48px; bottom: 14px; --mdc-icon-size: 22px; } #root:not(.tb) .rm .atb { right: 12px; bottom: 12px; width: 30px; height: 30px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
 @media (min-width: 1500px) and (min-height: 760px) {   /* desktop: caly interfejs powiekszony (zoom) i wysrodkowany; blok dock + 3 kolumny ma max ok. 1520 px (w jednostkach po powiekszeniu) */
@@ -1755,8 +1763,29 @@ const PULSE_VIEWS = {
   ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
 };
 
-/* kontur pokoju w kafelku: duza, przycieta w rogu ikona pomieszczenia (tlo, nie zaslania wartosci) */
-const roomArt = (r) => `<ha-icon class="art" icon="${esc(r.icon || 'mdi:home')}"></ha-icon>`;
+/* kontur pokoju w kafelku: ikona pomieszczenia rysowana cienka kreska w rogu (dobierana wg nazwy / ikony pokoju) */
+const ROOM_LINE = {
+  living: '<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3 12.5A1.5 1.5 0 0 1 6.5 12v2h11v-2A1.5 1.5 0 0 1 21 12.5V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M6 18v2M18 18v2"/>',
+  kitchen: '<path d="M7 14.5A3.5 3.5 0 0 1 6.5 8 4 4 0 0 1 12 5a4 4 0 0 1 5.5 3 3.5 3.5 0 0 1-.5 6.5V19H7z"/><path d="M7 16.5h10"/>',
+  bath: '<path d="M6 21V8a4 4 0 0 1 4-4h3"/><path d="M13 4.5a6.5 6.5 0 0 1 6.5 6.5H13z"/><path d="M14 14.5V16M17 14.5V16M11 14.5V16M15.5 18.5V20M12.5 18.5V20M18.5 18.5V20"/>',
+  hall: '<rect x="6" y="3" width="12" height="18" rx="1.2"/><circle cx="15" cy="12.5" r=".9"/><path d="M3 21h18"/>',
+  kid: '<path d="M12 21v-8"/><path d="M7.5 5.5c0 4 1.7 7.5 4.5 7.5s4.5-3.5 4.5-7.5l-2.5 2L12 4 10 7.5z"/><path d="M12 18c-3 0-4.5-1.5-4.5-3.5M12 17c2.8 0 4.5-1.5 4.5-3.5"/>',
+  game: '<path d="M7 8h10a4.5 4.5 0 0 1 4.3 3.2l.8 3A2.7 2.7 0 0 1 17.5 16.5L16 15H8l-1.5 1.5A2.7 2.7 0 0 1 1.9 14.2l.8-3A4.5 4.5 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11" r=".8"/><circle cx="17.5" cy="13" r=".8"/>',
+  bed: '<path d="M3 19V6M3 15h18v4M21 15v-2.500A3.500 3.500 0 0 0 17.500 9H11v6"/><circle cx="7" cy="11" r="2"/>',
+  office: '<rect x="3" y="14" width="18" height="2.500" rx="1"/><path d="M5 16.500V21M19 16.500V21"/><rect x="7" y="4" width="10" height="7" rx="1"/><path d="M12 11v3"/>',
+  generic: '<path d="M4 11.500 12 4l8 7.500"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'
+};
+const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r.icon || '';
+  if (/kuch|kitchen/i.test(sx) || /chef|stove|silverware|pot-steam|fridge/.test(ic)) return 'kitchen';
+  if (/łazien|lazien|wc|toalet|bath/i.test(sx) || /shower|bathtub|toilet/.test(ic)) return 'bath';
+  if (/przedpok|korytarz|hall|wejści|wejsci|sień|sien/i.test(sx) || /door/.test(ic)) return 'hall';
+  if (/salon|living|jadal|dzienn/i.test(sx) || /sofa|couch|television/.test(ic)) return 'living';
+  if (/sypial|bedroom/i.test(sx) || /(^|:)bed/.test(ic)) return 'bed';
+  if (/biur|gabinet|office|pracow/i.test(sx) || /desk|laptop|monitor/.test(ic)) return 'office';
+  if (/controller|gamepad/.test(ic)) return 'game';
+  if (/pok[oó]j|room|dzieci|kid/i.test(sx) || /flower|teddy|baby|rocket|unicorn/.test(ic)) return 'kid';
+  return 'generic'; };
+const roomArt = (r) => `<svg class="art" viewBox="0 0 24 24" aria-hidden="true">${ROOM_LINE[roomKind(r)]}</svg>`;
 
 class AuroraPulseCard extends AuroraBase {
   constructor() { super(); this._vw = null; this._vst = []; this._view = 'home'; this._pExp = new Set(); this._pEvR = 7; this._pSk = {k: '', t: 'przeglad'}; this._pSkx = new Set(); }
@@ -2128,7 +2157,7 @@ class AuroraPulseCard extends AuroraBase {
       const lamp = (r.dev || []).filter((x) => !(x[3] && x[3].room) && !/hdmi/i.test(x[1] + ' ' + x[0]) && /^(light|switch)\./.test(x[0]) && this._s(x[0]) === 'on'), lb = lamp.length ? `<ha-icon class="lbi" icon="mdi:lightbulb-on" title="Świeci: ${esc(lamp.map((x) => x[1]).join(', '))}"></ha-icon>` : '';
       const au = r.auto ? this._s(r.auto) : '', at = r.auto && au !== 'unavailable' ? `<button class="atb${au === 'on' ? ' on' : ''}" data-a="aut" data-e="${esc(r.auto)}" aria-label="Automatyczne gaszenie"><ha-icon icon="${au === 'on' ? 'mdi:timer-outline' : 'mdi:timer-off-outline'}"></ha-icon></button>` : '';
       const big = t !== null ? `<b>${t.toFixed(1).replace('.', ',')}<em>°C</em></b>` : lx !== null ? `<b><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${Math.round(lx)}<em> lx</em></b>` : '<b>—</b>';   /* pokoj bez termometru (np. przedpokoj) pokazuje czujnik swiatla */
-      return `<div class="rm gl in${on || lamp.length ? ' act' : ''}" style="--i:${i + 8};--rc:${col}" data-a="room" data-r="${esc(r.id)}">${roomArt(r)}<div class="rh"><span class="ri"><ha-icon icon="${r.icon || 'mdi:home'}"></ha-icon></span><span class="rn">${esc(r.name)}</span>${lb}${at}${r.occ ? `<span class="occ${on ? ' on' : ''}"><i></i>${on ? 'ktoś jest' : 'pusto'}</span>` : ''}</div>
+      return `<div class="rm gl in${on || lamp.length ? ' act' : ''}${on ? ' po' : ''}${r.occ ? '' : ' nomk'}" style="--i:${i + 8};--rc:${col}" data-a="room" data-r="${esc(r.id)}">${roomArt(r)}<div class="rh">${r.occ ? '<span class="mk"><i></i></span>' : ''}<span class="rn">${esc(r.name)}</span>${lb}${at}</div>
         <div class="rv">${big}${h === null ? '' : `<span>${Math.round(h)}<em> %</em></span>`}${t !== null && lx !== null && h === null ? `<span style="color:#ffd36b">${Math.round(lx)}<em> lx</em></span>` : ''}</div>
         </div>`; }).join(''));
     /* swiatla: wszystkie wlaczniki w jednym miejscu (dlugie przytrzymanie = jasnosc / kolor) */
