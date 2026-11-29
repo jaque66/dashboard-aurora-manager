@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.7.1 – 2026-11-29
+
+**PL**
+- Układ desktop: zwarty i wyśrodkowany, cały interfejs powiększony na dużych ekranach (×1,2 / ×1,4 / ×1,75).
+- Czystsze tła kafelków na ekranie głównym (bez kolorowych plam w pokojach, lżejsze cienie).
+- „Dom na TV” w Multimediach: urządzenia z opcji `tvHome` w konfiguracji dashboardu; kafelek znika, gdy lista jest pusta.
+
+**EN**
+- Desktop layout: compact and centred, the whole interface scaled up on large screens (×1.2 / ×1.4 / ×1.75).
+- Cleaner tile backgrounds on the home screen (no coloured blobs in rooms, lighter shadows).
+- “Home on TV” in Multimedia: devices come from the `tvHome` dashboard option; the tile is hidden when the list is empty.
+
 ## 3.7.0 – 2026-11-29
 
 **PL**
