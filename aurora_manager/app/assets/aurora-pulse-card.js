@@ -2980,6 +2980,25 @@ const SAVER_CSS = `
 .sv.tv.th-ribbon .pvw .t, .sv.tv.th-ribbon .pvw .a { background: linear-gradient(160deg, rgba(36,28,18,.9), rgba(12,10,8,.94)); border-color: rgba(240,179,90,.5); }
 .sv.tv.th-tech3d .pvw .t, .sv.tv.th-tech3d .pvw .a { background: linear-gradient(165deg, rgba(22,40,52,.80), rgba(7,14,20,.88)); border: 1px solid rgba(0,229,255,.26); border-left: 3px solid var(--tc, #00e5ff); border-radius: 18px; box-shadow: none; }
 ${MD_VARS_CSS}
+/* Material You: caly wygaszacz w stylu Material (plaskie ksztalty, tonalne kolory, animacje pogody jako proste figury) */
+.sv.tv.th-material { color: var(--md-on); background: radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--md-p) 16%, transparent), transparent 55%), var(--md-s) !important; }
+.sv.tv.th-material .pvw, .sv.tv.th-material .pvw * { font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', sans-serif; }
+.sv.tv.th-material .pvw .tm { background: none; -webkit-text-fill-color: var(--md-on); color: var(--md-on); font-weight: 300; letter-spacing: -.03em; filter: none; animation: none; }
+.sv.tv.th-material .pvw .hello { text-transform: none; letter-spacing: .02em; font-size: min(3vw, 22px); color: var(--md-onv) !important; opacity: 1; }
+.sv.tv.th-material .pvw .dt { text-transform: none; letter-spacing: .02em; color: var(--md-onv) !important; } .sv.tv.th-material .pvw .dt::before, .sv.tv.th-material .pvw .dt::after { display: none; }
+.sv.tv.th-material .sun { background: var(--md-p) !important; box-shadow: 0 0 0 5vh color-mix(in srgb, var(--md-p) 20%, transparent), 0 0 0 11vh color-mix(in srgb, var(--md-p) 9%, transparent) !important; width: 24vh !important; height: 24vh !important; right: 12vw !important; top: 12vh !important; animation: mdsun 9s ease-in-out infinite !important; }
+@keyframes mdsun { 50% { transform: scale(1.08); } }
+.sv.tv.th-material .cl { filter: none !important; }
+.sv.tv.th-material .moon { color: var(--md-p) !important; filter: none !important; } .sv.tv.th-material .moon svg { fill: var(--md-p) !important; }
+.sv.tv.th-material .st { background: var(--md-onv) !important; box-shadow: none !important; width: .8vh !important; height: .8vh !important; }
+.sv.tv.th-material .cl { width: 36vw !important; height: 11vh !important; border-radius: 99px !important; background: var(--md-ch) !important; }
+.sv.tv.th-material .cl::before { content: '' !important; position: absolute !important; left: 18% !important; bottom: 40% !important; width: 9vh !important; height: 9vh !important; border-radius: 50% !important; background: var(--md-ch) !important; }
+.sv.tv.th-material .cl::after { content: '' !important; position: absolute !important; left: 44% !important; bottom: 40% !important; width: 13vh !important; height: 13vh !important; border-radius: 50% !important; background: var(--md-ch) !important; }
+.sv.tv.th-material.dk .cl, .sv.tv.th-material.dk .cl::before, .sv.tv.th-material.dk .cl::after { background: var(--md-chh) !important; }
+.sv.tv.th-material .dr { width: .55vh !important; height: 4.5vh !important; border-radius: 99px !important; background: color-mix(in srgb, var(--md-p) 70%, transparent) !important; }
+.sv.tv.th-material .sn { background: var(--md-onsc) !important; box-shadow: none !important; width: 1.3vh !important; height: 1.3vh !important; }
+.sv.tv.th-material .fg { background: color-mix(in srgb, var(--md-sc) 55%, transparent) !important; height: 9vh !important; border-radius: 99px !important; }
+.sv.tv.th-material .fl { background: color-mix(in srgb, var(--md-p) 30%, transparent) !important; }
 .sv.th-material .pvw .t, .sv.th-material .pvw .a { background: var(--md-ch); border: 0; border-radius: 28px; box-shadow: none; }
 .sv.th-material .pvw .a { background: var(--md-pc); border-radius: 99px; } .sv.th-material .pvw .a b { color: var(--md-onpc) !important; } .sv.th-material .pvw .a small { color: var(--md-onpc) !important; opacity: .8; }
 .sv.th-material .pvw .t .ic, .sv.th-material .pvw .a .ic { background: var(--md-sc); border: 0; box-shadow: none; color: var(--md-onsc); }

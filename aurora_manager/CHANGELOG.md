@@ -11,11 +11,11 @@
 ## 3.8.0 – 2026-11-29
 
 **PL**
-- Wygaszacz w motywie Material You: tonalne kafelki w wybranej kolorystyce.
+- Wygaszacz w motywie Material You jest w całości w stylu Material: tonalne tło, zegar i kafelki w wybranej kolorystyce oraz animacje pogody jako płaskie figury (słońce z pulsującymi kręgami, chmury-pigułki, krople, płatki, gwiazdy). Pozostałe motywy zmieniają tylko kafelki.
 - Material You: 11 wersji kolorystycznych (dodane: błękitny, żółty, czerwony, indygo, grafit).
 
 **EN**
-- Screensaver in the Material You theme: tonal tiles in the chosen colour variant.
+- The Material You screensaver is fully Material-styled: tonal background, clock and tiles in the chosen colour variant, and weather animations as flat shapes (sun with pulsing rings, pill clouds, drops, flakes, stars). Other themes change only the tiles.
 - Material You: 11 colour variants (added: cyan, yellow, red, indigo, graphite).
 
 ## 3.7.1 – 2026-11-29
