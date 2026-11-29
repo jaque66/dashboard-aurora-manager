@@ -1637,23 +1637,23 @@ ${MD_VARS_CSS}
 .rm .art { position: absolute; top: -17px; right: -17px; width: 115px; height: 115px; color: var(--rc); fill: none; stroke: currentColor; stroke-width: .5px; stroke-linecap: round; stroke-linejoin: round; opacity: .3; transform: rotate(-8deg); pointer-events: none; z-index: -1; transition: opacity .4s, filter .4s; }
 .rm .art * { vector-effect: non-scaling-stroke; }
 .rm.act .art { opacity: .66; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rc) 65%, transparent)); }
-.rm .mk { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); transition: background .3s, box-shadow .3s, border-color .3s; }
-.rm .mk i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.5); }
-.rm.po .mk { background: rgba(63,224,165,.16); border-color: rgba(63,224,165,.55); box-shadow: 0 0 14px rgba(63,224,165,.35); }
-.rm.po .mk i { background: #3fe0a5; box-shadow: 0 0 8px #3fe0a5; }
+.rm .mk { flex: none; width: 12px; height: 12px; display: grid; place-items: center; }
+.rm .mk i { width: 10px; height: 10px; border-radius: 50%; background: #5f6b80; }
+.rm.po .mk i { background: #3fe0a5; box-shadow: 0 0 10px #3fe0a5; animation: occp 1.8s ease-in-out infinite; }
 #root.tb .rm .art { width: 84px; height: 84px; top: -10px; right: -8px; }
 
 /* telefon: wieksze kafelki pokojow (2 kolumny, wyzsze, wieksze napisy i ikony) */
 #root.tb .rm .art { --mdc-icon-size: 64px; width: 64px; height: 64px; right: -6px; top: -8px; }
-#root:not(.tb) .rooms { gap: 12px; }
-#root:not(.tb) .rm { min-height: 142px; padding: 14px 14px 13px; border-radius: 26px; display: flex; flex-direction: column; }
-#root:not(.tb) .rm .rh { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; }
+#root:not(.tb) .rooms { gap: 10px; }
+#root:not(.tb) .rm .art { width: 92px; height: 92px; top: -14px; right: -14px; }
+#root:not(.tb) .rm { min-height: 104px; padding: 11px 12px 10px; border-radius: 22px; display: flex; flex-direction: column; }
+#root:not(.tb) .rm .rh { grid-template-columns: 14px minmax(0, 1fr) auto; gap: 9px; }
 #root:not(.tb) .rm .ri { width: 44px; height: 44px; } #root:not(.tb) .rm .ri ha-icon { --mdc-icon-size: 24px; }
-#root:not(.tb) .rm .rn { font-size: 16.5px; }
-#root:not(.tb) .rm .rv { margin-top: auto; padding: 14px 0 0; gap: 8px; } #root:not(.tb) .rm .rv b { font-size: 31px; } #root:not(.tb) .rm .rv b em { font-size: 14px; } #root:not(.tb) .rm .rv span { font-size: 16px; }
-#root:not(.tb) .rm .mk { width: 44px; height: 44px; }
+#root:not(.tb) .rm .rn { font-size: 15px; }
+#root:not(.tb) .rm .rv { margin-top: auto; padding: 8px 0 0; gap: 7px; } #root:not(.tb) .rm .rv b { font-size: 26px; } #root:not(.tb) .rm .rv b em { font-size: 12px; } #root:not(.tb) .rm .rv span { font-size: 14px; }
+#root:not(.tb) .rm .mk { width: 14px; height: 14px; }
 #root:not(.tb) .rm.nomk .rh { grid-template-columns: minmax(0, 1fr); }
-#root:not(.tb) .rm .lbi { right: 48px; bottom: 14px; --mdc-icon-size: 22px; } #root:not(.tb) .rm .atb { right: 12px; bottom: 12px; width: 30px; height: 30px; }
+#root:not(.tb) .rm .lbi { right: 40px; bottom: 10px; --mdc-icon-size: 18px; } #root:not(.tb) .rm .atb { right: 9px; bottom: 9px; width: 26px; height: 26px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
 @media (min-width: 1500px) and (min-height: 760px) {   /* desktop: caly interfejs powiekszony (zoom) i wysrodkowany; blok dock + 3 kolumny ma max ok. 1520 px (w jednostkach po powiekszeniu) */
   #root.tb { zoom: 1.2; --dkx: max(14px, calc((100% - 1520px) / 2)); }

@@ -3,10 +3,10 @@
 ## 3.11.0 – 2026-11-29
 
 **PL**
-- Kafelki pokoi na ekranie głównym: **kontur pokoju** – duża ikona pomieszczenia (sofa, czapka kucharska, prysznic, drzwi, tulipan, pad, łóżko, biurko, dom) rysowana cienką kreską w górnym rogu kafelka; mocniej świeci, gdy ktoś jest w pokoju lub pali się światło. Mała ikona z nagłówka zniknęła, a jej miejsce zajął **znacznik obecności** (zielona kropka w kółku, gdy ktoś jest w pokoju; pokoje bez czujnika obecności nie mają znacznika). Na telefonie kafelki są dodatkowo większe (wyższe, większe napisy). Kontur nie zasłania temperatury ani wilgotności.
+- Kafelki pokoi na ekranie głównym: **kontur pokoju** – duża ikona pomieszczenia (sofa, czapka kucharska, prysznic, drzwi, tulipan, pad, łóżko, biurko, dom) rysowana cienką kreską w górnym rogu kafelka; mocniej świeci, gdy ktoś jest w pokoju lub pali się światło. Mała ikona z nagłówka zniknęła, a jej miejsce zajął **znacznik obecności** (zielona świecąca kropka, gdy ktoś jest w pokoju, szara, gdy pusto; pokoje bez czujnika obecności nie mają znacznika). Kafelki na telefonie są nieco wyższe niż wcześniej. Kontur nie zasłania temperatury ani wilgotności.
 
 **EN**
-- Room tiles on the home screen: a **room outline** – a large thin-line icon of the room (sofa, chef hat, shower, door, tulip, gamepad, bed, desk, house) in the tile's top corner; it glows brighter when someone is in the room or a light is on. The small header icon is gone and a **presence marker** (a green dot in a circle when someone is in the room; rooms without a presence sensor have no marker) takes its place. On the phone the tiles are also larger (taller, bigger text). The outline never covers the temperature or humidity.
+- Room tiles on the home screen: a **room outline** – a large thin-line icon of the room (sofa, chef hat, shower, door, tulip, gamepad, bed, desk, house) in the tile's top corner; it glows brighter when someone is in the room or a light is on. The small header icon is gone and a **presence marker** (a glowing green dot when someone is in the room, grey when empty; rooms without a presence sensor have no marker) takes its place. The phone tiles are slightly taller than before. The outline never covers the temperature or humidity.
 
 ## 3.10.0 – 2026-11-29
 
