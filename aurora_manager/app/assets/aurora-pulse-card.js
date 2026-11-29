@@ -1640,7 +1640,11 @@ ${MD_VARS_CSS}
 .rm .mk { flex: none; width: 12px; height: 12px; display: grid; place-items: center; }
 .rm .mk i { width: 10px; height: 10px; border-radius: 50%; background: #5f6b80; }
 .rm.po .mk i { background: #3fe0a5; box-shadow: 0 0 10px #3fe0a5; animation: occp 1.8s ease-in-out infinite; }
-#root.tb .rm .art { width: 84px; height: 84px; top: -10px; right: -8px; }
+#root.tb .rm .art { width: 132px; height: 132px; top: -20px; right: -16px; }
+/* tablet: kafelki pokoi wypelniaja cala wysokosc kolumny; przyciski (automat swiatel, zarowka) na dole z prawej, z dala od konturu */
+#root.tb .rm { display: flex; flex-direction: column; flex: 1 0 auto; justify-content: space-between; }
+#root.tb .rm .rv { margin-top: auto; } #root.tb .rm .rh { position: static; }
+#root.tb .rm .atb { position: absolute; right: 12px; bottom: 12px; } #root.tb .rm .lbi { position: absolute; right: 50px; bottom: 15px; }
 
 /* telefon: wieksze kafelki pokojow (2 kolumny, wyzsze, wieksze napisy i ikony) */
 #root.tb .rm .art { --mdc-icon-size: 64px; width: 64px; height: 64px; right: -6px; top: -8px; }
