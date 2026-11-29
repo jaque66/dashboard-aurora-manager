@@ -3,10 +3,10 @@
 ## 3.8.4 – 2026-11-29
 
 **PL**
-- Ekran główny na telefonie: ostrzeżenia o wadze średniej i ważnej są zawsze wyświetlane wszystkie; limit (domyślnie 2, reszta pod „Pokaż jeszcze”) dotyczy tylko komunikatów o najmniejszej wadze. Dotyczy wszystkich motywów.
+- Ekran główny na telefonie (sekcja „Teraz”): gdy jest więcej niż 2 komunikaty o wadze średniej lub ważnej, wyświetlane są wszystkie, a komunikaty o niskiej wadze chowają się pod „Pokaż jeszcze”. W pozostałych przypadkach obowiązuje dotychczasowy limit 2. Dotyczy wszystkich motywów.
 
 **EN**
-- Phone home screen: medium and important warnings are always all shown; the limit (2 by default, the rest under “Show more”) applies only to the lowest-weight messages. Applies to all themes.
+- Phone home screen (“Now” section): when there are more than 2 medium or important messages, all of them are shown and low-weight messages are hidden under “Show more”. Otherwise the existing limit of 2 applies. Applies to all themes.
 
 ## 3.8.3 – 2026-11-29
 
