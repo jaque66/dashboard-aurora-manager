@@ -1634,17 +1634,17 @@ ${MD_VARS_CSS}
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
 /* kontur pokoju w kafelku: tablet i telefon; mocniej swieci, gdy ktos jest w pokoju lub swieci sie swiatlo */
-.rm .art { position: absolute; right: -6px; bottom: -10px; width: 40%; max-width: 170px; height: auto; color: var(--rc); opacity: .28; pointer-events: none; z-index: -1; transition: opacity .4s, filter .4s; }
-.rm.act .art { opacity: .6; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rc) 70%, transparent)); }
+.rm .art { position: absolute; right: -10px; top: -10px; --mdc-icon-size: 80px; width: 80px; height: 80px; color: var(--rc); opacity: .14; pointer-events: none; z-index: -1; transform: rotate(-8deg); transition: opacity .4s, filter .4s; }
+.rm.act .art { opacity: .34; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 70%, transparent)); }
 /* telefon: wieksze kafelki pokojow (2 kolumny, wyzsze, wieksze napisy i ikony) */
-#root.tb .rm .art { width: 30%; right: -4px; bottom: -8px; }
+#root.tb .rm .art { --mdc-icon-size: 64px; width: 64px; height: 64px; right: -6px; top: -8px; }
 #root:not(.tb) .rooms { gap: 12px; }
 #root:not(.tb) .rm { min-height: 142px; padding: 14px 14px 13px; border-radius: 26px; display: flex; flex-direction: column; }
 #root:not(.tb) .rm .rh { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; }
 #root:not(.tb) .rm .ri { width: 44px; height: 44px; } #root:not(.tb) .rm .ri ha-icon { --mdc-icon-size: 24px; }
 #root:not(.tb) .rm .rn { font-size: 16.5px; }
 #root:not(.tb) .rm .rv { margin-top: auto; padding: 14px 0 0; gap: 8px; } #root:not(.tb) .rm .rv b { font-size: 31px; } #root:not(.tb) .rm .rv b em { font-size: 14px; } #root:not(.tb) .rm .rv span { font-size: 16px; }
-#root:not(.tb) .rm .art { width: 62%; right: -8px; bottom: -12px; }
+#root:not(.tb) .rm .art { --mdc-icon-size: 92px; width: 92px; height: 92px; right: -14px; top: -14px; }
 #root:not(.tb) .rm .lbi { right: 48px; bottom: 14px; --mdc-icon-size: 22px; } #root:not(.tb) .rm .atb { right: 12px; bottom: 12px; width: 30px; height: 30px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
 @media (min-width: 1500px) and (min-height: 760px) {   /* desktop: caly interfejs powiekszony (zoom) i wysrodkowany; blok dock + 3 kolumny ma max ok. 1520 px (w jednostkach po powiekszeniu) */
@@ -1755,27 +1755,8 @@ const PULSE_VIEWS = {
   ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
 };
 
-/* kontury pokoi: rysunek jednego mebla kojarzacego sie z pomieszczeniem (sofa, kuchenka, wanna, wieszak, lozko, pietrowe lozko, biurko, fotel), przyciety w rogu kafelka */
-const ROOM_ART = {
-  living: '<rect x="14" y="18" width="92" height="34" rx="10"/><rect x="10" y="48" width="100" height="22" rx="6"/><rect x="2" y="34" width="18" height="38" rx="8"/><rect x="100" y="34" width="18" height="38" rx="8"/><path d="M60 22V48M60 52V68M14 72V84M106 72V84"/><rect x="26" y="26" width="18" height="18" rx="4" transform="rotate(-8 35 35)"/>',
-  kitchen: '<rect x="14" y="30" width="92" height="52" rx="4"/><path d="M14 30L22 14H98L106 30M14 40H106M20 82V89M100 82V89"/><ellipse cx="70" cy="22" rx="10" ry="3"/><rect x="26" y="8" width="20" height="11" rx="2"/><path d="M23 12H26M46 12H49"/><circle cx="30" cy="35" r="2.2"/><circle cx="48" cy="35" r="2.2"/><circle cx="66" cy="35" r="2.2"/><circle cx="84" cy="35" r="2.2"/><rect x="24" y="48" width="72" height="28" rx="3"/><rect x="32" y="55" width="56" height="15" rx="2"/><path d="M34 50H86"/>',
-  bath: '<path d="M6 40H114V52C114 67 104 75 90 75H30C16 75 6 67 6 52Z"/><path d="M12 46H108M28 75L24 86M92 75L96 86"/><path d="M100 40V20Q100 13 93 13H86"/><circle cx="106" cy="30" r="2.4"/><path d="M20 40V12Q20 5 27 5H38"/><path d="M36 9H46L43 16H39Z"/><path d="M38 21v4M42 19v4M46 21v4" opacity=".6"/><path d="M16 58q6-4 12 0t12 0t12 0t12 0t12 0t12 0" opacity=".6"/>',
-  hall: '<path d="M8 10H112"/><circle cx="24" cy="10" r="2"/><circle cx="60" cy="10" r="2"/><circle cx="96" cy="10" r="2"/><path d="M60 12V19"/><path d="M46 29L60 19L74 29L82 37V66H66V50H54V66H38V37Z"/><path d="M96 36Q96 25 104 25Q112 25 112 36Z"/><path d="M104 36V70Q104 75 99 75"/><rect x="10" y="68" width="54" height="8" rx="2"/><path d="M16 76V86M58 76V86"/><path d="M18 68V62H30Q34 62 34 66V68"/>',
-  bed: '<rect x="14" y="12" width="92" height="42" rx="6"/><rect x="8" y="52" width="104" height="22" rx="5"/><rect x="22" y="38" width="34" height="16" rx="7"/><rect x="64" y="38" width="34" height="16" rx="7"/><path d="M8 62H112M12 74V86M108 74V86"/>',
-  kid: '<path d="M14 4V86M106 4V86M14 14H106"/><rect x="14" y="24" width="92" height="9" rx="2"/><rect x="14" y="60" width="92" height="9" rx="2"/><path d="M92 33V60M102 33V60M92 40H102M92 47H102M92 54H102"/><circle cx="34" cy="50" r="6"/><circle cx="29" cy="44" r="2.5"/><circle cx="39" cy="44" r="2.5"/><path d="M28 59Q34 54 40 59"/>',
-  office: '<rect x="8" y="54" width="104" height="6" rx="2"/><path d="M16 60V86M104 60V86"/><rect x="34" y="12" width="52" height="34" rx="3"/><path d="M60 46V54M50 54H70M40 22H70M40 29H62" /><path d="M18 54V32L30 24"/><circle cx="33" cy="23" r="3.2"/><rect x="44" y="66" width="32" height="8" rx="3"/><path d="M60 74V84M50 86H70"/>',
-  generic: '<path d="M22 32Q22 16 38 16H82Q98 16 98 32V54H22Z"/><rect x="10" y="40" width="22" height="34" rx="9"/><rect x="88" y="40" width="22" height="34" rx="9"/><rect x="24" y="54" width="72" height="20" rx="6"/><path d="M26 74V86M94 74V86"/>'
-};
-const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r.icon || '';
-  if (/kuch|kitchen/i.test(sx) || /chef|stove|silverware|pot-steam|fridge/.test(ic)) return 'kitchen';
-  if (/łazien|lazien|wc|toalet|bath/i.test(sx) || /shower|bathtub|toilet/.test(ic)) return 'bath';
-  if (/przedpok|korytarz|hall|wejści|wejsci|sień|sien/i.test(sx) || /door/.test(ic)) return 'hall';
-  if (/salon|living|jadal|dzienn/i.test(sx) || /sofa|couch|television/.test(ic)) return 'living';
-  if (/sypial|bedroom/i.test(sx) || /(^|:)bed/.test(ic)) return 'bed';
-  if (/biur|gabinet|office|pracow/i.test(sx) || /desk|laptop|monitor/.test(ic)) return 'office';
-  if (/pok[oó]j|room|dzieci|kid/i.test(sx) || /flower|controller|teddy|gamepad|baby|rocket|unicorn/.test(ic)) return 'kid';
-  return 'generic'; };
-const roomArt = (r) => `<svg class="art" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" aria-hidden="true">${ROOM_ART[roomKind(r)]}</svg>`;
+/* kontur pokoju w kafelku: duza, przycieta w rogu ikona pomieszczenia (tlo, nie zaslania wartosci) */
+const roomArt = (r) => `<ha-icon class="art" icon="${esc(r.icon || 'mdi:home')}"></ha-icon>`;
 
 class AuroraPulseCard extends AuroraBase {
   constructor() { super(); this._vw = null; this._vst = []; this._view = 'home'; this._pExp = new Set(); this._pEvR = 7; this._pSk = {k: '', t: 'przeglad'}; this._pSkx = new Set(); }

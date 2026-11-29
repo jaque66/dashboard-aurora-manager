@@ -3,10 +3,10 @@
 ## 3.11.0 – 2026-11-29
 
 **PL**
-- Kafelki pokoi na ekranie głównym mają **kontur mebla** kojarzącego się z pomieszczeniem (salon – sofa, kuchnia – kuchenka, łazienka – wanna, przedpokój – wieszak z kurtką, sypialnia – łóżko, pokój dziecka – łóżko piętrowe, biuro – biurko, inne – fotel), przycięty w rogu kafelka, w kolorze pokoju; mocniej świeci, gdy ktoś jest w pokoju lub pali się światło. Na telefonie kafelki są dodatkowo większe (wyższe, większe napisy i ikony).
+- Kafelki pokoi na ekranie głównym mają **kontur pokoju** – duża, przycięta w rogu ikona pomieszczenia w kolorze pokoju (w górnym rogu, żeby nie zasłaniała temperatury i wilgotności); mocniej świeci, gdy ktoś jest w pokoju lub pali się światło. Na telefonie kafelki są dodatkowo większe (wyższe, większe napisy i ikony).
 
 **EN**
-- Room tiles on the home screen show an **outline of a piece of furniture** associated with the room (living room – sofa, kitchen – stove, bathroom – bathtub, hall – coat hanger, bedroom – bed, kid's room – bunk bed, office – desk, other – armchair), cropped in the tile corner, in the room colour; it glows brighter when someone is in the room or a light is on. On the phone the tiles are also larger (taller, bigger text and icons).
+- Room tiles on the home screen show a **room outline** – a large icon of the room, cropped in the top corner, in the room colour (so it does not cover the temperature and humidity); it glows brighter when someone is in the room or a light is on. On the phone the tiles are also larger (taller, bigger text and icons).
 
 ## 3.10.0 – 2026-11-29
 
