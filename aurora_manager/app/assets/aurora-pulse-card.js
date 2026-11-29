@@ -2986,19 +2986,19 @@ ${MD_VARS_CSS}
 .sv.tv.th-material .pvw .tm { background: none; -webkit-text-fill-color: var(--md-on); color: var(--md-on); font-weight: 300; letter-spacing: -.03em; filter: none; animation: none; }
 .sv.tv.th-material .pvw .hello { text-transform: none; letter-spacing: .02em; font-size: min(3vw, 22px); color: var(--md-onv) !important; opacity: 1; }
 .sv.tv.th-material .pvw .dt { text-transform: none; letter-spacing: .02em; color: var(--md-onv) !important; } .sv.tv.th-material .pvw .dt::before, .sv.tv.th-material .pvw .dt::after { display: none; }
-.sv.tv.th-material .sun { background: var(--md-p) !important; box-shadow: 0 0 0 5vh color-mix(in srgb, var(--md-p) 20%, transparent), 0 0 0 11vh color-mix(in srgb, var(--md-p) 9%, transparent) !important; width: 24vh !important; height: 24vh !important; right: 12vw !important; top: 12vh !important; animation: mdsun 9s ease-in-out infinite !important; }
+.sv.tv.th-material .sun { background: #ffc933 !important; box-shadow: 0 0 0 5vh rgba(255,201,51,.20), 0 0 0 11vh rgba(255,201,51,.09) !important; width: 24vh !important; height: 24vh !important; right: 12vw !important; top: 12vh !important; animation: mdsun 9s ease-in-out infinite !important; }
 @keyframes mdsun { 50% { transform: scale(1.08); } }
 .sv.tv.th-material .cl { filter: none !important; }
-.sv.tv.th-material .moon { color: var(--md-p) !important; filter: none !important; } .sv.tv.th-material .moon svg { fill: var(--md-p) !important; }
-.sv.tv.th-material .st { background: var(--md-onv) !important; box-shadow: none !important; width: .8vh !important; height: .8vh !important; }
-.sv.tv.th-material .cl { width: 36vw !important; height: 11vh !important; border-radius: 99px !important; background: var(--md-ch) !important; }
-.sv.tv.th-material .cl::before { content: '' !important; position: absolute !important; left: 18% !important; bottom: 40% !important; width: 9vh !important; height: 9vh !important; border-radius: 50% !important; background: var(--md-ch) !important; }
-.sv.tv.th-material .cl::after { content: '' !important; position: absolute !important; left: 44% !important; bottom: 40% !important; width: 13vh !important; height: 13vh !important; border-radius: 50% !important; background: var(--md-ch) !important; }
-.sv.tv.th-material.dk .cl, .sv.tv.th-material.dk .cl::before, .sv.tv.th-material.dk .cl::after { background: var(--md-chh) !important; }
-.sv.tv.th-material .dr { width: .55vh !important; height: 4.5vh !important; border-radius: 99px !important; background: color-mix(in srgb, var(--md-p) 70%, transparent) !important; }
-.sv.tv.th-material .sn { background: var(--md-onsc) !important; box-shadow: none !important; width: 1.3vh !important; height: 1.3vh !important; }
-.sv.tv.th-material .fg { background: color-mix(in srgb, var(--md-sc) 55%, transparent) !important; height: 9vh !important; border-radius: 99px !important; }
-.sv.tv.th-material .fl { background: color-mix(in srgb, var(--md-p) 30%, transparent) !important; }
+.sv.tv.th-material .moon { color: #fff3c4 !important; filter: none !important; } .sv.tv.th-material .moon svg { fill: #fff3c4 !important; }
+.sv.tv.th-material .st { background: #e8eaf6 !important; box-shadow: none !important; width: .8vh !important; height: .8vh !important; }
+.sv.tv.th-material .cl { width: 36vw !important; height: 11vh !important; border-radius: 99px !important; background: #9fb0c6 !important; }
+.sv.tv.th-material .cl::before { content: '' !important; position: absolute !important; left: 18% !important; bottom: 40% !important; width: 9vh !important; height: 9vh !important; border-radius: 50% !important; background: #9fb0c6 !important; }
+.sv.tv.th-material .cl::after { content: '' !important; position: absolute !important; left: 44% !important; bottom: 40% !important; width: 13vh !important; height: 13vh !important; border-radius: 50% !important; background: #9fb0c6 !important; }
+.sv.tv.th-material.dk .cl, .sv.tv.th-material.dk .cl::before, .sv.tv.th-material.dk .cl::after { background: #66748a !important; }
+.sv.tv.th-material .dr { width: .55vh !important; height: 4.5vh !important; border-radius: 99px !important; background: #5aa0ff !important; }
+.sv.tv.th-material .sn { background: #ffffff !important; box-shadow: none !important; width: 1.3vh !important; height: 1.3vh !important; }
+.sv.tv.th-material .fg { background: rgba(200,210,225,.30) !important; height: 9vh !important; border-radius: 99px !important; }
+.sv.tv.th-material .fl { background: rgba(255,244,200,.38) !important; }
 .sv.th-material .pvw .t, .sv.th-material .pvw .a { background: var(--md-ch); border: 0; border-radius: 28px; box-shadow: none; }
 .sv.th-material .pvw .a { background: var(--md-pc); border-radius: 99px; } .sv.th-material .pvw .a b { color: var(--md-onpc) !important; } .sv.th-material .pvw .a small { color: var(--md-onpc) !important; opacity: .8; }
 .sv.th-material .pvw .t .ic, .sv.th-material .pvw .a .ic { background: var(--md-sc); border: 0; box-shadow: none; color: var(--md-onsc); }
