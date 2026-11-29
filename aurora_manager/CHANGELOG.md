@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.8.1 – 2026-11-29
+
+**PL**
+- Wygaszacz przejmuje tło i styl każdego motywu Pulse (Świąteczny, Matrix, Jarvis, Vice City, pory roku, Kosmos, Zorza, Głębia, Hologram, Strumienie, Tech 3D, Material You); pogodowe tło zostaje tylko w motywie Standardowym.
+
+**EN**
+- The screensaver adopts the background and style of every Pulse theme (Christmas, Matrix, Jarvis, Vice City, seasons, Space, Aurora, Deep, Hologram, Streams, Tech 3D, Material You); the weather background stays only in the Standard theme.
+
 ## 3.8.0 – 2026-11-29
 
 **PL**
