@@ -11,7 +11,7 @@
 ## 3.8.0 – 2026-11-29
 
 **PL**
-- Wygaszacz w motywie Material You jest w całości w stylu Material: tonalne tło, zegar i kafelki w wybranej kolorystyce oraz animacje pogody jako płaskie figury w naturalnych kolorach (żółte słońce z pulsującymi kręgami, szare chmury-pigułki, niebieskie krople, białe płatki, gwiazdy). Pozostałe motywy zmieniają tylko kafelki.
+- Wygaszacz w motywie Material You jest w całości w stylu Material: niebo wg pogody i pory dnia (płaski gradient), zegar i kafelki w wybranej kolorystyce oraz animacje pogody jako płaskie figury w naturalnych kolorach (żółte słońce z pulsującymi kręgami, szare chmury-pigułki, niebieskie krople, białe płatki, gwiazdy). Pozostałe motywy zmieniają tylko kafelki.
 - Material You: 11 wersji kolorystycznych (dodane: błękitny, żółty, czerwony, indygo, grafit).
 
 **EN**

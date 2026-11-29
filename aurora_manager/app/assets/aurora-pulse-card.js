@@ -2981,21 +2981,32 @@ const SAVER_CSS = `
 .sv.tv.th-tech3d .pvw .t, .sv.tv.th-tech3d .pvw .a { background: linear-gradient(165deg, rgba(22,40,52,.80), rgba(7,14,20,.88)); border: 1px solid rgba(0,229,255,.26); border-left: 3px solid var(--tc, #00e5ff); border-radius: 18px; box-shadow: none; }
 ${MD_VARS_CSS}
 /* Material You: caly wygaszacz w stylu Material (plaskie ksztalty, tonalne kolory, animacje pogody jako proste figury) */
-.sv.tv.th-material { color: var(--md-on); background: radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--md-p) 16%, transparent), transparent 55%), var(--md-s) !important; }
+.sv.tv.th-material { color: var(--md-on); background: linear-gradient(180deg, #2f80d8, #8cc4f2) !important; }   /* niebo wg pogody i pory dnia (plaskie, bez poswiat) */
+.sv.tv.th-material.c-partlycloudy, .sv.tv.th-material.c-windy { background: linear-gradient(180deg, #3f86d0, #9cc3e6) !important; }
+.sv.tv.th-material.c-cloudy { background: linear-gradient(180deg, #6f8199, #a9b6c6) !important; }
+.sv.tv.th-material.c-rain { background: linear-gradient(180deg, #4b5b73, #7a8aa3) !important; }
+.sv.tv.th-material.c-storm { background: linear-gradient(180deg, #3a3f58, #61668a) !important; }
+.sv.tv.th-material.c-snow { background: linear-gradient(180deg, #8fa6c2, #cfdbea) !important; }
+.sv.tv.th-material.c-fog { background: linear-gradient(180deg, #8d98a8, #bcc4cf) !important; }
+.sv.tv.th-material.n { background: linear-gradient(180deg, #0b1636, #1b2a5a) !important; }
+.sv.tv.th-material.n.c-cloudy, .sv.tv.th-material.n.c-partlycloudy, .sv.tv.th-material.n.c-fog, .sv.tv.th-material.n.c-windy { background: linear-gradient(180deg, #161c2f, #2a3350) !important; }
+.sv.tv.th-material.n.c-rain, .sv.tv.th-material.n.c-snow { background: linear-gradient(180deg, #121a2e, #26324f) !important; }
+.sv.tv.th-material.n.c-storm { background: linear-gradient(180deg, #141226, #2a2848) !important; }
 .sv.tv.th-material .pvw, .sv.tv.th-material .pvw * { font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', sans-serif; }
 .sv.tv.th-material .pvw .tm { background: none; -webkit-text-fill-color: var(--md-on); color: var(--md-on); font-weight: 300; letter-spacing: -.03em; filter: none; animation: none; }
-.sv.tv.th-material .pvw .hello { text-transform: none; letter-spacing: .02em; font-size: min(3vw, 22px); color: var(--md-onv) !important; opacity: 1; }
-.sv.tv.th-material .pvw .dt { text-transform: none; letter-spacing: .02em; color: var(--md-onv) !important; } .sv.tv.th-material .pvw .dt::before, .sv.tv.th-material .pvw .dt::after { display: none; }
-.sv.tv.th-material .sun { background: #ffc933 !important; box-shadow: 0 0 0 5vh rgba(255,201,51,.20), 0 0 0 11vh rgba(255,201,51,.09) !important; width: 24vh !important; height: 24vh !important; right: 12vw !important; top: 12vh !important; animation: mdsun 9s ease-in-out infinite !important; }
+.sv.tv.th-material .pvw .hello { text-transform: none; letter-spacing: .02em; font-size: min(3vw, 22px); color: #fff !important; opacity: .92; }
+.sv.tv.th-material .pvw .dt { text-transform: none; letter-spacing: .02em; color: #fff !important; opacity: .92; } .sv.tv.th-material .pvw .dt::before, .sv.tv.th-material .pvw .dt::after { display: none; }
+.sv.tv.th-material .sun { background: #ffd54a !important; box-shadow: 0 0 0 5vh rgba(255,213,74,.30), 0 0 0 11vh rgba(255,213,74,.14) !important; width: 24vh !important; height: 24vh !important; right: 12vw !important; top: 12vh !important; animation: mdsun 9s ease-in-out infinite !important; }
 @keyframes mdsun { 50% { transform: scale(1.08); } }
 .sv.tv.th-material .cl { filter: none !important; }
 .sv.tv.th-material .moon { color: #fff3c4 !important; filter: none !important; } .sv.tv.th-material .moon svg { fill: #fff3c4 !important; }
 .sv.tv.th-material .st { background: #e8eaf6 !important; box-shadow: none !important; width: .8vh !important; height: .8vh !important; }
-.sv.tv.th-material .cl { width: 36vw !important; height: 11vh !important; border-radius: 99px !important; background: #9fb0c6 !important; }
-.sv.tv.th-material .cl::before { content: '' !important; position: absolute !important; left: 18% !important; bottom: 40% !important; width: 9vh !important; height: 9vh !important; border-radius: 50% !important; background: #9fb0c6 !important; }
-.sv.tv.th-material .cl::after { content: '' !important; position: absolute !important; left: 44% !important; bottom: 40% !important; width: 13vh !important; height: 13vh !important; border-radius: 50% !important; background: #9fb0c6 !important; }
-.sv.tv.th-material.dk .cl, .sv.tv.th-material.dk .cl::before, .sv.tv.th-material.dk .cl::after { background: #66748a !important; }
-.sv.tv.th-material .dr { width: .55vh !important; height: 4.5vh !important; border-radius: 99px !important; background: #5aa0ff !important; }
+.sv.tv.th-material .cl { width: 36vw !important; height: 11vh !important; border-radius: 99px !important; background: #f4f8ff !important; }
+.sv.tv.th-material .cl::before { content: '' !important; position: absolute !important; left: 18% !important; bottom: 40% !important; width: 9vh !important; height: 9vh !important; border-radius: 50% !important; background: #f4f8ff !important; }
+.sv.tv.th-material .cl::after { content: '' !important; position: absolute !important; left: 44% !important; bottom: 40% !important; width: 13vh !important; height: 13vh !important; border-radius: 50% !important; background: #f4f8ff !important; }
+.sv.tv.th-material.dk .cl, .sv.tv.th-material.dk .cl::before, .sv.tv.th-material.dk .cl::after { background: #8e9aab !important; }
+.sv.tv.th-material.n .cl, .sv.tv.th-material.n .cl::before, .sv.tv.th-material.n .cl::after { background: #3a4666 !important; } .sv.tv.th-material.n.dk .cl, .sv.tv.th-material.n.dk .cl::before, .sv.tv.th-material.n.dk .cl::after { background: #2a3350 !important; }
+.sv.tv.th-material .dr { width: .55vh !important; height: 4.5vh !important; border-radius: 99px !important; background: #d6e9ff !important; } .sv.tv.th-material.n .dr { background: #7fb0ff !important; }
 .sv.tv.th-material .sn { background: #ffffff !important; box-shadow: none !important; width: 1.3vh !important; height: 1.3vh !important; }
 .sv.tv.th-material .fg { background: rgba(200,210,225,.30) !important; height: 9vh !important; border-radius: 99px !important; }
 .sv.tv.th-material .fl { background: rgba(255,244,200,.38) !important; }
