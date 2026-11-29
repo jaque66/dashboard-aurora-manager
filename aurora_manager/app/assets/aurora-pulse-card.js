@@ -1623,15 +1623,17 @@ ha-icon { --mdc-icon-size: 22px; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
-@media (min-width: 1500px) and (min-height: 820px) {
-  #root.tb #scroll { grid-template-columns: 380px minmax(0, 1fr) 420px; column-gap: 32px; padding: 28px 36px 28px 12px; }
-  #root.tb #pulse { width: min(560px, 100%); } #root.tb #pulse .ctr b { font-size: 36px; } #root.tb #pulse .ctr small { font-size: 16px; } #root.tb #pulse .ctr ha-icon { --mdc-icon-size: 58px; }
-  #root.tb #dock { width: 88px; } #root.tb #scroll { left: 116px; } #root.tb #rmn { left: 116px; }
-  #root.tb #sh { width: min(640px, 40vw); } #root.tb #menu { width: min(720px, 44vw); }
-  #root.tb #vw .vh, #root.tb #vw .vb { max-width: min(1080px, calc(100% - 260px)); }
-  #root.tb .hello { font-size: 15px; } #root.tb .time { font-size: 84px; }
+@media (min-width: 1500px) and (min-height: 820px) {   /* desktop: zwarty uklad (dock + 3 kolumny, max ok. 1520 px) wysrodkowany na ekranie */
+  #root.tb { --dkx: max(14px, calc((100% - 1520px) / 2)); }
+  #root.tb #dock { left: var(--dkx); width: 82px; }
+  #root.tb #scroll { left: calc(var(--dkx) + 96px); right: var(--dkx); grid-template-columns: 340px minmax(0, 1fr) 380px; column-gap: 24px; padding: 22px 8px 22px 8px; }
+  #root.tb #rmn { left: calc(var(--dkx) + 96px); }
+  #root.tb #pulse { width: min(500px, 100%); } #root.tb #pulse .ctr b { font-size: 33px; } #root.tb #pulse .ctr small { font-size: 15px; } #root.tb #pulse .ctr ha-icon { --mdc-icon-size: 52px; }
+  #root.tb #sh { width: min(600px, 40vw); } #root.tb #menu { width: min(680px, 44vw); }
+  #root.tb #vw .vh, #root.tb #vw .vb { max-width: min(980px, calc(100% - 260px)); }
+  #root.tb .time { font-size: 76px; }
 }
-@media (min-width: 2200px) { #root.tb #scroll { grid-template-columns: 440px minmax(0, 1fr) 480px; } #root.tb #pulse { width: min(660px, 100%); } }
+@media (min-width: 2200px) { #root.tb #scroll { grid-template-columns: 360px minmax(0, 1fr) 400px; } }
 @media (min-width: 900px) and (max-height: 700px) { #root.tb #pulse { width: min(340px, 100%); } #root.tb .time { font-size: 56px; } }
 @media (hover: hover) and (pointer: fine) {
   #root.tb button, #root.tb .lp, #root.tb .rm, #root.tb .chip, #root.tb .row, #root.tb .rt, #root.tb .bu { cursor: pointer; transition: filter .15s, background-color .15s, transform .15s; }
