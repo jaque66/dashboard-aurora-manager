@@ -4,9 +4,11 @@
 
 **PL**
 - Nowy motyw **Material You** (styl Androida 12+): tonalne powierzchnie, mocno zaokrąglone kafelki, pasek nawigacji z „pigułką” aktywnej pozycji, przełączniki jak w Androidzie, bez poświat i szkła. Sześć wersji kolorystycznych (fiolet, niebieski, zielony, róż, pomarańcz, morski) wybierasz w Ustawieniach dashboardu, w tym samym stylu co kolorystykę motywu Standardowego. Kafelki menu „Więcej” też mają styl Material You. Motyw wybierasz w kreatorze (krok Start) albo w Ustawieniach.
+- Układ na komputerze: na dużych ekranach (od 1500 px) szersze kolumny, większy Puls i okna, podświetlanie kafelków po najechaniu myszą, cienkie paski przewijania, niższe okna dostają mniejszy Puls.
 
 **EN**
 - New **Material You** theme (Android 12+ look): tonal surfaces, large rounded tiles, navigation bar with an active “pill”, Android-style switches, no glow or glass effects. Six colour variants (violet, blue, green, rose, orange, teal) are chosen in the dashboard settings, styled like the Standard theme's colour scheme. The “More” menu tiles use the style too. Pick the theme in the wizard (Start step) or in the settings.
+- Desktop layout: on large screens (1500 px and up) wider columns, a bigger Pulse and windows, hover highlights, thin scrollbars; short windows get a smaller Pulse.
 
 ## 3.6.0 – 2026-11-28
 

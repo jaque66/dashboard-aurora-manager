@@ -1622,6 +1622,24 @@ ha-icon { --mdc-icon-size: 22px; }
 #root.tb #rmn { left: 104px; right: auto; width: 380px; bottom: 20px; max-height: 80%; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
+/* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
+@media (min-width: 1500px) and (min-height: 820px) {
+  #root.tb #scroll { grid-template-columns: 380px minmax(0, 1fr) 420px; column-gap: 32px; padding: 28px 36px 28px 12px; }
+  #root.tb #pulse { width: min(560px, 100%); } #root.tb #pulse .ctr b { font-size: 36px; } #root.tb #pulse .ctr small { font-size: 16px; } #root.tb #pulse .ctr ha-icon { --mdc-icon-size: 58px; }
+  #root.tb #dock { width: 88px; } #root.tb #scroll { left: 116px; } #root.tb #rmn { left: 116px; }
+  #root.tb #sh { width: min(640px, 40vw); } #root.tb #menu { width: min(720px, 44vw); }
+  #root.tb #vw .vh, #root.tb #vw .vb { max-width: min(1080px, calc(100% - 260px)); }
+  #root.tb .hello { font-size: 15px; } #root.tb .time { font-size: 84px; }
+}
+@media (min-width: 2200px) { #root.tb #scroll { grid-template-columns: 440px minmax(0, 1fr) 480px; } #root.tb #pulse { width: min(660px, 100%); } }
+@media (min-width: 900px) and (max-height: 700px) { #root.tb #pulse { width: min(340px, 100%); } #root.tb .time { font-size: 56px; } }
+@media (hover: hover) and (pointer: fine) {
+  #root.tb button, #root.tb .lp, #root.tb .rm, #root.tb .chip, #root.tb .row, #root.tb .rt, #root.tb .bu { cursor: pointer; transition: filter .15s, background-color .15s, transform .15s; }
+  #root.tb .lp:hover, #root.tb .rm:hover, #root.tb .chip:hover, #root.tb .row:hover, #root.tb .rt:hover { filter: brightness(1.14); }
+  #root.tb #dock .di:hover { opacity: 1; transform: translateY(-1px); } #root.tb .bu:hover { transform: translateY(-2px); }
+  #root.tb button:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+  #root.tb *, #root.tb #scroll, #root.tb .rooms, #root.tb .vb { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent; }
+}
 #root.tb #ov .bd { background: rgba(4,7,16,.34); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 
 
