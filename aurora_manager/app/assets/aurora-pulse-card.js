@@ -1176,6 +1176,8 @@ ha-icon { --mdc-icon-size: 22px; }
 #vw { position: absolute; inset: 0; z-index: 9; display: none; flex-direction: column; background: linear-gradient(180deg, rgba(5,9,18,.55), rgba(5,9,18,.82)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 #vw.on { display: flex; animation: vwin .42s cubic-bezier(.2,.9,.3,1) both; }
 @keyframes vwin { from { opacity: 0; transform: translateX(34px) scale(.98); } }
+#vw.on.out { animation: vwout .24s cubic-bezier(.5,0,.9,.6) both !important; pointer-events: none; }
+@keyframes vwout { to { opacity: .5; transform: translateX(104%); } }
 .vh { flex: none; display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 10px; }
 .vh .bk { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; }
 .vh .ti { flex: 1; min-width: 0; font-size: 22px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1880,7 +1882,7 @@ class AuroraPulseCard extends AuroraBase {
   _pDockIds() { const nv = this._pNav(), tb = this._tb; const L = tb ? (nv.tdock || ['rooms', 'szkola', 'klimat', 'multimedia', 'radio', 'events', 'pogoda', 'powietrze', 'historia']) : (nv.dock || ['lights', 'events']).slice(0, 3); return L.map((x) => x === 'events' ? 'kalendarz' : x); }
   _pDockBuild() {
     const dk = this.shadowRoot && this.shadowRoot.getElementById('dock'); if (!dk) return; const nv = this._pNav(), tb = !!this._tb, key = (tb ? 't' : 'p') + JSON.stringify([nv.dock, nv.tdock]); if (this._pDk === key) return; this._pDk = key;
-    const CAT = {home: ['Dom', 'mdi:home-variant-outline', 'data-a="top"'], rooms: ['Pokoje', 'mdi:sofa-outline', 'data-a="rmenu" id="drm"'], lights: ['Światła', 'mdi:lightbulb-group-outline', 'data-a="lights" id="dlt"'], events: ['Wydarzenia', 'mdi:calendar-clock-outline', 'data-a="events"'], more: ['Więcej', 'mdi:dots-grid', 'data-a="menu" id="dmenu"']};
+    const CAT = {home: ['Dom', 'mdi:home-variant-outline', 'data-a="top"'], rooms: ['Pokoje', 'mdi:sofa-outline', 'data-a="rmenu" id="drm"'], lights: ['Światła', 'mdi:lightbulb-group-outline', 'data-a="lights" id="dlt"'], events: ['Wydarzenia', 'mdi:calendar-clock-outline', 'data-a="events" data-v="kalendarz"'], more: ['Więcej', 'mdi:dots-grid', 'data-a="menu" id="dmenu"']};
     const mk = (id, ord) => { let c = CAT[id]; if (!c && PULSE_VIEWS[id]) c = [PULSE_VIEWS[id][0].replace('Historia dnia', 'Historia'), PULSE_VIEWS[id][1], 'data-a="go" data-go="' + id + '" data-v="' + id + '"' + (id === 'ustawienia' ? ' class="tbs"' : '')]; if (!c) return ''; return `<button class="di${id === 'home' ? ' on' : ''}${id === 'ustawienia' ? ' tbs' : ''}" ${c[2].replace(' class="tbs"', '')} style="order:${ord}"><ha-icon icon="${c[1]}"></ha-icon><span>${c[0]}</span></button>`; };
     const seq = tb ? ['home'].concat(this._pDockIds().map((x) => x === 'kalendarz' ? 'events' : x), ['more', 'ustawienia']) : ['home'].concat((nv.dock || ['lights', 'events']).slice(0, 3));
     const ob = dk.querySelector('#orbw'); dk.querySelectorAll('.di').forEach((b) => b.remove());
@@ -2394,7 +2396,7 @@ class AuroraPulseCard extends AuroraBase {
     this._pRepl = false;
     if (!this._vw) { try { history.pushState({pulse: 1}, ''); this._pushed = true; } catch (e) { this._pushed = false; } }
     this._vw = {k, a}; this._pOv(null); this._pg.vb = null; this._radioEl = null; this._tvEl = null;
-    const vw = this.shadowRoot.getElementById('vw'); vw.classList.remove('on'); void vw.offsetWidth; vw.classList.add('on');
+    const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); vw.classList.remove('on', 'out'); void vw.offsetWidth; vw.classList.add('on');
     this._pTitle(k, a);
     if (k === 'pogoda') this._loadForecast();
     if (k === 'szkola') { try { this._skS().forEach((q) => this._skLoad(q.k)); } catch (e) { /* ignore */ } }
@@ -2405,7 +2407,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._pushed) { try { history.back(); return; } catch (e) { /* ignore */ } }
     this._pCloseV();
   }
-  _pCloseV() { this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; this.shadowRoot.getElementById('vw').classList.remove('on'); this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
+  _pCloseV() { this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
   _pVRender(force) {
     if (!this._vw || !this._hass) return; const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
     if (k === 'asystent') { if (!vb.querySelector('#chlog')) { vb.innerHTML = `<div class="chst" id="chst"><i></i>Gotowy</div><div class="chlog" id="chlog"></div><form class="askf" id="askf" autocomplete="off"><button type="button" class="mic" data-a="listen" aria-label="Mów"><ha-icon icon="mdi:microphone-message"></ha-icon></button><input id="asktx" type="text" placeholder="Napisz do asystenta…" autocomplete="off"><button type="submit" aria-label="Wyślij"><ha-icon icon="mdi:send"></ha-icon></button></form>`; this._askRefresh(true); } this._askLiveUpdate(); return; }
