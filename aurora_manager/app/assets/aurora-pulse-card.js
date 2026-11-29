@@ -1633,6 +1633,19 @@ ${MD_VARS_CSS}
 #root.tb #rmn { left: 104px; right: auto; width: 380px; bottom: 20px; max-height: 80%; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
+/* kontur pokoju w kafelku: tablet i telefon; mocniej swieci, gdy ktos jest w pokoju lub swieci sie swiatlo */
+.rm .art { position: absolute; right: 8px; bottom: 8px; width: 40%; max-width: 150px; height: auto; color: var(--rc); opacity: .28; pointer-events: none; z-index: -1; transition: opacity .4s, filter .4s; }
+.rm.act .art { opacity: .6; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rc) 70%, transparent)); }
+/* telefon: wieksze kafelki pokojow (2 kolumny, wyzsze, wieksze napisy i ikony) */
+#root.tb .rm .art { width: 27%; right: 12px; bottom: 10px; }
+#root:not(.tb) .rooms { gap: 12px; }
+#root:not(.tb) .rm { min-height: 142px; padding: 14px 14px 13px; border-radius: 26px; display: flex; flex-direction: column; }
+#root:not(.tb) .rm .rh { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; }
+#root:not(.tb) .rm .ri { width: 44px; height: 44px; } #root:not(.tb) .rm .ri ha-icon { --mdc-icon-size: 24px; }
+#root:not(.tb) .rm .rn { font-size: 16.5px; }
+#root:not(.tb) .rm .rv { margin-top: auto; padding: 14px 0 0; gap: 8px; } #root:not(.tb) .rm .rv b { font-size: 31px; } #root:not(.tb) .rm .rv b em { font-size: 14px; } #root:not(.tb) .rm .rv span { font-size: 16px; }
+#root:not(.tb) .rm .art { width: 60%; right: 4px; bottom: 4px; }
+#root:not(.tb) .rm .lbi { right: 48px; bottom: 14px; --mdc-icon-size: 22px; } #root:not(.tb) .rm .atb { right: 12px; bottom: 12px; width: 30px; height: 30px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
 @media (min-width: 1500px) and (min-height: 760px) {   /* desktop: caly interfejs powiekszony (zoom) i wysrodkowany; blok dock + 3 kolumny ma max ok. 1520 px (w jednostkach po powiekszeniu) */
   #root.tb { zoom: 1.2; --dkx: max(14px, calc((100% - 1520px) / 2)); }
@@ -1741,6 +1754,28 @@ const PULSE_VIEWS = {
   historia: ['Historia dnia', 'mdi:text-box-search-outline'], serwer: ['Serwer', 'mdi:server'], f1: ['Formuła 1', 'mdi:flag-checkered'], asystent: ['Asystent', 'mdi:creation'],
   ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
 };
+
+/* kontury pokoi (rysunek rzutu z meblami w stylu "blueprint"): wybierane wg nazwy/ikony pokoju, nie odwzorowuja prawdziwego ukladu */
+const ROOM_ART = {
+  living: '<path d="M6 8H114V78H6Z"/><rect x="14" y="52" width="52" height="18" rx="3"/><path d="M14 52V45H66V52"/><rect x="24" y="28" width="32" height="14" rx="2"/><rect x="82" y="10" width="30" height="7"/><circle cx="102" cy="64" r="7"/><path d="M96 64H108M102 58V70"/>',
+  kitchen: '<path d="M6 8H114V78H6Z"/><rect x="6" y="8" width="108" height="14"/><circle cx="26" cy="15" r="3.2"/><circle cx="36" cy="15" r="3.2"/><circle cx="26" cy="15" r=".6"/><rect x="62" y="11" width="22" height="8" rx="2"/><rect x="30" y="42" width="60" height="15" rx="2"/><circle cx="42" cy="68" r="4.5"/><circle cx="60" cy="68" r="4.5"/><circle cx="78" cy="68" r="4.5"/>',
+  bath: '<path d="M6 8H114V78H6Z"/><rect x="8" y="10" width="46" height="24" rx="8"/><rect x="13" y="15" width="36" height="14" rx="6"/><rect x="88" y="10" width="14" height="7" rx="1.5"/><ellipse cx="95" cy="26" rx="8" ry="6"/><rect x="70" y="58" width="30" height="12" rx="3"/><circle cx="85" cy="64" r="3.5"/><rect x="10" y="50" width="24" height="24" rx="2"/><circle cx="22" cy="62" r="7"/>',
+  hall: '<path d="M6 8H114V78H6Z"/><rect x="8" y="10" width="34" height="14"/><path d="M25 10V24"/><rect x="52" y="10" width="34" height="8" rx="2"/><path d="M96 78A22 22 0 0 1 118 56" transform="translate(-6 0)"/><rect x="10" y="58" width="22" height="14" rx="2"/>',
+  bed: '<path d="M6 8H114V78H6Z"/><rect x="34" y="10" width="52" height="42" rx="3"/><rect x="39" y="15" width="20" height="10" rx="3"/><rect x="61" y="15" width="20" height="10" rx="3"/><rect x="22" y="12" width="9" height="9"/><rect x="89" y="12" width="9" height="9"/><rect x="8" y="58" width="56" height="16"/><path d="M36 58V74"/>',
+  kid: '<path d="M6 8H114V78H6Z"/><rect x="8" y="10" width="26" height="46" rx="2"/><rect x="11" y="13" width="20" height="10" rx="3"/><rect x="66" y="10" width="46" height="14"/><circle cx="89" cy="34" r="6"/><rect x="70" y="62" width="42" height="10"/><circle cx="46" cy="64" r="13" stroke-dasharray="3 3"/>',
+  office: '<path d="M6 8H114V78H6Z"/><path d="M12 10H70V26H48V38H12Z"/><rect x="26" y="12" width="16" height="3"/><circle cx="34" cy="50" r="7"/><rect x="82" y="10" width="30" height="64"/><path d="M82 26H112M82 42H112M82 58H112"/>',
+  generic: '<path d="M6 40H52V8H86V40H114V78H6Z"/><path d="M52 40V78"/><path d="M86 40V78" stroke-dasharray="3 3"/><rect x="12" y="46" width="30" height="26"/>'
+};
+const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r.icon || '';
+  if (/kuch|kitchen/i.test(sx) || /chef|stove|silverware|pot-steam|fridge/.test(ic)) return 'kitchen';
+  if (/łazien|lazien|wc|toalet|bath/i.test(sx) || /shower|bathtub|toilet/.test(ic)) return 'bath';
+  if (/przedpok|korytarz|hall|wejści|wejsci|sień|sien/i.test(sx) || /door/.test(ic)) return 'hall';
+  if (/salon|living|jadal|dzienn/i.test(sx) || /sofa|couch|television/.test(ic)) return 'living';
+  if (/sypial|bedroom/i.test(sx) || /(^|:)bed/.test(ic)) return 'bed';
+  if (/biur|gabinet|office|pracow/i.test(sx) || /desk|laptop|monitor/.test(ic)) return 'office';
+  if (/pok[oó]j|room|dzieci|kid/i.test(sx) || /flower|controller|teddy|gamepad|baby|rocket|unicorn/.test(ic)) return 'kid';
+  return 'generic'; };
+const roomArt = (r) => `<svg class="art" viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" aria-hidden="true">${ROOM_ART[roomKind(r)]}<path d="M100 30h6M103 27v6M14 70h5M16.5 67.5v5" opacity=".6"/></svg>`;
 
 class AuroraPulseCard extends AuroraBase {
   constructor() { super(); this._vw = null; this._vst = []; this._view = 'home'; this._pExp = new Set(); this._pEvR = 7; this._pSk = {k: '', t: 'przeglad'}; this._pSkx = new Set(); }
@@ -2112,7 +2147,7 @@ class AuroraPulseCard extends AuroraBase {
       const lamp = (r.dev || []).filter((x) => !(x[3] && x[3].room) && !/hdmi/i.test(x[1] + ' ' + x[0]) && /^(light|switch)\./.test(x[0]) && this._s(x[0]) === 'on'), lb = lamp.length ? `<ha-icon class="lbi" icon="mdi:lightbulb-on" title="Świeci: ${esc(lamp.map((x) => x[1]).join(', '))}"></ha-icon>` : '';
       const au = r.auto ? this._s(r.auto) : '', at = r.auto && au !== 'unavailable' ? `<button class="atb${au === 'on' ? ' on' : ''}" data-a="aut" data-e="${esc(r.auto)}" aria-label="Automatyczne gaszenie"><ha-icon icon="${au === 'on' ? 'mdi:timer-outline' : 'mdi:timer-off-outline'}"></ha-icon></button>` : '';
       const big = t !== null ? `<b>${t.toFixed(1).replace('.', ',')}<em>°C</em></b>` : lx !== null ? `<b><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${Math.round(lx)}<em> lx</em></b>` : '<b>—</b>';   /* pokoj bez termometru (np. przedpokoj) pokazuje czujnik swiatla */
-      return `<div class="rm gl in" style="--i:${i + 8};--rc:${col}" data-a="room" data-r="${esc(r.id)}"><div class="rh"><span class="ri"><ha-icon icon="${r.icon || 'mdi:home'}"></ha-icon></span><span class="rn">${esc(r.name)}</span>${lb}${at}${r.occ ? `<span class="occ${on ? ' on' : ''}"><i></i>${on ? 'ktoś jest' : 'pusto'}</span>` : ''}</div>
+      return `<div class="rm gl in${on || lamp.length ? ' act' : ''}" style="--i:${i + 8};--rc:${col}" data-a="room" data-r="${esc(r.id)}">${roomArt(r)}<div class="rh"><span class="ri"><ha-icon icon="${r.icon || 'mdi:home'}"></ha-icon></span><span class="rn">${esc(r.name)}</span>${lb}${at}${r.occ ? `<span class="occ${on ? ' on' : ''}"><i></i>${on ? 'ktoś jest' : 'pusto'}</span>` : ''}</div>
         <div class="rv">${big}${h === null ? '' : `<span>${Math.round(h)}<em> %</em></span>`}${t !== null && lx !== null && h === null ? `<span style="color:#ffd36b">${Math.round(lx)}<em> lx</em></span>` : ''}</div>
         </div>`; }).join(''));
     /* swiatla: wszystkie wlaczniki w jednym miejscu (dlugie przytrzymanie = jasnosc / kolor) */

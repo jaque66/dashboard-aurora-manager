@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.11.0 – 2026-11-29
+
+**PL**
+- Kafelki pokoi na ekranie głównym mają **kontur pokoju** (rysunek rzutu z meblami dobrany do rodzaju pokoju: salon, kuchnia, łazienka, przedpokój, sypialnia, pokój dziecka, biuro) w kolorze pokoju; mocniej świeci, gdy ktoś jest w pokoju lub pali się światło. Na telefonie kafelki są dodatkowo większe (wyższe, większe napisy i ikony). Kontury nie odwzorowują prawdziwego układu.
+
+**EN**
+- Room tiles on the home screen show a **room outline** (a floor-plan drawing with furniture matched to the kind of room: living room, kitchen, bathroom, hall, bedroom, kid's room, office) in the room colour; it glows brighter when someone is in the room or a light is on. On the phone the tiles are also larger (taller, bigger text and icons). The outlines do not reflect the real layout.
+
 ## 3.10.0 – 2026-11-29
 
 **PL**
