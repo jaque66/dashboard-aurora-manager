@@ -280,7 +280,7 @@ function renderGW() {
     $('#gauto').onchange = (e) => { W.auto = e.target.checked; };
   } else if (W.step === 3) {
     el.innerHTML = `<div class="card"><h3>${esc(W.name)} <small class="sub">(${esc(W.id)})</small></h3>
-      <ul><li>27 pomocników (blokady, limity, harmonogramy, liczniki, komunikaty)</li><li>listy Local To-do: aplikacje do blokowania, dozwolone${W.auto ? ', zadania dziecka' : ''}</li><li>czujniki z webhooka: status, aplikacje, użycie, reguły, lokalizacja</li><li>${W.auto ? 9 : 8} automatyzacji (prośby o czas, ingerencja, brak kontaktu, harmonogram, limit, strefa Szkoła)</li>
+      <ul><li>28 pomocników (blokady, limity, harmonogramy, liczniki, komunikaty)</li><li>listy Local To-do: aplikacje do blokowania, dozwolone${W.auto ? ', zadania dziecka' : ''}</li><li>czujniki z webhooka: status, aplikacje, użycie, reguły, lokalizacja</li><li>${W.auto ? 9 : 8} automatyzacji (prośby o czas, ingerencja, brak kontaktu, harmonogram, limit, strefa Szkoła)</li>
       <li>powiadomienia: ${W.notify.length ? W.notify.map((n) => esc(n.replace('notify.mobile_app_', ''))).join(', ') : '<span class="warn">brak</span>'}</li><li>dashboardy: ${W.dashboards.length ? W.dashboards.map(esc).join(', ') : 'żaden'}</li></ul>
       <div class="sub">Kreator zapisze plik <code>templates/aurora_guard_${esc(W.id)}.yaml</code> i przeładuje szablony oraz automatyzacje w Home Assistancie. Nic nie jest usuwane ani nadpisywane (poza raportem tygodniowym i zerowaniem bonusu, które obejmą nowe urządzenie).</div></div><div id="gres"></div>`;
   } else {

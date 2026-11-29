@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.9.0 – 2026-11-29
+
+**PL**
+- Aurora Guard: w oknie „dane konfiguracji telefonu” można ustawić i usunąć kod (PIN) do otwarcia aplikacji na telefonie dziecka (wymaga Aurora Guard 2.12.0). Kreator urządzeń tworzy do tego pomocnika `input_text.guard_pin_<id>` (teraz 28 pomocników).
+
+**EN**
+- Aurora Guard: the “phone configuration data” window lets you set and remove the code (PIN) to open the app on the child's phone (requires Aurora Guard 2.12.0). The device wizard creates the helper `input_text.guard_pin_<id>` for it (now 28 helpers).
+
 ## 3.8.4 – 2026-11-29
 
 **PL**

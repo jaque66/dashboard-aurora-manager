@@ -150,6 +150,7 @@ def _specs(i):
                            ('Guard prosba %s' % i, 'mdi:hand-wave-outline', 255), ('Guard wiadomosc %s' % i, 'mdi:message-text-outline', 255),
                            ('Guard odblokuj %s' % i, 'mdi:lock-open-time-outline', 255)):
         S.append(('input_text', name, dict(name=name, icon=icon, min=0, max=mx, mode='text')))
+    S.append(('input_text', 'Guard pin %s' % i, dict(name='Guard pin %s' % i, icon='mdi:key-variant', min=0, max=8, mode='password')))   # kod do aplikacji na telefonie (ustawiany z Pulse)
     for name, icon in (('Lokalizacja telefon %s' % i, 'mdi:crosshairs-gps'), ('Guard dzwon %s' % i, 'mdi:bell-ring-outline')):
         S.append(('input_button', name, dict(name=name, icon=icon)))
     for name, icon in (('Guard zadania %s' % i, 'mdi:check-all'), ('Guard prosby %s' % i, 'mdi:hand-wave-outline'), ('Guard sabotaz %s' % i, 'mdi:alert-outline')):
