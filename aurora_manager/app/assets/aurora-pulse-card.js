@@ -1448,6 +1448,51 @@ ha-icon { --mdc-icon-size: 22px; }
 @keyframes hlp { from { transform: scale(.97); opacity: .75; } to { transform: scale(1.03); opacity: 1; } }
 #root.th-holo #pulse .trk { stroke: rgba(255,255,255,.10); } #root.th-holo #pulse .core { opacity: .35; }
 #root.th-holo.lt #pulse::before, #root.th-holo.lt #pulse::after { animation: none !important; }
+/* ===== Material You (Android 12+, ciemny): tonalne powierzchnie, duze zaokraglenia, brak poswiat i szkla ===== */
+#root.th-material { --tha: #d0bcff; --thbg: #141218; --md-s: #141218; --md-c: #211f26; --md-ch: #2b2930; --md-chh: #36343b; --md-sc: #4a4458; --md-pc: #4f378b; --md-on: #e6e0e9; --md-onv: #cac4d0; --md-ol: #49454f; background: #141218; color: #e6e0e9; font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', system-ui, sans-serif; }
+#root.th-material #sky { background: linear-gradient(180deg, #1d1a24 0%, #141218 46%, #141218 100%) !important; }
+#root.th-material #sky::before, #root.th-material #sky::after { display: none !important; }
+#root.th-material .gl, #root.th-material .lp, #root.th-material .vc, #root.th-material .row, #root.th-material .rm.gl, #root.th-material .chip.gl { background: var(--md-ch) !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#root.th-material .row { border-radius: 20px !important; background: var(--md-chh) !important; }
+#root.th-material .vc .row, #root.th-material .vc .lk { background: var(--md-chh) !important; }
+#root.th-material .chip.gl { border-radius: 20px !important; background: var(--md-c) !important; }
+#root.th-material .chip.gl:not(.hot), #root.th-material .rm.gl { --cc: #d0bcff !important; --rc: #d0bcff !important; }
+#root.th-material .chip.hot { animation: none !important; background: #5c2a2a !important; }
+#root.th-material .chip::after { display: none !important; }
+#root.th-material .rm .ri, #root.th-material .chip .ci, #root.th-material .lp ha-icon { background: var(--md-sc) !important; color: #e8def8 !important; box-shadow: none !important; border-radius: 50% !important; }
+#root.th-material .chip.hot .ci { background: #8c1d18 !important; color: #ffdad6 !important; }
+#root.th-material .lp.on, #root.th-material .row.on { background: var(--md-pc) !important; color: #eaddff; }
+#root.th-material .lp.on ha-icon { background: #d0bcff !important; color: #381e72 !important; box-shadow: none !important; }
+#root.th-material .row .sw { width: 52px; height: 32px; border-radius: 16px; background: #36343b; border: 2px solid #938f99; box-sizing: border-box; }
+#root.th-material .row .sw::after { left: 6px; top: 6px; width: 16px; height: 16px; background: #938f99; }
+#root.th-material .row.on .sw { background: #d0bcff; border-color: #d0bcff; } #root.th-material .row.on .sw::after { background: #381e72; width: 22px; height: 22px; left: 3px; top: 3px; transform: translateX(20px); }
+#root.th-material .hello { font-size: 22px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #e6e0e9; opacity: .9; text-shadow: none; }
+#root.th-material .time { background: none !important; -webkit-text-fill-color: #e6e0e9; color: #e6e0e9; animation: none !important; filter: none; font-weight: 300; letter-spacing: -.02em; }
+#root.th-material .sec, #root.th-material h2, #root.th-material h4 { color: #cac4d0; letter-spacing: .04em; text-shadow: none; text-transform: none; font-weight: 500; }
+#root.th-material small { color: #cac4d0; }
+#root.th-material #dock { background: var(--md-c) !important; border: 0 !important; box-shadow: none !important; border-radius: 28px; }
+#root.th-material #dock .di { opacity: 1; color: #cac4d0; font-size: 11px; gap: 4px; }
+#root.th-material #dock .di ha-icon { width: 56px; height: 30px; border-radius: 16px; background: transparent !important; border: 0 !important; box-shadow: none !important; filter: none !important; color: #cac4d0; --mdc-icon-size: 22px; transition: background .2s; }
+#root.th-material #dock .di.on { color: #e6e0e9; font-weight: 600; } #root.th-material #dock .di.on ha-icon { background: var(--md-sc) !important; color: #e8def8; }
+#root.th-material.tb #dock .di.on::before { display: none; }
+#root.th-material .tabs button, #root.th-material .sg button, #root.th-material .thm button, #root.th-material .ppl button, #root.th-material .mpsr button { background: transparent !important; border: 1px solid #938f99 !important; border-radius: 16px !important; color: #cac4d0; box-shadow: none !important; }
+#root.th-material .tabs button.on, #root.th-material .sg button.on, #root.th-material .thm button.on, #root.th-material .ppl button.on, #root.th-material .mpsr button.on { background: var(--md-sc) !important; border-color: transparent !important; color: #e8def8 !important; }
+#root.th-material #sh, #root.th-material #rmn, #root.th-material #menu, #root.th-material #vw, #root.th-material .vb { background: #141218 !important; }
+#root.th-material #sh.gl, #root.th-material #rmn.gl { background: var(--md-c) !important; border-radius: 28px 28px 0 0 !important; }
+#root.th-material .barw { background: #36343b; border-radius: 4px; } #root.th-material .barw i { border-radius: 4px; }
+#root.th-material #pulse { background: none !important; } #root.th-material #pulse::before, #root.th-material #pulse::after { display: none; }
+#root.th-material #pulse .trk { stroke: #36343b; } #root.th-material #pulse svg { filter: none !important; }
+#root.th-material input[type=range] { accent-color: #d0bcff; }
+#root.th-material tv-guide { --card-background-color: #141218; --secondary-background-color: #2b2930; --primary-color: #d0bcff; }
+#root.th-material.lt #sky::before { animation: none !important; }
+#root.th-material #pulse .wv, #root.th-material #pulse .dots, #root.th-material #pulse .core { display: none; }
+#root.th-material #pulse .arc { filter: none; stroke-width: 9; } #root.th-material #pulse .trk { stroke-width: 9; }
+#root.th-material #pulse .mk { background: var(--md-chh) !important; border: 0 !important; box-shadow: none !important; }
+#root.th-material #pulse .ctr ha-icon { filter: none; }
+#root.th-material #pulse .ctr .cc button { background: transparent; border: 1px solid #938f99; color: #cac4d0; }
+#root.th-material .rm::before, #root.th-material .gl::before { display: none !important; }
+#root.th-material .chip.hot { outline: 0 !important; border: 0 !important; box-shadow: none !important; }
+#root.th-material .wfx { opacity: .35; }
 @keyframes thb { from { transform: scale(1); opacity: .75; } to { transform: scale(1.12); opacity: 1; } }
 @keyframes tha { from { transform: translateX(-6%) skewX(-6deg) scaleY(.9); } to { transform: translateX(6%) skewX(6deg) scaleY(1.15); } }
 @keyframes thr { from { transform: translateX(-24px); opacity: .6; } to { transform: translateX(24px); opacity: 1; } }
@@ -1637,6 +1682,7 @@ const PTHEMES = {
   autumn: {n: 'Jesień', hs: {a: '#fb923c', b: '#f59e0b', c: '#ef4444'}, fx: 'leaf'}, winter: {n: 'Zima', hs: {a: '#bfe3ff', b: '#93c5fd', c: '#e0e7ff'}, fx: 'snow'},
   space: {n: 'Kosmos', hs: {a: '#a78bfa', b: '#38bdf8', c: '#f0abfc'}, fx: 'stars'}, aurora: {n: 'Zorza polarna', hs: {a: '#4ade80', b: '#22d3ee', c: '#c084fc'}, fx: ''},
   deep: {n: 'Głębia', hs: {a: '#5eead4', b: '#38bdf8', c: '#a5f3fc'}, fx: 'bubble'}, holo: {n: 'Hologram', hs: {a: '#5ef2c9', b: '#a78bfa', c: '#7dd3fc'}, fx: 'bokeh'},
+  material: {n: 'Material You', hs: {a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8'}, fx: ''},
   ribbon: {n: 'Strumienie (Pulse)', hs: {a: '#37d6c5', b: '#f0b35a', c: '#f6d89a'}, fx: ''},
   tech3d: {n: 'Tech 3D (telefon)', hs: {a: '#00e5ff', b: '#b6ff3b', c: '#ffb020'}, fx: '', mob: true}};
 const PTH_HS = {xmas: {a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'}, matrix: {a: '#00ff6a', b: '#00c853', c: '#b6ffcf'}, jarvis: {a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'}, vice: {a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'}};

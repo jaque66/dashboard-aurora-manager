@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.7.0 – 2026-11-29
+
+**PL**
+- Nowy motyw **Material You** (styl Androida 12+): tonalne powierzchnie, mocno zaokrąglone kafelki, pasek nawigacji z „pigułką” aktywnej pozycji, przełączniki jak w Androidzie, bez poświat i szkła. Wybierasz go w kreatorze (krok Start) albo w Ustawieniach dashboardu.
+
+**EN**
+- New **Material You** theme (Android 12+ look): tonal surfaces, large rounded tiles, navigation bar with an active “pill”, Android-style switches, no glow or glass effects. Pick it in the wizard (Start step) or in the dashboard settings.
+
 ## 3.6.0 – 2026-11-28
 
 **PL**
