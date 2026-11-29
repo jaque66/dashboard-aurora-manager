@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.8.3 – 2026-11-29
+
+**PL**
+- Material You: kafelki ostrzeżeń mają kolor wg wagi (bursztynowy – ostrzeżenie, czerwony – alarm), a nie wszystkie czerwone.
+
+**EN**
+- Material You: warning tiles are coloured by severity (amber for warnings, red for alarms) instead of all being red.
+
 ## 3.8.2 – 2026-11-29
 
 **PL**

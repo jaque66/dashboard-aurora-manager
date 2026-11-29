@@ -1474,10 +1474,10 @@ ${MD_VARS_CSS}
 #root[class*="th-material"] .vc .row, #root[class*="th-material"] .vc .lk { background: var(--md-chh) !important; }
 #root[class*="th-material"] .chip.gl { border-radius: 20px !important; background: var(--md-c) !important; }
 #root[class*="th-material"] .chip.gl:not(.hot), #root[class*="th-material"] .rm.gl { --cc: var(--md-p) !important; --rc: var(--md-p) !important; }
-#root[class*="th-material"] .chip.hot { animation: none !important; background: #5c2a2a !important; }
+#root[class*="th-material"] .chip.hot { animation: none !important; background: color-mix(in srgb, var(--cc) 26%, var(--md-ch)) !important; }   /* kolor wg wagi: czerwony = alarm, bursztynowy = ostrzezenie */
 #root[class*="th-material"] .chip::after { display: none !important; }
 #root[class*="th-material"] .rm .ri, #root[class*="th-material"] .chip .ci, #root[class*="th-material"] .lp ha-icon { background: var(--md-sc) !important; color: var(--md-onsc) !important; box-shadow: none !important; border-radius: 50% !important; }
-#root[class*="th-material"] .chip.hot .ci { background: #8c1d18 !important; color: #ffdad6 !important; }
+#root[class*="th-material"] .chip.hot .ci { background: color-mix(in srgb, var(--cc) 42%, var(--md-ch)) !important; color: color-mix(in srgb, var(--cc) 55%, #fff) !important; }
 #root[class*="th-material"] .lp.on, #root[class*="th-material"] .row.on { background: var(--md-pc) !important; color: var(--md-onpc); }
 #root[class*="th-material"] .lp.on ha-icon { background: var(--md-p) !important; color: var(--md-onp) !important; box-shadow: none !important; }
 #root[class*="th-material"] .row .sw { width: 52px; height: 32px; border-radius: 16px; background: var(--md-chh); border: 2px solid var(--md-ol); box-sizing: border-box; }
