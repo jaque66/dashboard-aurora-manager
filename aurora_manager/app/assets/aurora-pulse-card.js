@@ -1634,17 +1634,17 @@ ${MD_VARS_CSS}
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
 /* kontur pokoju w kafelku: tablet i telefon; mocniej swieci, gdy ktos jest w pokoju lub swieci sie swiatlo */
-.rm .art { position: absolute; right: 8px; bottom: 8px; width: 40%; max-width: 150px; height: auto; color: var(--rc); opacity: .28; pointer-events: none; z-index: -1; transition: opacity .4s, filter .4s; }
+.rm .art { position: absolute; right: -6px; bottom: -10px; width: 40%; max-width: 170px; height: auto; color: var(--rc); opacity: .28; pointer-events: none; z-index: -1; transition: opacity .4s, filter .4s; }
 .rm.act .art { opacity: .6; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--rc) 70%, transparent)); }
 /* telefon: wieksze kafelki pokojow (2 kolumny, wyzsze, wieksze napisy i ikony) */
-#root.tb .rm .art { width: 27%; right: 12px; bottom: 10px; }
+#root.tb .rm .art { width: 30%; right: -4px; bottom: -8px; }
 #root:not(.tb) .rooms { gap: 12px; }
 #root:not(.tb) .rm { min-height: 142px; padding: 14px 14px 13px; border-radius: 26px; display: flex; flex-direction: column; }
 #root:not(.tb) .rm .rh { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; }
 #root:not(.tb) .rm .ri { width: 44px; height: 44px; } #root:not(.tb) .rm .ri ha-icon { --mdc-icon-size: 24px; }
 #root:not(.tb) .rm .rn { font-size: 16.5px; }
 #root:not(.tb) .rm .rv { margin-top: auto; padding: 14px 0 0; gap: 8px; } #root:not(.tb) .rm .rv b { font-size: 31px; } #root:not(.tb) .rm .rv b em { font-size: 14px; } #root:not(.tb) .rm .rv span { font-size: 16px; }
-#root:not(.tb) .rm .art { width: 60%; right: 4px; bottom: 4px; }
+#root:not(.tb) .rm .art { width: 62%; right: -8px; bottom: -12px; }
 #root:not(.tb) .rm .lbi { right: 48px; bottom: 14px; --mdc-icon-size: 22px; } #root:not(.tb) .rm .atb { right: 12px; bottom: 12px; width: 30px; height: 30px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
 @media (min-width: 1500px) and (min-height: 760px) {   /* desktop: caly interfejs powiekszony (zoom) i wysrodkowany; blok dock + 3 kolumny ma max ok. 1520 px (w jednostkach po powiekszeniu) */
@@ -1755,16 +1755,16 @@ const PULSE_VIEWS = {
   ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
 };
 
-/* kontury pokoi (rysunek rzutu z meblami w stylu "blueprint"): wybierane wg nazwy/ikony pokoju, nie odwzorowuja prawdziwego ukladu */
+/* kontury pokoi: rysunek jednego mebla kojarzacego sie z pomieszczeniem (sofa, kuchenka, wanna, wieszak, lozko, pietrowe lozko, biurko, fotel), przyciety w rogu kafelka */
 const ROOM_ART = {
-  living: '<path d="M6 8H114V78H6Z"/><rect x="14" y="52" width="52" height="18" rx="3"/><path d="M14 52V45H66V52"/><rect x="24" y="28" width="32" height="14" rx="2"/><rect x="82" y="10" width="30" height="7"/><circle cx="102" cy="64" r="7"/><path d="M96 64H108M102 58V70"/>',
-  kitchen: '<path d="M6 8H114V78H6Z"/><rect x="6" y="8" width="108" height="14"/><circle cx="26" cy="15" r="3.2"/><circle cx="36" cy="15" r="3.2"/><circle cx="26" cy="15" r=".6"/><rect x="62" y="11" width="22" height="8" rx="2"/><rect x="30" y="42" width="60" height="15" rx="2"/><circle cx="42" cy="68" r="4.5"/><circle cx="60" cy="68" r="4.5"/><circle cx="78" cy="68" r="4.5"/>',
-  bath: '<path d="M6 8H114V78H6Z"/><rect x="8" y="10" width="46" height="24" rx="8"/><rect x="13" y="15" width="36" height="14" rx="6"/><rect x="88" y="10" width="14" height="7" rx="1.5"/><ellipse cx="95" cy="26" rx="8" ry="6"/><rect x="70" y="58" width="30" height="12" rx="3"/><circle cx="85" cy="64" r="3.5"/><rect x="10" y="50" width="24" height="24" rx="2"/><circle cx="22" cy="62" r="7"/>',
-  hall: '<path d="M6 8H114V78H6Z"/><rect x="8" y="10" width="34" height="14"/><path d="M25 10V24"/><rect x="52" y="10" width="34" height="8" rx="2"/><path d="M96 78A22 22 0 0 1 118 56" transform="translate(-6 0)"/><rect x="10" y="58" width="22" height="14" rx="2"/>',
-  bed: '<path d="M6 8H114V78H6Z"/><rect x="34" y="10" width="52" height="42" rx="3"/><rect x="39" y="15" width="20" height="10" rx="3"/><rect x="61" y="15" width="20" height="10" rx="3"/><rect x="22" y="12" width="9" height="9"/><rect x="89" y="12" width="9" height="9"/><rect x="8" y="58" width="56" height="16"/><path d="M36 58V74"/>',
-  kid: '<path d="M6 8H114V78H6Z"/><rect x="8" y="10" width="26" height="46" rx="2"/><rect x="11" y="13" width="20" height="10" rx="3"/><rect x="66" y="10" width="46" height="14"/><circle cx="89" cy="34" r="6"/><rect x="70" y="62" width="42" height="10"/><circle cx="46" cy="64" r="13" stroke-dasharray="3 3"/>',
-  office: '<path d="M6 8H114V78H6Z"/><path d="M12 10H70V26H48V38H12Z"/><rect x="26" y="12" width="16" height="3"/><circle cx="34" cy="50" r="7"/><rect x="82" y="10" width="30" height="64"/><path d="M82 26H112M82 42H112M82 58H112"/>',
-  generic: '<path d="M6 40H52V8H86V40H114V78H6Z"/><path d="M52 40V78"/><path d="M86 40V78" stroke-dasharray="3 3"/><rect x="12" y="46" width="30" height="26"/>'
+  living: '<rect x="14" y="18" width="92" height="34" rx="10"/><rect x="10" y="48" width="100" height="22" rx="6"/><rect x="2" y="34" width="18" height="38" rx="8"/><rect x="100" y="34" width="18" height="38" rx="8"/><path d="M60 22V48M60 52V68M14 72V84M106 72V84"/><rect x="26" y="26" width="18" height="18" rx="4" transform="rotate(-8 35 35)"/>',
+  kitchen: '<rect x="14" y="30" width="92" height="52" rx="4"/><path d="M14 30L22 14H98L106 30M14 40H106M20 82V89M100 82V89"/><ellipse cx="70" cy="22" rx="10" ry="3"/><rect x="26" y="8" width="20" height="11" rx="2"/><path d="M23 12H26M46 12H49"/><circle cx="30" cy="35" r="2.2"/><circle cx="48" cy="35" r="2.2"/><circle cx="66" cy="35" r="2.2"/><circle cx="84" cy="35" r="2.2"/><rect x="24" y="48" width="72" height="28" rx="3"/><rect x="32" y="55" width="56" height="15" rx="2"/><path d="M34 50H86"/>',
+  bath: '<path d="M6 40H114V52C114 67 104 75 90 75H30C16 75 6 67 6 52Z"/><path d="M12 46H108M28 75L24 86M92 75L96 86"/><path d="M100 40V20Q100 13 93 13H86"/><circle cx="106" cy="30" r="2.4"/><path d="M20 40V12Q20 5 27 5H38"/><path d="M36 9H46L43 16H39Z"/><path d="M38 21v4M42 19v4M46 21v4" opacity=".6"/><path d="M16 58q6-4 12 0t12 0t12 0t12 0t12 0t12 0" opacity=".6"/>',
+  hall: '<path d="M8 10H112"/><circle cx="24" cy="10" r="2"/><circle cx="60" cy="10" r="2"/><circle cx="96" cy="10" r="2"/><path d="M60 12V19"/><path d="M46 29L60 19L74 29L82 37V66H66V50H54V66H38V37Z"/><path d="M96 36Q96 25 104 25Q112 25 112 36Z"/><path d="M104 36V70Q104 75 99 75"/><rect x="10" y="68" width="54" height="8" rx="2"/><path d="M16 76V86M58 76V86"/><path d="M18 68V62H30Q34 62 34 66V68"/>',
+  bed: '<rect x="14" y="12" width="92" height="42" rx="6"/><rect x="8" y="52" width="104" height="22" rx="5"/><rect x="22" y="38" width="34" height="16" rx="7"/><rect x="64" y="38" width="34" height="16" rx="7"/><path d="M8 62H112M12 74V86M108 74V86"/>',
+  kid: '<path d="M14 4V86M106 4V86M14 14H106"/><rect x="14" y="24" width="92" height="9" rx="2"/><rect x="14" y="60" width="92" height="9" rx="2"/><path d="M92 33V60M102 33V60M92 40H102M92 47H102M92 54H102"/><circle cx="34" cy="50" r="6"/><circle cx="29" cy="44" r="2.5"/><circle cx="39" cy="44" r="2.5"/><path d="M28 59Q34 54 40 59"/>',
+  office: '<rect x="8" y="54" width="104" height="6" rx="2"/><path d="M16 60V86M104 60V86"/><rect x="34" y="12" width="52" height="34" rx="3"/><path d="M60 46V54M50 54H70M40 22H70M40 29H62" /><path d="M18 54V32L30 24"/><circle cx="33" cy="23" r="3.2"/><rect x="44" y="66" width="32" height="8" rx="3"/><path d="M60 74V84M50 86H70"/>',
+  generic: '<path d="M22 32Q22 16 38 16H82Q98 16 98 32V54H22Z"/><rect x="10" y="40" width="22" height="34" rx="9"/><rect x="88" y="40" width="22" height="34" rx="9"/><rect x="24" y="54" width="72" height="20" rx="6"/><path d="M26 74V86M94 74V86"/>'
 };
 const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r.icon || '';
   if (/kuch|kitchen/i.test(sx) || /chef|stove|silverware|pot-steam|fridge/.test(ic)) return 'kitchen';
@@ -1775,7 +1775,7 @@ const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r
   if (/biur|gabinet|office|pracow/i.test(sx) || /desk|laptop|monitor/.test(ic)) return 'office';
   if (/pok[oó]j|room|dzieci|kid/i.test(sx) || /flower|controller|teddy|gamepad|baby|rocket|unicorn/.test(ic)) return 'kid';
   return 'generic'; };
-const roomArt = (r) => `<svg class="art" viewBox="0 0 120 84" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" aria-hidden="true">${ROOM_ART[roomKind(r)]}<path d="M100 30h6M103 27v6M14 70h5M16.5 67.5v5" opacity=".6"/></svg>`;
+const roomArt = (r) => `<svg class="art" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" aria-hidden="true">${ROOM_ART[roomKind(r)]}</svg>`;
 
 class AuroraPulseCard extends AuroraBase {
   constructor() { super(); this._vw = null; this._vst = []; this._view = 'home'; this._pExp = new Set(); this._pEvR = 7; this._pSk = {k: '', t: 'przeglad'}; this._pSkx = new Set(); }
