@@ -150,7 +150,6 @@ def _specs(i):
                            ('Guard prosba %s' % i, 'mdi:hand-wave-outline', 255), ('Guard wiadomosc %s' % i, 'mdi:message-text-outline', 255),
                            ('Guard odblokuj %s' % i, 'mdi:lock-open-time-outline', 255)):
         S.append(('input_text', name, dict(name=name, icon=icon, min=0, max=mx, mode='text')))
-    S.append(('input_text', 'Guard kod %s' % i, dict(name='Guard kod %s' % i, icon='mdi:dialpad', min=0, max=12, mode='text')))   # kod numeratora *#*#kod#*#* otwierajacy aplikacje (ustawiany z Pulse)
     for name, icon in (('Lokalizacja telefon %s' % i, 'mdi:crosshairs-gps'), ('Guard dzwon %s' % i, 'mdi:bell-ring-outline')):
         S.append(('input_button', name, dict(name=name, icon=icon)))
     for name, icon in (('Guard zadania %s' % i, 'mdi:check-all'), ('Guard prosby %s' % i, 'mdi:hand-wave-outline'), ('Guard sabotaz %s' % i, 'mdi:alert-outline')):

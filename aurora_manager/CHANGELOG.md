@@ -11,10 +11,10 @@
 ## 3.9.0 – 2026-11-29
 
 **PL**
-- Aurora Guard: w oknie „dane konfiguracji telefonu” można zmienić kod numeratora (`*#*#kod#*#*`), który otwiera aplikację na telefonie dziecka, gdy ikona jest ukryta (wymaga Aurora Guard 2.12.0). Kreator urządzeń tworzy do tego pomocnika `input_text.guard_kod_<id>` (teraz 28 pomocników).
+- Aurora Guard: w oknie „dane konfiguracji telefonu” widać kod numeratora `*#*#4827#*#*`, który otwiera aplikację na telefonie dziecka, gdy jej ikona jest ukryta (ściąga).
 
 **EN**
-- Aurora Guard: the “phone configuration data” window lets you change the dialer code (`*#*#code#*#*`) that opens the app on the child's phone when its icon is hidden (requires Aurora Guard 2.12.0). The device wizard creates the helper `input_text.guard_kod_<id>` for it (now 28 helpers).
+- Aurora Guard: the “phone configuration data” window shows the dialer code `*#*#4827#*#*` that opens the app on the child's phone when its icon is hidden (a cheat sheet).
 
 ## 3.8.4 – 2026-11-29
 
