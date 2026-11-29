@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.11.1 – 2026-11-29
+
+**PL**
+- Wstęga w pierścieniu Pulsu: znacznie mniej migających kropek (14 zamiast 70), a w trybie oszczędnym brak.
+
+**EN**
+- The ribbon in the Pulse ring: far fewer twinkling dots (14 instead of 70), none in the economy mode.
+
 ## 3.11.0 – 2026-11-29
 
 **PL**

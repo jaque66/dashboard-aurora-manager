@@ -2035,7 +2035,8 @@ class AuroraPulseCard extends AuroraBase {
           j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
         ctx.stroke(); }
       ctx.globalAlpha = 1; ctx.fillStyle = gr;
-      for (let n = 0; n < (lite ? 24 : 70); n++) { const q = parts[n]; q.a += q.v * (iv / 1000); const u = ((q.a / TP) % 1 + 1) % 1, j = Math.round(u * P), o = Wd * q.o * 1.2 * amp, tw = .35 + .65 * Math.abs(Math.sin(tm * q.s + q.p)); ctx.globalAlpha = tw * .8 * (1 - sm); ctx.beginPath(); ctx.arc(bx[j] + nx[j] * o, by[j] + ny[j] * o, 1 + q.s * .5, 0, TP); ctx.fill(); }
+      for (let n = 0; n < (lite ? 0 : 14); n++) { const q = parts[n];   /* wczesniej 70 (24 w trybie oszczednym) migajacych kropek - zbyt duzo; teraz 14, a w trybie oszczednym brak */
+      q.a += q.v * (iv / 1000); const u = ((q.a / TP) % 1 + 1) % 1, j = Math.round(u * P), o = Wd * q.o * 1.2 * amp, tw = .35 + .65 * Math.abs(Math.sin(tm * q.s + q.p)); ctx.globalAlpha = tw * .8 * (1 - sm); ctx.beginPath(); ctx.arc(bx[j] + nx[j] * o, by[j] + ny[j] * o, 1 + q.s * .5, 0, TP); ctx.fill(); }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     };
     this._rbRaf = requestAnimationFrame(frame);
