@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.10.0 – 2026-11-29
+
+**PL**
+- Formuła 1: nowa zakładka **Na żywo** (otwiera się sama podczas sesji): status sesji, okrążenie i czas do końca, flaga na torze (tor wolny / żółta / VSC / SC / czerwona), klasyfikacja z oponami, odstępami do lidera i poprzednika, ostatnim czasem i znacznikiem PIT, najszybsze okrążenie, komunikaty dyrekcji wyścigu, pogoda na torze i ostatnie radio zespołu. Dane z integracji F1 Sensor (live timing); w demo – wymyślony wyścig.
+
+**EN**
+- Formula 1: new **Live** tab (opens by itself during a session): session status, lap and time remaining, track flag (clear / yellow / VSC / SC / red), classification with tyres, gaps to the leader and the car ahead, last lap time and a PIT marker, fastest lap, race control messages, track weather and the latest team radio. Data from the F1 Sensor integration (live timing); the demo uses a made-up race.
+
 ## 3.9.0 – 2026-11-29
 
 **PL**
