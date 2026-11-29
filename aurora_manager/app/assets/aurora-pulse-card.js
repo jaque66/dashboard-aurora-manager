@@ -1734,6 +1734,10 @@ ${MD_VARS_CSS}
 #root.tb #ov .bd { background: rgba(4,7,16,.5) !important; }
 #vw { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(180deg, rgba(8,12,24,.97), rgba(5,9,18,.99)) !important; }
 #root.tb #vw { background: linear-gradient(180deg, #0a1020, #060a14) !important; } #root.tb.vside #vw { background: linear-gradient(160deg, rgba(14,20,38,.98), rgba(5,9,18,.99)) !important; }
+/* tablet: tlo okna widoku (takze boki w trybie pelnoekranowym) zgodne z motywem, nie z motywem standardowym */
+#root.tb.mx #vw { background: #000 !important; } #root.tb.jv #vw { background: #02070f !important; } #root.tb.gt #vw { background: #14052e !important; }
+#root.tb.thx #vw { background: color-mix(in srgb, var(--thbg) 94%, #000) !important; }
+#root.tb[class*="th-material"] #vw { background: var(--md-s) !important; }
 #sh, #rmn { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 #sh.gl, #rmn.gl { background: linear-gradient(160deg, #1a2440, #0d1224) !important; }
 .rb { filter: none !important; mix-blend-mode: normal !important; }
@@ -2385,8 +2389,9 @@ class AuroraPulseCard extends AuroraBase {
   _pPinNeeded() { return !!this._pPin() && !this._pTdEdit(); }   /* kod do widoku Aurora Guard na urzadzeniach bez prawa edycji (Tab10 = konto Panel); pytany za kazdym razem */
   _pPinAsk() { this._pinBuf = ''; this._pSheet('gpin'); }
   _pOpen(k, a) {
-    if (k === 'guard') { if (this._pPinNeeded() && !this._pPinOk) { this._pPinAsk(); return; } this._pPinOk = false; }
-    if (this._vw && (this._vw.k !== k || this._vw.a !== a)) { this._pLeaveSk(); if (this._vw.k === 'szkola') this._pSkN = null; this._vst.push(this._vw); }
+    if (k === 'guard') { if (this._pPinNeeded() && !this._pPinOk) { this._pRepl = false; this._pPinAsk(); return; } this._pPinOk = false; }
+    if (this._vw && (this._vw.k !== k || this._vw.a !== a)) { this._pLeaveSk(); if (this._vw.k === 'szkola') this._pSkN = null; if (!this._pRepl) this._vst.push(this._vw); }
+    this._pRepl = false;
     if (!this._vw) { try { history.pushState({pulse: 1}, ''); this._pushed = true; } catch (e) { this._pushed = false; } }
     this._vw = {k, a}; this._pOv(null); this._pg.vb = null; this._radioEl = null; this._tvEl = null;
     const vw = this.shadowRoot.getElementById('vw'); vw.classList.remove('on'); void vw.offsetWidth; vw.classList.add('on');
@@ -2883,6 +2888,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pGo(go) {
     const m = String(go);
+    this._pRepl = !!(this._tb && this._pVwm() === 'side');   /* panel boczny: nowy widok z docka/menu zastepuje poprzedni (bez stosu powrotu) */
     if (m === 'status') { this._pSheet('status'); return; }
     if (m === 'hamenu') { this._pOv(null); this.dispatchEvent(new CustomEvent('hass-toggle-menu', {bubbles: true, composed: true})); return; }
     const r = /^pokoj-(.+)$/.exec(m); if (r) { this._pOpen('pokoj', r[1]); return; }
@@ -2901,14 +2907,14 @@ class AuroraPulseCard extends AuroraBase {
       if (wh) this._call('light', 'turn_on', M.includes('color_temp') ? {entity_id: this._lE, color_temp_kelvin: Math.max(mn, Math.min(mx, 4000))} : {entity_id: this._lE, rgb_color: [255, 255, 255]});   /* biel = temperatura barwowa (hs 0,0 u wielu zarowek daje blady czerwony) */
       else this._call('light', 'turn_on', {entity_id: this._lE, hs_color: [+b.dataset.h, +b.dataset.s]}); setTimeout(() => { if (this._shF === 'light') this._pSheet('light'); }, 600); return; }
     if (a === 'tg') { e.stopPropagation(); this._call('homeassistant', 'toggle', {entity_id: b.dataset.e}); b.classList.toggle('on'); return; }
-    if (a === 'top') { if (this._vw) this._pBack(); this._scr.scrollTo({top: 0}); this._pOv(null); this.shadowRoot.querySelectorAll('#dock .di').forEach((x) => x.classList.toggle('on', x.dataset.a === 'top')); return; }
+    if (a === 'top') { if (this._vw) { this._vst = []; this._pBack(); } this._scr.scrollTo({top: 0}); this._pOv(null); this.shadowRoot.querySelectorAll('#dock .di').forEach((x) => x.classList.toggle('on', x.dataset.a === 'top')); return; }
     if (a === 'rmenu') { if (this._ovK === 'rmenu') this._pOv(null); else this._pRoomsMenu(); return; }
     if (a === 'orb') { const st = this._s(this._sat()), bz = ['listening', 'processing', 'responding'].includes(st); if (this._pAlOn()) return; if (!st || st === 'unavailable' || st === 'unknown') this._pOpen('asystent'); else if (bz) this._voiceStop(); else this._listen(); return; }
     if (a === 'listen') { this._listen(); return; }
-    if (a === 'events') { this._pOv(null); this._pOpen('kalendarz'); return; }
+    if (a === 'events') { this._pOv(null); this._pRepl = !!(this._tb && this._pVwm() === 'side'); this._pOpen('kalendarz'); return; }
     if (a === 'status') { if (b.dataset.k) this._pExp.add(b.dataset.k); (this._pM || []).forEach((m, i) => { if (m.warn) this._pExp.add('M|' + i); }); this._pSheet('status'); return; }
     if (a === 'menu') { if (this._ovK === 'more') this._pOv(null); else this._pMenu(true); return; }
-    if (a === 'room') { this._pOv(null); this._pOpen('pokoj', b.dataset.r); return; }
+    if (a === 'room') { this._pOv(null); this._pRepl = !!(this._tb && this._pVwm() === 'side'); this._pOpen('pokoj', b.dataset.r); return; }
     if (a === 'pipe') { this._call('select', 'select_option', {entity_id: this._pipe(), option: b.dataset.v}); return; }
     if (a === 'thr') { const E = {tMin: 'input_number.pastel_temperatura_min', tMax: 'input_number.pastel_temperatura_max', hMin: 'input_number.pastel_wilgotnosc_min', hMax: 'input_number.pastel_wilgotnosc_max'}[b.dataset.k], o = this._hass.states[E]; if (!o) { this._pToast('Brak pomocnika ' + b.dataset.k); return; }
       const v = Math.max(+b.dataset.lo, Math.min(+b.dataset.hi, (parseFloat(o.state) || 0) + parseFloat(b.dataset.d))); this._call('input_number', 'set_value', {entity_id: E, value: v}); return; }

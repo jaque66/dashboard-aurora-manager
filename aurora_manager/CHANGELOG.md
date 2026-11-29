@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.11.2 – 2026-11-29
+
+**PL**
+- Tablet, okna widoków jako panel boczny: otwarcie innego widoku z docka lub menu zastępuje poprzedni (strzałka wstecz zamyka panel), a przycisk „Dom” zamyka wszystkie widoki i panele naraz.
+- Tablet, widok pełnoekranowy: tło po bokach okna ma kolor wybranego motywu (Material You i pozostałe), a nie motywu standardowego.
+
+**EN**
+- Tablet, views as a side panel: opening another view from the dock or menu replaces the previous one (the back arrow closes the panel), and the “Home” button closes all views and panels at once.
+- Tablet, full-screen view: the background at the sides of the window now uses the selected theme (Material You and the others), not the standard theme.
+
 ## 3.11.1 – 2026-11-29
 
 **PL**
