@@ -1448,51 +1448,67 @@ ha-icon { --mdc-icon-size: 22px; }
 @keyframes hlp { from { transform: scale(.97); opacity: .75; } to { transform: scale(1.03); opacity: 1; } }
 #root.th-holo #pulse .trk { stroke: rgba(255,255,255,.10); } #root.th-holo #pulse .core { opacity: .35; }
 #root.th-holo.lt #pulse::before, #root.th-holo.lt #pulse::after { animation: none !important; }
-/* ===== Material You (Android 12+, ciemny): tonalne powierzchnie, duze zaokraglenia, brak poswiat i szkla ===== */
-#root.th-material { --tha: #d0bcff; --thbg: #141218; --md-s: #141218; --md-c: #211f26; --md-ch: #2b2930; --md-chh: #36343b; --md-sc: #4a4458; --md-pc: #4f378b; --md-on: #e6e0e9; --md-onv: #cac4d0; --md-ol: #49454f; background: #141218; color: #e6e0e9; font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', system-ui, sans-serif; }
-#root.th-material #sky { background: linear-gradient(180deg, #1d1a24 0%, #141218 46%, #141218 100%) !important; }
-#root.th-material #sky::before, #root.th-material #sky::after { display: none !important; }
-#root.th-material .gl, #root.th-material .lp, #root.th-material .vc, #root.th-material .row, #root.th-material .rm.gl, #root.th-material .chip.gl { background: var(--md-ch) !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-#root.th-material .row { border-radius: 20px !important; background: var(--md-chh) !important; }
-#root.th-material .vc .row, #root.th-material .vc .lk { background: var(--md-chh) !important; }
-#root.th-material .chip.gl { border-radius: 20px !important; background: var(--md-c) !important; }
-#root.th-material .chip.gl:not(.hot), #root.th-material .rm.gl { --cc: #d0bcff !important; --rc: #d0bcff !important; }
-#root.th-material .chip.hot { animation: none !important; background: #5c2a2a !important; }
-#root.th-material .chip::after { display: none !important; }
-#root.th-material .rm .ri, #root.th-material .chip .ci, #root.th-material .lp ha-icon { background: var(--md-sc) !important; color: #e8def8 !important; box-shadow: none !important; border-radius: 50% !important; }
-#root.th-material .chip.hot .ci { background: #8c1d18 !important; color: #ffdad6 !important; }
-#root.th-material .lp.on, #root.th-material .row.on { background: var(--md-pc) !important; color: #eaddff; }
-#root.th-material .lp.on ha-icon { background: #d0bcff !important; color: #381e72 !important; box-shadow: none !important; }
-#root.th-material .row .sw { width: 52px; height: 32px; border-radius: 16px; background: #36343b; border: 2px solid #938f99; box-sizing: border-box; }
-#root.th-material .row .sw::after { left: 6px; top: 6px; width: 16px; height: 16px; background: #938f99; }
-#root.th-material .row.on .sw { background: #d0bcff; border-color: #d0bcff; } #root.th-material .row.on .sw::after { background: #381e72; width: 22px; height: 22px; left: 3px; top: 3px; transform: translateX(20px); }
-#root.th-material .hello { font-size: 22px; font-weight: 400; letter-spacing: 0; text-transform: none; color: #e6e0e9; opacity: .9; text-shadow: none; }
-#root.th-material .time { background: none !important; -webkit-text-fill-color: #e6e0e9; color: #e6e0e9; animation: none !important; filter: none; font-weight: 300; letter-spacing: -.02em; }
-#root.th-material .sec, #root.th-material h2, #root.th-material h4 { color: #cac4d0; letter-spacing: .04em; text-shadow: none; text-transform: none; font-weight: 500; }
-#root.th-material small { color: #cac4d0; }
-#root.th-material #dock { background: var(--md-c) !important; border: 0 !important; box-shadow: none !important; border-radius: 28px; }
-#root.th-material #dock .di { opacity: 1; color: #cac4d0; font-size: 11px; gap: 4px; }
-#root.th-material #dock .di ha-icon { width: 56px; height: 30px; border-radius: 16px; background: transparent !important; border: 0 !important; box-shadow: none !important; filter: none !important; color: #cac4d0; --mdc-icon-size: 22px; transition: background .2s; }
-#root.th-material #dock .di.on { color: #e6e0e9; font-weight: 600; } #root.th-material #dock .di.on ha-icon { background: var(--md-sc) !important; color: #e8def8; }
-#root.th-material.tb #dock .di.on::before { display: none; }
-#root.th-material .tabs button, #root.th-material .sg button, #root.th-material .thm button, #root.th-material .ppl button, #root.th-material .mpsr button { background: transparent !important; border: 1px solid #938f99 !important; border-radius: 16px !important; color: #cac4d0; box-shadow: none !important; }
-#root.th-material .tabs button.on, #root.th-material .sg button.on, #root.th-material .thm button.on, #root.th-material .ppl button.on, #root.th-material .mpsr button.on { background: var(--md-sc) !important; border-color: transparent !important; color: #e8def8 !important; }
-#root.th-material #sh, #root.th-material #rmn, #root.th-material #menu, #root.th-material #vw, #root.th-material .vb { background: #141218 !important; }
-#root.th-material #sh.gl, #root.th-material #rmn.gl { background: var(--md-c) !important; border-radius: 28px 28px 0 0 !important; }
-#root.th-material .barw { background: #36343b; border-radius: 4px; } #root.th-material .barw i { border-radius: 4px; }
-#root.th-material #pulse { background: none !important; } #root.th-material #pulse::before, #root.th-material #pulse::after { display: none; }
-#root.th-material #pulse .trk { stroke: #36343b; } #root.th-material #pulse svg { filter: none !important; }
-#root.th-material input[type=range] { accent-color: #d0bcff; }
-#root.th-material tv-guide { --card-background-color: #141218; --secondary-background-color: #2b2930; --primary-color: #d0bcff; }
-#root.th-material.lt #sky::before { animation: none !important; }
-#root.th-material #pulse .wv, #root.th-material #pulse .dots, #root.th-material #pulse .core { display: none; }
-#root.th-material #pulse .arc { filter: none; stroke-width: 9; } #root.th-material #pulse .trk { stroke-width: 9; }
-#root.th-material #pulse .mk { background: var(--md-chh) !important; border: 0 !important; box-shadow: none !important; }
-#root.th-material #pulse .ctr ha-icon { filter: none; }
-#root.th-material #pulse .ctr .cc button { background: transparent; border: 1px solid #938f99; color: #cac4d0; }
-#root.th-material .rm::before, #root.th-material .gl::before { display: none !important; }
-#root.th-material .chip.hot { outline: 0 !important; border: 0 !important; box-shadow: none !important; }
-#root.th-material .wfx { opacity: .35; }
+/* ===== Material You (Android 12+): tonalne powierzchnie, duze zaokraglenia, bez poswiat i szkla; warianty kolorystyczne ===== */
+#root.th-material { --tha: #d0bcff; --thbg: #141218; --md-s: #141218; --md-c: #211f26; --md-ch: #2b2930; --md-chh: #36343b; --md-sc: #4a4458; --md-pc: #4f378b; --md-p: #d0bcff; --md-onp: #381e72; --md-onpc: #eaddff; --md-onsc: #e8def8; --md-on: #e6e0e9; --md-onv: #cac4d0; --md-ol: #938f99; }
+#root.th-material.md-blue { --tha: #aac7ff; --thbg: #111318; --md-s: #111318; --md-c: #1d2024; --md-ch: #282a2f; --md-chh: #33353a; --md-sc: #3e4759; --md-pc: #284777; --md-p: #aac7ff; --md-onp: #0a305f; --md-onpc: #d6e3ff; --md-onsc: #dae2f9; --md-on: #e2e2e9; --md-onv: #c4c6d0; --md-ol: #8e9099; }
+#root.th-material.md-green { --tha: #9cd67d; --thbg: #11140f; --md-s: #11140f; --md-c: #1d201a; --md-ch: #272b24; --md-chh: #32362e; --md-sc: #3d4a37; --md-pc: #2b5000; --md-p: #9cd67d; --md-onp: #1d3700; --md-onpc: #b7f397; --md-onsc: #d8e7cf; --md-on: #e2e3d9; --md-onv: #c3c8bb; --md-ol: #8d9387; }
+#root.th-material.md-rose { --tha: #ffb1c5; --thbg: #181114; --md-s: #181114; --md-c: #251e21; --md-ch: #302829; --md-chh: #3b3234; --md-sc: #5c3f48; --md-pc: #7b2949; --md-p: #ffb1c5; --md-onp: #5e1133; --md-onpc: #ffd9e2; --md-onsc: #fbdde5; --md-on: #ecdfe1; --md-onv: #d4c2c6; --md-ol: #9d8c90; }
+#root.th-material.md-orange { --tha: #ffb784; --thbg: #17120e; --md-s: #17120e; --md-c: #231a15; --md-ch: #2e241f; --md-chh: #3a2e28; --md-sc: #5d4234; --md-pc: #703700; --md-p: #ffb784; --md-onp: #4f2500; --md-onpc: #ffdcc5; --md-onsc: #f4ddd0; --md-on: #ede0d9; --md-onv: #d5c3b9; --md-ol: #9e8d84; }
+#root.th-material.md-teal { --tha: #53dbc9; --thbg: #0e1514; --md-s: #0e1514; --md-c: #1a2120; --md-ch: #242b2a; --md-chh: #2f3635; --md-sc: #324b47; --md-pc: #005048; --md-p: #53dbc9; --md-onp: #003731; --md-onpc: #71f8e4; --md-onsc: #cde8e4; --md-on: #dde4e2; --md-onv: #bfc9c7; --md-ol: #899391; }
+#root[class*="th-material"] { background: var(--md-s); color: var(--md-on); font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', system-ui, sans-serif; }
+#root[class*="th-material"] #sky { background: linear-gradient(180deg, var(--md-c) 0%, var(--md-s) 46%, var(--md-s) 100%) !important; }
+#root[class*="th-material"] #sky::before, #root[class*="th-material"] #sky::after { display: none !important; }
+#root[class*="th-material"] .gl, #root[class*="th-material"] .lp, #root[class*="th-material"] .vc, #root[class*="th-material"] .row, #root[class*="th-material"] .rm.gl, #root[class*="th-material"] .chip.gl { background: var(--md-ch) !important; border: 0 !important; border-radius: 28px !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#root[class*="th-material"] .row { border-radius: 20px !important; background: var(--md-chh) !important; }
+#root[class*="th-material"] .vc .row, #root[class*="th-material"] .vc .lk { background: var(--md-chh) !important; }
+#root[class*="th-material"] .chip.gl { border-radius: 20px !important; background: var(--md-c) !important; }
+#root[class*="th-material"] .chip.gl:not(.hot), #root[class*="th-material"] .rm.gl { --cc: var(--md-p) !important; --rc: var(--md-p) !important; }
+#root[class*="th-material"] .chip.hot { animation: none !important; background: #5c2a2a !important; }
+#root[class*="th-material"] .chip::after { display: none !important; }
+#root[class*="th-material"] .rm .ri, #root[class*="th-material"] .chip .ci, #root[class*="th-material"] .lp ha-icon { background: var(--md-sc) !important; color: var(--md-onsc) !important; box-shadow: none !important; border-radius: 50% !important; }
+#root[class*="th-material"] .chip.hot .ci { background: #8c1d18 !important; color: #ffdad6 !important; }
+#root[class*="th-material"] .lp.on, #root[class*="th-material"] .row.on { background: var(--md-pc) !important; color: var(--md-onpc); }
+#root[class*="th-material"] .lp.on ha-icon { background: var(--md-p) !important; color: var(--md-onp) !important; box-shadow: none !important; }
+#root[class*="th-material"] .row .sw { width: 52px; height: 32px; border-radius: 16px; background: var(--md-chh); border: 2px solid var(--md-ol); box-sizing: border-box; }
+#root[class*="th-material"] .row .sw::after { left: 6px; top: 6px; width: 16px; height: 16px; background: var(--md-ol); }
+#root[class*="th-material"] .row.on .sw { background: var(--md-p); border-color: var(--md-p); } #root[class*="th-material"] .row.on .sw::after { background: var(--md-onp); width: 22px; height: 22px; left: 3px; top: 3px; transform: translateX(20px); }
+#root[class*="th-material"] .hello { font-size: 22px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--md-on); opacity: .9; text-shadow: none; }
+#root[class*="th-material"] .time { background: none !important; -webkit-text-fill-color: var(--md-on); color: var(--md-on); animation: none !important; filter: none; font-weight: 300; letter-spacing: -.02em; }
+#root[class*="th-material"] .sec, #root[class*="th-material"] h2, #root[class*="th-material"] h4 { color: var(--md-onv); letter-spacing: .04em; text-shadow: none; text-transform: none; font-weight: 500; }
+#root[class*="th-material"] small { color: var(--md-onv); }
+#root[class*="th-material"] #dock { background: var(--md-c) !important; border: 0 !important; box-shadow: none !important; border-radius: 28px; }
+#root[class*="th-material"] #dock .di { opacity: 1; color: var(--md-onv); font-size: 11px; gap: 4px; }
+#root[class*="th-material"] #dock .di ha-icon { width: 56px; height: 30px; border-radius: 16px; background: transparent !important; border: 0 !important; box-shadow: none !important; filter: none !important; color: var(--md-onv); --mdc-icon-size: 22px; transition: background .2s; }
+#root[class*="th-material"] #dock .di.on { color: var(--md-on); font-weight: 600; } #root[class*="th-material"] #dock .di ha-icon { color: var(--md-onv) !important; } #root[class*="th-material"] #dock .di.on ha-icon { color: var(--md-onsc) !important; } #root[class*="th-material"] #dock .di.on ha-icon { background: var(--md-sc) !important; color: var(--md-onsc); }
+#root[class*="th-material"].tb #dock .di.on::before { display: none; }
+#root[class*="th-material"] .tabs button, #root[class*="th-material"] .sg button, #root[class*="th-material"] .thm button, #root[class*="th-material"] .ppl button, #root[class*="th-material"] .mpsr button { background: transparent !important; border: 1px solid var(--md-ol) !important; border-radius: 16px !important; color: var(--md-onv); box-shadow: none !important; }
+#root[class*="th-material"] .tabs button.on, #root[class*="th-material"] .sg button.on, #root[class*="th-material"] .thm button.on, #root[class*="th-material"] .ppl button.on, #root[class*="th-material"] .mpsr button.on { background: var(--md-sc) !important; border-color: transparent !important; color: var(--md-onsc) !important; }
+#root[class*="th-material"] #sh, #root[class*="th-material"] #rmn, #root[class*="th-material"] #menu, #root[class*="th-material"] #vw, #root[class*="th-material"] .vb { background: var(--md-s) !important; }
+#root[class*="th-material"] #sh.gl, #root[class*="th-material"] #rmn.gl { background: var(--md-c) !important; border-radius: 28px 28px 0 0 !important; }
+#root[class*="th-material"] #vw .vh { background: var(--md-s) !important; }
+#root[class*="th-material"] .barw { background: var(--md-chh); border-radius: 4px; } #root[class*="th-material"] .barw i { border-radius: 4px; }
+#root[class*="th-material"] #pulse { background: none !important; } #root[class*="th-material"] #pulse::before, #root[class*="th-material"] #pulse::after { display: none; }
+#root[class*="th-material"] #pulse .trk { stroke: var(--md-chh); } #root[class*="th-material"] #pulse svg { filter: none !important; }
+#root[class*="th-material"] input[type=range] { accent-color: var(--md-p); }
+#root[class*="th-material"] tv-guide { --card-background-color: var(--md-s); --secondary-background-color: var(--md-ch); --primary-color: var(--md-p); }
+#root[class*="th-material"].lt #sky::before { animation: none !important; }
+#root[class*="th-material"] #pulse .wv, #root[class*="th-material"] #pulse .dots, #root[class*="th-material"] #pulse .core { display: none; }
+#root[class*="th-material"] #pulse .arc { filter: none; stroke-width: 9; } #root[class*="th-material"] #pulse .trk { stroke-width: 9; }
+#root[class*="th-material"] #pulse .mk { background: var(--md-chh) !important; border: 0 !important; box-shadow: none !important; }
+#root[class*="th-material"] #pulse .ctr ha-icon { filter: none; }
+#root[class*="th-material"] #pulse .ctr .cc button { background: transparent; border: 1px solid var(--md-ol); color: var(--md-onv); }
+#root[class*="th-material"] .rm::before, #root[class*="th-material"] .gl::before { display: none !important; }
+#root[class*="th-material"] .chip.hot { outline: 0 !important; border: 0 !important; box-shadow: none !important; }
+#root[class*="th-material"] .wfx { opacity: .35; }
+#root[class*="th-material"] .rt { background: var(--md-ch) !important; border: 0 !important; border-radius: 22px !important; box-shadow: none !important; }
+#root[class*="th-material"] .rt::after, #root[class*="th-material"] .bu .bi::before { display: none !important; }
+#root[class*="th-material"] .rt .ri { background: var(--md-sc) !important; color: var(--md-onsc) !important; box-shadow: none !important; border-radius: 50% !important; }
+#root[class*="th-material"] .rt small { color: var(--md-onv); } #root[class*="th-material"] .rt .od { background: var(--md-p); box-shadow: none; animation: none; }
+#root[class*="th-material"] .bu { color: var(--md-on); }
+#root[class*="th-material"] .bu .bi { width: 72px; height: 72px; border-radius: 26px; background: var(--md-sc) !important; border: 0 !important; box-shadow: none !important; }
+#root[class*="th-material"] .bu .bi ha-icon { color: var(--md-onsc); } #root[class*="th-material"] .bu .bi i { background: var(--md-p); box-shadow: none; }
+#root[class*="th-material"] #rmn h3, #root[class*="th-material"] #menu h3 { color: var(--md-onv); letter-spacing: .02em; text-transform: none; text-shadow: none; }
+#root[class*="th-material"] .fu.gl { background: var(--md-ch) !important; }
 @keyframes thb { from { transform: scale(1); opacity: .75; } to { transform: scale(1.12); opacity: 1; } }
 @keyframes tha { from { transform: translateX(-6%) skewX(-6deg) scaleY(.9); } to { transform: translateX(6%) skewX(6deg) scaleY(1.15); } }
 @keyframes thr { from { transform: translateX(-24px); opacity: .6; } to { transform: translateX(24px); opacity: 1; } }
@@ -1685,6 +1701,7 @@ const PTHEMES = {
   material: {n: 'Material You', hs: {a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8'}, fx: ''},
   ribbon: {n: 'Strumienie (Pulse)', hs: {a: '#37d6c5', b: '#f0b35a', c: '#f6d89a'}, fx: ''},
   tech3d: {n: 'Tech 3D (telefon)', hs: {a: '#00e5ff', b: '#b6ff3b', c: '#ffb020'}, fx: '', mob: true}};
+const MD_V = [{id: 'violet', n: 'Fiolet', a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8'}, {id: 'blue', n: 'Niebieski', a: '#aac7ff', b: '#bec6dc', c: '#debcdf'}, {id: 'green', n: 'Zielony', a: '#9cd67d', b: '#bccbb0', c: '#a0cfd0'}, {id: 'rose', n: 'Róż', a: '#ffb1c5', b: '#e2bdc6', c: '#f0bc95'}, {id: 'orange', n: 'Pomarańcz', a: '#ffb784', b: '#e4bfa8', c: '#c9c98c'}, {id: 'teal', n: 'Morski', a: '#53dbc9', b: '#b1ccc6', c: '#acc9e8'}];
 const PTH_HS = {xmas: {a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'}, matrix: {a: '#00ff6a', b: '#00c853', c: '#b6ffcf'}, jarvis: {a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'}, vice: {a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'}};
 /* id aktualnego motywu Pulse (ta sama logika co w karcie glownej) - wygaszacz dopasowuje do niego zegar i kafelki */
 const pulseThemeId = (cfg) => { let t = ''; try { t = localStorage.getItem('pulse_theme') || ''; } catch (e) { t = ''; } t = t || (cfg && cfg.theme) || 'auto'; if (t === 'auto') { const d = new Date(); return (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) ? 'xmas' : ''; } return (t === 'xmas' || PTH_HS[t] || PTHEMES[t]) ? t : ''; };
@@ -1819,6 +1836,8 @@ class AuroraPulseCard extends AuroraBase {
   _pMx() { return this._pRaw() === 'matrix'; }
   _pGt() { return this._pRaw() === 'vice'; }
   _pTbNow() { const L = this._config && this._config.layout, F = L && typeof L === 'object' ? L.force : L; return F === 'tablet' || (F !== 'phone' && window.innerWidth >= 900); }
+  _pMdv() { let v = ''; try { v = localStorage.getItem('pulse_md') || ''; } catch (e) { v = ''; } return MD_V.some((x) => x.id === v) ? v : ((this._config && MD_V.some((x) => x.id === this._config.mdColor)) ? this._config.mdColor : 'violet'); }
+  _pMdHs() { const v = MD_V.find((x) => x.id === this._pMdv()) || MD_V[0]; return {a: v.a, b: v.b, c: v.c}; }
   _pTh() { const t = this._pRaw(); if (PTHEMES[t] && PTHEMES[t].mob && this._pTbNow()) return ''; return PTHEMES[t] ? t : ''; }   /* motywy "mob" (Glina 3D) tylko na telefonie */
   _pFx(kind) {
     if (kind === this._fxKind) return; this._fxKind = kind; clearTimeout(this._mxT); this._mxOn = false;
@@ -2000,7 +2019,7 @@ class AuroraPulseCard extends AuroraBase {
   _pRender() {
     if (this._pcOwn) { PC = this._pcOwn;  } else { PC = PC0;  }   /* karta bez wlasnego cfg zawsze uzywa ustawien z generatora (nie cudzych z innego dashboardu) */
     if (!this._hass || !this._hass.states) return;
-    const xm = this._pXm(), mx = !xm && this._pMx(), jv = !xm && !mx && this._pJv(), gt = !xm && !mx && !jv && this._pGt(), thx = !xm && !mx && !jv && !gt ? this._pTh() : '', hs = xm ? {id: 'xmas', a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'} : thx ? Object.assign({id: thx}, PTHEMES[thx].hs) : gt ? {id: 'vice', a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'} : jv ? {id: 'jarvis', a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'} : mx ? {id: 'matrix', a: '#00ff6a', b: '#00c853', c: '#b6ffcf'} : this._pHs(), A = hs.a, B = hs.b, C = hs.c, rt = this._root; rt.classList.toggle('xm', xm); rt.classList.toggle('mx', mx); rt.classList.toggle('jv', jv); rt.classList.toggle('gt', gt); Object.keys(PTHEMES).forEach((k) => rt.classList.toggle('th-' + k, k === thx)); rt.classList.toggle('thx', !!thx); if (thx) this._pJvFont(); if (jv) this._pJvFont(); this._pXmDeco(xm); this._pFx(mx ? 'matrix' : thx ? PTHEMES[thx].fx : ''); this._pRibTid = xm ? 'xmas' : mx ? 'matrix' : jv ? 'jarvis' : gt ? 'vice' : thx || 'std'; this._pRibOn = thx === 'ribbon' ? 'th' : (this._pRibGet(this._pRibTid) ? 'std' : ''); this._pHoloOn = (thx === 'holo' || thx === 'tech3d') && !this._pRibOn; rt.classList.toggle('rbs', !!this._pRibOn); this._pClay(thx === 'tech3d'); rt.style.setProperty('--a', A); rt.style.setProperty('--b', B); rt.style.setProperty('--c', C);
+    const xm = this._pXm(), mx = !xm && this._pMx(), jv = !xm && !mx && this._pJv(), gt = !xm && !mx && !jv && this._pGt(), thx = !xm && !mx && !jv && !gt ? this._pTh() : '', hs = xm ? {id: 'xmas', a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'} : thx ? Object.assign({id: thx}, thx === 'material' ? this._pMdHs() : PTHEMES[thx].hs) : gt ? {id: 'vice', a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'} : jv ? {id: 'jarvis', a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'} : mx ? {id: 'matrix', a: '#00ff6a', b: '#00c853', c: '#b6ffcf'} : this._pHs(), A = hs.a, B = hs.b, C = hs.c, rt = this._root; rt.classList.toggle('xm', xm); rt.classList.toggle('mx', mx); rt.classList.toggle('jv', jv); rt.classList.toggle('gt', gt); Object.keys(PTHEMES).forEach((k) => rt.classList.toggle('th-' + k, k === thx)); rt.classList.toggle('thx', !!thx); { const mdv = this._pMdv(); MD_V.forEach((v) => rt.classList.toggle('md-' + v.id, thx === 'material' && v.id === mdv)); } if (thx) this._pJvFont(); if (jv) this._pJvFont(); this._pXmDeco(xm); this._pFx(mx ? 'matrix' : thx ? PTHEMES[thx].fx : ''); this._pRibTid = xm ? 'xmas' : mx ? 'matrix' : jv ? 'jarvis' : gt ? 'vice' : thx || 'std'; this._pRibOn = thx === 'ribbon' ? 'th' : (this._pRibGet(this._pRibTid) ? 'std' : ''); this._pHoloOn = (thx === 'holo' || thx === 'tech3d') && !this._pRibOn; rt.classList.toggle('rbs', !!this._pRibOn); this._pClay(thx === 'tech3d'); rt.style.setProperty('--a', A); rt.style.setProperty('--b', B); rt.style.setProperty('--c', C);
     rt.classList.toggle('lite', this._liteU());
     if (Date.now() - (this._evAt || 0) > 300000) { this._evAt = Date.now(); this._loadEvents(); }
     if (Date.now() - (this._fcAt || 0) > 1800000) { this._fcAt = Date.now(); this._loadForecast(); }
@@ -2749,7 +2768,8 @@ class AuroraPulseCard extends AuroraBase {
   _vw_ustawienia() {
     const hs = this._pHs(); let lite = false, hdr = false; try { lite = localStorage.getItem('pastel_lite') === '1'; hdr = localStorage.getItem('pulse_hdr') === '1'; } catch (e) { /* ignore */ }
     const u = this._hass.user && this._hass.user.name, std = !this._pXm() && !this._pMx() && !this._pJv() && !this._pGt() && !this._pTh();   /* kolorystyka dziala tylko w motywie standardowym */
-    return `${std ? `<div class="vc gl"><h4>Kolorystyka</h4><div class="schm">${HUD_SCH.map((x) => `<button class="${hs.id === x.id ? 'on' : ''}" data-a="scheme" data-s="${x.id}"><i style="background:linear-gradient(135deg,${x.a},${x.b},${x.c})"></i>${esc(x.n)}</button>`).join('')}</div></div>` : ''}
+    const mdp = this._pTh() === 'material' ? `<div class="vc gl"><h4>Kolorystyka</h4><div class="schm">${MD_V.map((x) => `<button class="${this._pMdv() === x.id ? 'on' : ''}" data-a="mdv" data-s="${x.id}"><i style="background:linear-gradient(135deg,${x.a},${x.b},${x.c})"></i>${esc(x.n)}</button>`).join('')}</div></div>` : '';
+    return `${mdp}${std ? `<div class="vc gl"><h4>Kolorystyka</h4><div class="schm">${HUD_SCH.map((x) => `<button class="${hs.id === x.id ? 'on' : ''}" data-a="scheme" data-s="${x.id}"><i style="background:linear-gradient(135deg,${x.a},${x.b},${x.c})"></i>${esc(x.n)}</button>`).join('')}</div></div>` : ''}
       <div class="vc gl"><h4>Wygląd</h4><button class="row${lite ? ' on' : ''}" data-a="lite"><ha-icon icon="mdi:speedometer"></ha-icon><div><b>Tryb oszczędny</b><small>wyłącza animacje tła i kafelków; zegar i pogoda zostają animowane</small></div><span class="sw"></span></button>${this._tb ? `<button class="row${this._pVwm() === 'side' ? '' : ' on'}" data-a="vwm" data-v="${this._pVwm() === 'side' ? 'full' : 'side'}" style="margin-top:8px;margin-bottom:12px"><ha-icon icon="mdi:fullscreen"></ha-icon><div><b>Okna widoków na pełnym ekranie</b><small>${this._pVwm() === 'side' ? 'wyłączone – okno jako panel boczny' : 'włączone – okno na cały ekran, dock na wierzchu'}</small></div><span class="sw"></span></button>` : ''}
       <div class="vc gl" style="margin-bottom:10px"><h4>Motyw</h4><div class="thm">${[['auto', 'Auto (grudzień)'], ['xmas', 'Świąteczny'], ['matrix', 'Matrix'], ['jarvis', 'Jarvis'], ['vice', 'Vice City']].concat(Object.keys(PTHEMES).filter((k) => !(PTHEMES[k].mob && this._pTbNow())).map((k) => [k, PTHEMES[k].n])).concat([['off', 'Standardowy']]).map((x) => `<button class="${(this._pThm() === x[0]) ? 'on' : ''}" data-a="pthm" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${this._pRibTid === 'ribbon' ? '<div class="note" style="font-size:12px;opacity:.7;margin-top:10px">Wstęga jest częścią motywu „Strumienie”.</div>' : `<button class="row${this._pRibGet(this._pRibTid) ? ' on' : ''}" data-a="pribt" style="margin-top:10px"><ha-icon icon="mdi:chart-bell-curve"></ha-icon><div><b>Wstęga Pulsu w tym motywie</b><small>${this._pRibGet(this._pRibTid) ? 'włączona – animowany pierścień w kolorach motywu' : 'wyłączona – pierścień motywu'}</small></div><span class="sw"></span></button>`}<button class="row${this._pRibAll() ? ' on' : ''}" data-a="pribw" data-v="${this._pRibAll() ? '0' : '1'}" style="margin-top:8px"><ha-icon icon="mdi:chart-bell-curve-cumulative"></ha-icon><div><b>Wstęga we wszystkich motywach</b><small>${this._pRibAll() ? 'włączona we wszystkich motywach' : 'dotknij, aby włączyć we wszystkich motywach'}</small></div><span class="sw"></span></button><button class="row${this._pRibMorph() ? ' on' : ''}" data-a="pribm" style="margin-top:8px"><ha-icon icon="mdi:shield-home-outline"></ha-icon><div><b>Wstęga zamienia się w znak statusu</b><small>${this._pRibMorph() ? 'włączone – wstęga przechodzi w znak statusu domu' : 'wyłączone – sama wstęga'}</small></div><span class="sw"></span></button></div>
       <button class="row${hdr ? ' on' : ''}" data-a="hdr"><ha-icon icon="mdi:dock-top"></ha-icon><div><b>Górna belka Home Assistanta</b><small>pokaż pasek z nazwą dashboardu</small></div><span class="sw"></span></button></div>
@@ -2817,6 +2837,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'skrefresh') { this._call('vulcan_dom', 'refresh', {}); this._pToast('Odświeżam dane ze szkoły…'); return; }
     if (a === 'evr') { this._pEvR = +b.dataset.r; this._pVRender(true); return; }
     if (a === 'hf') { this._hf = b.dataset.f; this._pVRender(true); return; }
+    if (a === 'mdv') { try { localStorage.setItem('pulse_md', b.dataset.s); } catch (x) { /* ignore */ } this._pg.vb = null; this._pRender(); this._pVRender(true); return; }
     if (a === 'scheme') { try { localStorage.setItem('hud_scheme', b.dataset.s); } catch (x) { /* ignore */ } this._pg.vb = null; this._pRender(); return; }
     if (a === 'pthm') { try { localStorage.setItem('pulse_theme', b.dataset.v); } catch (x) { /* ignore */ } this._fxK = ''; const x = this.shadowRoot.getElementById('xm'); if (x) x.innerHTML = ''; this._pRender(); this._pVRender(true); return; }
     if (a === 'tvhome') { this._call('radio_pl', 'show_home', {entity_id: b.dataset.e}); this._pToast('Wysyłam stronę Dom na TV…'); return; }
