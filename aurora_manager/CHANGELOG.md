@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.8.0 – 2026-11-29
+
+**PL**
+- Wygaszacz w motywie Material You ma teraz własny wygląd (płaskie tło, tonalne kafelki, zegar bez poświaty) i używa wybranej kolorystyki.
+- Material You: 11 wersji kolorystycznych (dodane: błękitny, żółty, czerwony, indygo, grafit).
+
+**EN**
+- The screensaver in the Material You theme now has its own look (flat background, tonal tiles, clock without glow) and uses the chosen colour variant.
+- Material You: 11 colour variants (added: cyan, yellow, red, indigo, graphite).
+
 ## 3.7.1 – 2026-11-29
 
 **PL**

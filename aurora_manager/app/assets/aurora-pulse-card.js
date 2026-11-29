@@ -955,6 +955,22 @@ class AuroraSaverBase extends AuroraBase {
    Korzysta z tych samych danych co Aurora (PC), nic nie zmienia w istniejacych dashboardach.
    Uwaga dla edycji: w tym pliku tylko komentarze blokowe, bo kod jest doklejany do wygenerowanej karty.
    ==================================================================================================================== */
+/* Material You: warianty kolorystyczne (kolejnosc v: s, c, ch, chh, sc, pc, p, onp, onpc, onsc, on, onv, ol) - wspolne dla karty i wygaszacza */
+const MD_V = [
+  {id: 'violet', n: 'Fiolet', a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8', v: ['#141218', '#211f26', '#2b2930', '#36343b', '#4a4458', '#4f378b', '#d0bcff', '#381e72', '#eaddff', '#e8def8', '#e6e0e9', '#cac4d0', '#938f99']},
+  {id: 'blue', n: 'Niebieski', a: '#aac7ff', b: '#bec6dc', c: '#debcdf', v: ['#111318', '#1d2024', '#282a2f', '#33353a', '#3e4759', '#284777', '#aac7ff', '#0a305f', '#d6e3ff', '#dae2f9', '#e2e2e9', '#c4c6d0', '#8e9099']},
+  {id: 'cyan', n: 'Błękitny', a: '#4fd8eb', b: '#b1cbd0', c: '#b8c6ea', v: ['#0e1415', '#1a2122', '#242b2c', '#2f3637', '#334b4f', '#004f58', '#4fd8eb', '#00363d', '#97f0ff', '#cde7ec', '#dee3e5', '#bfc8cb', '#899295']},
+  {id: 'teal', n: 'Morski', a: '#53dbc9', b: '#b1ccc6', c: '#acc9e8', v: ['#0e1514', '#1a2120', '#242b2a', '#2f3635', '#324b47', '#005048', '#53dbc9', '#003731', '#71f8e4', '#cde8e4', '#dde4e2', '#bfc9c7', '#899391']},
+  {id: 'green', n: 'Zielony', a: '#9cd67d', b: '#bccbb0', c: '#a0cfd0', v: ['#11140f', '#1d201a', '#272b24', '#32362e', '#3d4a37', '#2b5000', '#9cd67d', '#1d3700', '#b7f397', '#d8e7cf', '#e2e3d9', '#c3c8bb', '#8d9387']},
+  {id: 'yellow', n: 'Żółty', a: '#e9c349', b: '#d0c6a1', c: '#a8d0b4', v: ['#15130b', '#211f17', '#2c2a21', '#37352b', '#4e472a', '#574500', '#e9c349', '#3c2f00', '#ffe086', '#ece2c0', '#e8e2d5', '#cac6b5', '#939182']},
+  {id: 'orange', n: 'Pomarańcz', a: '#ffb784', b: '#e4bfa8', c: '#c9c98c', v: ['#17120e', '#231a15', '#2e241f', '#3a2e28', '#5d4234', '#703700', '#ffb784', '#4f2500', '#ffdcc5', '#f4ddd0', '#ede0d9', '#d5c3b9', '#9e8d84']},
+  {id: 'red', n: 'Czerwony', a: '#ffb4ab', b: '#e7bdb8', c: '#e6c18d', v: ['#1a1110', '#271d1c', '#322826', '#3d3231', '#5c403d', '#93000a', '#ffb4ab', '#690005', '#ffdad6', '#f5ddda', '#f1dfdc', '#d8c2be', '#a08c89']},
+  {id: 'rose', n: 'Róż', a: '#ffb1c5', b: '#e2bdc6', c: '#f0bc95', v: ['#181114', '#251e21', '#302829', '#3b3234', '#5c3f48', '#7b2949', '#ffb1c5', '#5e1133', '#ffd9e2', '#fbdde5', '#ecdfe1', '#d4c2c6', '#9d8c90']},
+  {id: 'indigo', n: 'Indygo', a: '#bac3ff', b: '#c4c5dd', c: '#e6bad7', v: ['#121318', '#1e1f25', '#292a2f', '#34353a', '#43465c', '#293ca0', '#bac3ff', '#08218a', '#dee0ff', '#e0e1f9', '#e3e1e9', '#c6c5d0', '#90909a']},
+  {id: 'graphite', n: 'Grafit', a: '#c7c6ca', b: '#b9c8da', c: '#d5c0d7', v: ['#121214', '#1e1e20', '#292a2c', '#343537', '#46464a', '#46474a', '#c7c6ca', '#2f3033', '#e3e2e6', '#e3e2e6', '#e3e2e6', '#c7c6ca', '#919094']}];
+const MD_NAMES = ['s', 'c', 'ch', 'chh', 'sc', 'pc', 'p', 'onp', 'onpc', 'onsc', 'on', 'onv', 'ol'];
+const MD_VARS_CSS = MD_V.map((v) => `#root.th-material.md-${v.id}, .sv.th-material.md-${v.id} { --tha: ${v.v[6]}; --thbg: ${v.v[0]}; ` + MD_NAMES.map((n, i) => `--md-${n}: ${v.v[i]};`).join(' ') + ' }').join('\n');
+const mdVId = (cfg) => { let v = ''; try { v = localStorage.getItem('pulse_md') || ''; } catch (e) { v = ''; } return MD_V.some((x) => x.id === v) ? v : ((cfg && MD_V.some((x) => x.id === cfg.mdColor)) ? cfg.mdColor : 'violet'); };
 const PULSE_CSS = `
 :host { display: block; position: fixed; inset: 0; z-index: 3; color: #eaf2ff; font-family: Roboto, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
 * { box-sizing: border-box; }
@@ -1449,12 +1465,7 @@ ha-icon { --mdc-icon-size: 22px; }
 #root.th-holo #pulse .trk { stroke: rgba(255,255,255,.10); } #root.th-holo #pulse .core { opacity: .35; }
 #root.th-holo.lt #pulse::before, #root.th-holo.lt #pulse::after { animation: none !important; }
 /* ===== Material You (Android 12+): tonalne powierzchnie, duze zaokraglenia, bez poswiat i szkla; warianty kolorystyczne ===== */
-#root.th-material { --tha: #d0bcff; --thbg: #141218; --md-s: #141218; --md-c: #211f26; --md-ch: #2b2930; --md-chh: #36343b; --md-sc: #4a4458; --md-pc: #4f378b; --md-p: #d0bcff; --md-onp: #381e72; --md-onpc: #eaddff; --md-onsc: #e8def8; --md-on: #e6e0e9; --md-onv: #cac4d0; --md-ol: #938f99; }
-#root.th-material.md-blue { --tha: #aac7ff; --thbg: #111318; --md-s: #111318; --md-c: #1d2024; --md-ch: #282a2f; --md-chh: #33353a; --md-sc: #3e4759; --md-pc: #284777; --md-p: #aac7ff; --md-onp: #0a305f; --md-onpc: #d6e3ff; --md-onsc: #dae2f9; --md-on: #e2e2e9; --md-onv: #c4c6d0; --md-ol: #8e9099; }
-#root.th-material.md-green { --tha: #9cd67d; --thbg: #11140f; --md-s: #11140f; --md-c: #1d201a; --md-ch: #272b24; --md-chh: #32362e; --md-sc: #3d4a37; --md-pc: #2b5000; --md-p: #9cd67d; --md-onp: #1d3700; --md-onpc: #b7f397; --md-onsc: #d8e7cf; --md-on: #e2e3d9; --md-onv: #c3c8bb; --md-ol: #8d9387; }
-#root.th-material.md-rose { --tha: #ffb1c5; --thbg: #181114; --md-s: #181114; --md-c: #251e21; --md-ch: #302829; --md-chh: #3b3234; --md-sc: #5c3f48; --md-pc: #7b2949; --md-p: #ffb1c5; --md-onp: #5e1133; --md-onpc: #ffd9e2; --md-onsc: #fbdde5; --md-on: #ecdfe1; --md-onv: #d4c2c6; --md-ol: #9d8c90; }
-#root.th-material.md-orange { --tha: #ffb784; --thbg: #17120e; --md-s: #17120e; --md-c: #231a15; --md-ch: #2e241f; --md-chh: #3a2e28; --md-sc: #5d4234; --md-pc: #703700; --md-p: #ffb784; --md-onp: #4f2500; --md-onpc: #ffdcc5; --md-onsc: #f4ddd0; --md-on: #ede0d9; --md-onv: #d5c3b9; --md-ol: #9e8d84; }
-#root.th-material.md-teal { --tha: #53dbc9; --thbg: #0e1514; --md-s: #0e1514; --md-c: #1a2120; --md-ch: #242b2a; --md-chh: #2f3635; --md-sc: #324b47; --md-pc: #005048; --md-p: #53dbc9; --md-onp: #003731; --md-onpc: #71f8e4; --md-onsc: #cde8e4; --md-on: #dde4e2; --md-onv: #bfc9c7; --md-ol: #899391; }
+${MD_VARS_CSS}
 #root[class*="th-material"] { background: var(--md-s); color: var(--md-on); font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', system-ui, sans-serif; }
 #root[class*="th-material"] #sky { background: linear-gradient(180deg, var(--md-c) 0%, var(--md-s) 46%, var(--md-s) 100%) !important; }
 #root[class*="th-material"] #sky::before, #root[class*="th-material"] #sky::after { display: none !important; }
@@ -1721,7 +1732,6 @@ const PTHEMES = {
   material: {n: 'Material You', hs: {a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8'}, fx: ''},
   ribbon: {n: 'Strumienie (Pulse)', hs: {a: '#37d6c5', b: '#f0b35a', c: '#f6d89a'}, fx: ''},
   tech3d: {n: 'Tech 3D (telefon)', hs: {a: '#00e5ff', b: '#b6ff3b', c: '#ffb020'}, fx: '', mob: true}};
-const MD_V = [{id: 'violet', n: 'Fiolet', a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8'}, {id: 'blue', n: 'Niebieski', a: '#aac7ff', b: '#bec6dc', c: '#debcdf'}, {id: 'green', n: 'Zielony', a: '#9cd67d', b: '#bccbb0', c: '#a0cfd0'}, {id: 'rose', n: 'Róż', a: '#ffb1c5', b: '#e2bdc6', c: '#f0bc95'}, {id: 'orange', n: 'Pomarańcz', a: '#ffb784', b: '#e4bfa8', c: '#c9c98c'}, {id: 'teal', n: 'Morski', a: '#53dbc9', b: '#b1ccc6', c: '#acc9e8'}];
 const PTH_HS = {xmas: {a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'}, matrix: {a: '#00ff6a', b: '#00c853', c: '#b6ffcf'}, jarvis: {a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'}, vice: {a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'}};
 /* id aktualnego motywu Pulse (ta sama logika co w karcie glownej) - wygaszacz dopasowuje do niego zegar i kafelki */
 const pulseThemeId = (cfg) => { let t = ''; try { t = localStorage.getItem('pulse_theme') || ''; } catch (e) { t = ''; } t = t || (cfg && cfg.theme) || 'auto'; if (t === 'auto') { const d = new Date(); return (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) ? 'xmas' : ''; } return (t === 'xmas' || PTH_HS[t] || PTHEMES[t]) ? t : ''; };
@@ -1856,7 +1866,7 @@ class AuroraPulseCard extends AuroraBase {
   _pMx() { return this._pRaw() === 'matrix'; }
   _pGt() { return this._pRaw() === 'vice'; }
   _pTbNow() { const L = this._config && this._config.layout, F = L && typeof L === 'object' ? L.force : L; return F === 'tablet' || (F !== 'phone' && window.innerWidth >= 900); }
-  _pMdv() { let v = ''; try { v = localStorage.getItem('pulse_md') || ''; } catch (e) { v = ''; } return MD_V.some((x) => x.id === v) ? v : ((this._config && MD_V.some((x) => x.id === this._config.mdColor)) ? this._config.mdColor : 'violet'); }
+  _pMdv() { return mdVId(this._config); }
   _pMdHs() { const v = MD_V.find((x) => x.id === this._pMdv()) || MD_V[0]; return {a: v.a, b: v.b, c: v.c}; }
   _pTh() { const t = this._pRaw(); if (PTHEMES[t] && PTHEMES[t].mob && this._pTbNow()) return ''; return PTHEMES[t] ? t : ''; }   /* motywy "mob" (Glina 3D) tylko na telefonie */
   _pFx(kind) {
@@ -2962,6 +2972,20 @@ const SAVER_CSS = `
 .sv.th-vice .pvw .hello, .sv.th-vice .pvw .dt { font-style: italic; font-weight: 800; color: #ffe27a !important; }
 .sv.th-aurora .pvw .tm, .sv.th-deep .pvw .tm, .sv.th-space .pvw .tm { font-weight: 100; }
 .sv.th-winter .pvw .t, .sv.th-winter .pvw .a { border-color: rgba(220,240,255,.55); }
+${MD_VARS_CSS}
+.sv.th-material { background: var(--md-s) !important; }
+.sv.th-material .fxl, .sv.th-material::before, .sv.th-material::after { display: none !important; }
+.sv.th-material .pvw, .sv.th-material .pvw * { font-family: 'Google Sans', 'Product Sans', Roboto, 'Segoe UI', sans-serif; }
+.sv.th-material .pvw .tm { background: none; -webkit-text-fill-color: var(--md-on); color: var(--md-on); font-weight: 300; letter-spacing: -.03em; filter: none; text-shadow: none; }
+.sv.th-material .pvw .hello { text-transform: none; letter-spacing: .02em; font-size: min(3vw, 22px); color: var(--md-onv) !important; opacity: 1; }
+.sv.th-material .pvw .dt { text-transform: none; letter-spacing: .02em; color: var(--md-onv) !important; } .sv.th-material .pvw .dt::before, .sv.th-material .pvw .dt::after { display: none; }
+.sv.th-material .pvw .t, .sv.th-material .pvw .a { background: var(--md-ch); border: 0; border-radius: 28px; box-shadow: none; }
+.sv.th-material .pvw .a { background: var(--md-pc); border-radius: 99px; } .sv.th-material .pvw .a b { color: var(--md-onpc) !important; } .sv.th-material .pvw .a small { color: var(--md-onpc) !important; opacity: .8; }
+.sv.th-material .pvw .t .ic, .sv.th-material .pvw .a .ic { background: var(--md-sc); border: 0; box-shadow: none; color: var(--md-onsc); }
+.sv.th-material .pvw .t b, .sv.th-material .pvw .dt, .sv.th-material .pvw .t b em { color: var(--md-on) !important; } .sv.th-material .pvw .t small { color: var(--md-onv) !important; text-transform: none; letter-spacing: .02em; opacity: 1; }
+.sv.th-material .pvw .a.s2 { animation: none; }
+.sv.th-material .pvw .t .ic ha-icon, .sv.th-material .pvw .a .ic ha-icon { color: var(--md-onsc) !important; }
+.sv.th-material .pvw .a .ic ha-icon { color: var(--md-onpc) !important; }
 `;
 class AuroraPulseSaver extends AuroraSaverBase {
   _pHs() { let k = ''; try { k = localStorage.getItem('hud_scheme') || ''; } catch (e) { k = ''; } k = k || (this._config && this._config.scheme) || ''; return HUD_SCH.find((x) => x.id === k) || hudSch(); }
@@ -2980,12 +3004,12 @@ class AuroraPulseSaver extends AuroraSaverBase {
   set hass(h) {
     this._hass = h; if (!this._built || this._phone) return; if (!this._svVis()) return; const c0 = this._config && this._config.cfg; if (c0 && typeof c0 === 'object') { if (!this._pcSv) this._pcSv = Object.assign({}, this._config.empty ? PC_EMPTY : PC0, c0); PC = this._pcSv; } else PC = PC0;    /* wlasne ustawienia wygaszacza, niezalezne od innych dashboardow */
     let st = this._s(PC.out.weather) || ''; const night = st === 'clear-night' || this._s('sun.sun') === 'below_horizon'; if (night && st === 'sunny') st = 'clear-night';
-    const ot = this._n(PC.out.t), oh = this._n(PC.out.h), wx = WX[st] || ['mdi:weather-cloudy', st], hs = this._pHs(), th = pulseThemeId(this._config), thc = th ? (PTH_HS[th] || PTHEMES[th].hs) : null;
+    const ot = this._n(PC.out.t), oh = this._n(PC.out.h), wx = WX[st] || ['mdi:weather-cloudy', st], hs = this._pHs(), th = pulseThemeId(this._config), mdv = th === 'material' ? mdVId(this._config) : '', thc = th ? (th === 'material' ? MD_V.find((x) => x.id === mdv) : (PTH_HS[th] || PTHEMES[th].hs)) : null;
     const alOn = ['normal', 'unavailable', 'unknown', undefined].indexOf(this._s(PC.alarm)) < 0 || !!(PC.alarmSw && this._s(PC.alarmSw) === 'on'), al = this._issues().filter((i) => i.sev >= 1), shown = al.slice(0, 3), more = al.length - shown.length;
-    const sig = [st, night, ot === null ? '' : ot.toFixed(1), oh === null ? '' : Math.round(oh), alOn, alOn ? this._alarmSrc() : '', shown.map((i) => i.sev + i.text + i.sub).join('|'), more, hs.id, th].join('~');
+    const sig = [st, night, ot === null ? '' : ot.toFixed(1), oh === null ? '' : Math.round(oh), alOn, alOn ? this._alarmSrc() : '', shown.map((i) => i.sev + i.text + i.sub).join('|'), more, hs.id, th, mdv].join('~');
     if (sig === this._sg) return; this._sg = sig;
     const fx = this._svFx(st, night), hr = new Date().getHours(), hello = hr < 5 ? 'Dobranoc' : hr < 12 ? 'Dzień dobry' : hr < 18 ? 'Miłego dnia' : 'Dobry wieczór', hum = oh === null ? 0 : Math.max(0, Math.min(100, oh)), C = 2 * Math.PI * 22;
-    const sv = this.shadowRoot.getElementById('sv'); sv.className = 'sv c-' + fx.c + (night ? ' n' : '') + (fx.dk ? ' dk' : '') + (th ? ' tv th-' + th : '');
+    const sv = this.shadowRoot.getElementById('sv'); sv.className = 'sv c-' + fx.c + (night ? ' n' : '') + (fx.dk ? ' dk' : '') + (th ? ' tv th-' + th : '') + (mdv ? ' md-' + mdv : '');
     if (th === 'jarvis') { try { if (!document.getElementById('pulse-dseg')) { const st2 = document.createElement('style'); st2.id = 'pulse-dseg'; st2.textContent = "@font-face{font-family:'DSEG7 Classic';src:url('/local/fonts/DSEG7Classic-Regular.woff2') format('woff2');font-display:swap}"; document.head.appendChild(st2); } } catch (e) { /* ignore */ } }
     const ca = (thc || hs); sv.style.setProperty('--a', ca.a); sv.style.setProperty('--b', ca.b); sv.style.setProperty('--c', ca.c);
     const tile = (col, ic, big, small, cls) => `<div class="t ${cls || ''}" style="--tc:${col}"><span class="ic"><ha-icon icon="${ic}"></ha-icon></span><span>${big}<small>${small}</small></span></div>`;
