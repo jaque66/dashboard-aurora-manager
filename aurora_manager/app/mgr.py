@@ -13,7 +13,7 @@ CONF = os.environ.get('HUD_CONFIG_DIR', '/config')
 CARDS = ('aurora-pulse-card.js',)
 
 CHECKS = ['bat', 'offline', 'climate', 'door', 'air', 'wash', 'utility', 'weather']
-THEMES = ['auto', 'off', 'xmas', 'matrix', 'jarvis', 'vice', 'spring', 'summer', 'autumn', 'winter', 'space', 'aurora', 'deep', 'holo', 'material']
+THEMES = ['auto', 'off', 'xmas', 'matrix', 'jarvis', 'vice', 'spring', 'summer', 'autumn', 'winter', 'space', 'aurora', 'deep', 'holo', 'material', 'glass']
 BLOCKS = [('clock', 'Zegar i data', 'mdi:clock-outline'), ('weather', 'Pogoda', 'mdi:weather-partly-cloudy'), ('pulse', 'Puls domu', 'mdi:heart-pulse'),
           ('now', 'Teraz (alarmy i ostrzeżenia)', 'mdi:play-circle-outline'), ('school', 'Szkoła', 'mdi:school-outline'), ('rooms', 'Pokoje', 'mdi:sofa-outline'), ('lights', 'Światła', 'mdi:lightbulb-group-outline')]
 # widoki: id -> (nazwa, ikona); dostepnosc liczona z encji w HA

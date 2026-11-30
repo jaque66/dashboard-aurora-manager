@@ -1522,6 +1522,35 @@ ${MD_VARS_CSS}
 #root[class*="th-material"] .bu .bi ha-icon { color: var(--md-onsc); } #root[class*="th-material"] .bu .bi i { background: var(--md-p); box-shadow: none; }
 #root[class*="th-material"] #rmn h3, #root[class*="th-material"] #menu h3 { color: var(--md-onv); letter-spacing: .02em; text-transform: none; text-shadow: none; }
 #root[class*="th-material"] .fu.gl { background: var(--md-ch) !important; }
+/* ===== Glass: wszystko w szkle (matowe, przezroczyste tafle z rozmyciem, jasne krawedzie i odblask na kolorowym tle) ===== */
+#root.th-glass { --tha: #a8d8ff; --thbg: #0b1630; background: #0b1630; }
+#root.th-glass #sky { background: radial-gradient(58% 50% at 16% 18%, rgba(70,150,255,.62), transparent 70%), radial-gradient(48% 44% at 86% 22%, rgba(186,110,255,.52), transparent 70%), radial-gradient(54% 50% at 72% 92%, rgba(40,214,196,.48), transparent 70%), radial-gradient(44% 40% at 8% 88%, rgba(255,120,185,.40), transparent 70%), linear-gradient(160deg, #0d1b3e, #15143c 55%, #0a2a3c) !important; }
+#root.th-glass .gl, #root.th-glass .lp, #root.th-glass .vc, #root.th-glass .row, #root.th-glass .rm.gl, #root.th-glass .chip.gl, #root.th-glass .wxo { background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.07)) !important; border: 1px solid rgba(255,255,255,.30) !important; border-radius: 28px !important; -webkit-backdrop-filter: blur(26px) saturate(1.7) !important; backdrop-filter: blur(26px) saturate(1.7) !important; box-shadow: 0 12px 36px rgba(4,10,44,.38), inset 0 1px 0 rgba(255,255,255,.60), inset 0 -1px 0 rgba(255,255,255,.10), inset 1px 0 0 rgba(255,255,255,.14) !important; }
+#root.th-glass .row { border-radius: 20px !important; } #root.th-glass .chip.gl { border-radius: 22px !important; }
+#root.th-glass .chip.gl:not(.hot), #root.th-glass .rm.gl { --cc: #cfe8ff !important; --rc: #cfe8ff !important; }
+#root.th-glass .chip.hot { animation: none !important; background: linear-gradient(135deg, color-mix(in srgb, var(--cc) 40%, rgba(255,255,255,.14)), color-mix(in srgb, var(--cc) 10%, rgba(255,255,255,.04))) !important; border-color: color-mix(in srgb, var(--cc) 70%, #fff) !important; }
+#root.th-glass .chip::after, #root.th-glass .rm::before { display: none !important; }
+#root.th-glass .rm .ri, #root.th-glass .chip .ci, #root.th-glass .lp ha-icon { background: linear-gradient(145deg, rgba(255,255,255,.34), rgba(255,255,255,.08)) !important; border: 1px solid rgba(255,255,255,.4) !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 12px rgba(4,10,44,.25) !important; border-radius: 50% !important; }
+#root.th-glass .chip.hot .ci { color: color-mix(in srgb, var(--cc) 40%, #fff) !important; }
+#root.th-glass .lp.on, #root.th-glass .row.on { background: linear-gradient(135deg, rgba(255,255,255,.46), rgba(180,220,255,.20)) !important; border-color: rgba(255,255,255,.65) !important; }
+#root.th-glass .lp.on ha-icon { background: linear-gradient(145deg, rgba(255,236,170,.75), rgba(255,206,90,.35)) !important; color: #5a3b00 !important; }
+#root.th-glass .row .sw { background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.4); } #root.th-glass .row.on .sw { background: rgba(130,235,200,.75); }
+#root.th-glass .hello { color: rgba(255,255,255,.88); text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+#root.th-glass .time { background: linear-gradient(180deg, #ffffff 20%, rgba(214,232,255,.85)) !important; -webkit-background-clip: text !important; background-clip: text !important; animation: none !important; filter: drop-shadow(0 2px 14px rgba(120,170,255,.45)); font-weight: 200; }
+#root.th-glass .sec, #root.th-glass h2, #root.th-glass h4 { color: rgba(255,255,255,.82); text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+#root.th-glass #dock { background: linear-gradient(145deg, rgba(255,255,255,.26), rgba(255,255,255,.08)) !important; border: 1px solid rgba(255,255,255,.34) !important; -webkit-backdrop-filter: blur(30px) saturate(1.8) !important; backdrop-filter: blur(30px) saturate(1.8) !important; box-shadow: 0 14px 40px rgba(4,10,44,.4), inset 0 1px 0 rgba(255,255,255,.65) !important; }
+#root.th-glass #dock .di { opacity: .92; color: #fff; } #root.th-glass #dock .di ha-icon { background: rgba(255,255,255,.10) !important; border: 1px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.4) !important; filter: none !important; color: #fff !important; }
+#root.th-glass #dock .di.on ha-icon { background: linear-gradient(145deg, rgba(255,255,255,.55), rgba(255,255,255,.18)) !important; border-color: rgba(255,255,255,.7) !important; color: #0b2a5a !important; } #root.th-glass.tb #dock .di.on::before { display: none; }
+#root.th-glass .tabs button, #root.th-glass .sg button, #root.th-glass .thm button, #root.th-glass .ppl button, #root.th-glass .mpsr button { background: rgba(255,255,255,.12) !important; border: 1px solid rgba(255,255,255,.28) !important; border-radius: 16px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.4) !important; color: #fff; }
+#root.th-glass .tabs button.on, #root.th-glass .sg button.on, #root.th-glass .thm button.on, #root.th-glass .ppl button.on, #root.th-glass .mpsr button.on { background: linear-gradient(145deg, rgba(255,255,255,.5), rgba(255,255,255,.2)) !important; border-color: rgba(255,255,255,.75) !important; color: #0b2a5a !important; }
+#root.th-glass #sh, #root.th-glass #rmn, #root.th-glass #menu, #root.th-glass #vw, #root.th-glass .vb { background: rgba(14,28,66,.42) !important; -webkit-backdrop-filter: blur(34px) saturate(1.7) !important; backdrop-filter: blur(34px) saturate(1.7) !important; }
+#root.th-glass .vb { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+#root.th-glass #sh.gl, #root.th-glass #rmn.gl { background: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,.08)) !important; border: 1px solid rgba(255,255,255,.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6) !important; }
+#root.tb.th-glass #vw { background: rgba(12,24,60,.38) !important; }
+#root.th-glass #ov .bd { background: rgba(8,16,48,.30); }
+#root.th-glass .barw { background: rgba(255,255,255,.18); } #root.th-glass #pulse { background: none !important; } #root.th-glass #pulse .trk { stroke: rgba(255,255,255,.22); }
+#root.th-glass #pulse .mk { background: linear-gradient(145deg, rgba(14,28,70,.72), rgba(14,28,70,.42)) !important; border: 1px solid rgba(255,255,255,.55) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 14px rgba(4,10,44,.35) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#root.th-glass tv-guide { --card-background-color: rgba(14,28,66,.6); --secondary-background-color: rgba(255,255,255,.12); --primary-color: #a8d8ff; }
 @keyframes thb { from { transform: scale(1); opacity: .75; } to { transform: scale(1.12); opacity: 1; } }
 @keyframes tha { from { transform: translateX(-6%) skewX(-6deg) scaleY(.9); } to { transform: translateX(6%) skewX(6deg) scaleY(1.15); } }
 @keyframes thr { from { transform: translateX(-24px); opacity: .6; } to { transform: translateX(24px); opacity: 1; } }
@@ -1786,6 +1815,7 @@ const PTHEMES = {
   autumn: {n: 'Jesień', hs: {a: '#fb923c', b: '#f59e0b', c: '#ef4444'}, fx: 'leaf'}, winter: {n: 'Zima', hs: {a: '#bfe3ff', b: '#93c5fd', c: '#e0e7ff'}, fx: 'snow'},
   space: {n: 'Kosmos', hs: {a: '#a78bfa', b: '#38bdf8', c: '#f0abfc'}, fx: 'stars'}, aurora: {n: 'Zorza polarna', hs: {a: '#4ade80', b: '#22d3ee', c: '#c084fc'}, fx: ''},
   deep: {n: 'Głębia', hs: {a: '#5eead4', b: '#38bdf8', c: '#a5f3fc'}, fx: 'bubble'}, holo: {n: 'Hologram', hs: {a: '#5ef2c9', b: '#a78bfa', c: '#7dd3fc'}, fx: 'bokeh'},
+  glass: {n: 'Glass', hs: {a: '#a8d8ff', b: '#c4b5fd', c: '#ffc9e8'}, fx: ''},
   material: {n: 'Material You', hs: {a: '#d0bcff', b: '#ccc2dc', c: '#efb8c8'}, fx: ''},
   ribbon: {n: 'Strumienie (Pulse)', hs: {a: '#37d6c5', b: '#f0b35a', c: '#f6d89a'}, fx: ''},
   tech3d: {n: 'Tech 3D (telefon)', hs: {a: '#00e5ff', b: '#b6ff3b', c: '#ffb020'}, fx: '', mob: true}};
@@ -3181,6 +3211,8 @@ const SAVER_CSS = `
 .sv.th-aurora .pvw .tm, .sv.th-deep .pvw .tm, .sv.th-space .pvw .tm { font-weight: 100; }
 .sv.th-winter .pvw .t, .sv.th-winter .pvw .a { border-color: rgba(220,240,255,.55); }
 /* wygaszacz: motyw zmienia tylko kafelki (pogodowe tlo i animacje zostaja) */
+.sv.tv.th-glass .pvw .t, .sv.tv.th-glass .pvw .a { background: linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.08)); border: 1px solid rgba(255,255,255,.4); border-radius: 28px; -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 10px 32px rgba(4,10,44,.3), inset 0 1px 0 rgba(255,255,255,.6); }
+.sv.tv.th-glass .pvw .t b, .sv.tv.th-glass .pvw .t small, .sv.tv.th-glass .pvw .a b, .sv.tv.th-glass .pvw .a small { color: #fff !important; }
 .sv.tv.th-summer .pvw .t, .sv.tv.th-summer .pvw .a { background: linear-gradient(135deg, rgba(10,40,70,.62), rgba(10,60,95,.50)); border-color: rgba(253,224,71,.55); }
 .sv.tv.th-autumn .pvw .t, .sv.tv.th-autumn .pvw .a { background: linear-gradient(135deg, rgba(120,50,15,.55), rgba(26,14,7,.82) 72%); border-color: rgba(251,146,60,.55); }
 .sv.tv.th-spring .pvw .t, .sv.tv.th-spring .pvw .a { background: linear-gradient(135deg, rgba(249,168,212,.22), rgba(11,31,26,.78) 72%); border-color: rgba(249,168,212,.55); }

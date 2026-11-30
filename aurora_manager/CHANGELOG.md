@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.13.0 – 2026-11-30
+
+**PL**
+- Nowy motyw **Glass** („wszystko w szkle”): matowe, przezroczyste tafle z silnym rozmyciem tła, jasnymi krawędziami i odblaskiem na kolorowym, rozmytym tle; szklany dock, okna, przyciski i ikony; szklane kafelki także w wygaszaczu. Motyw dostępny w kreatorze, w Ustawieniach dashboardu i w demo.
+- Okna wysuwane od dołu (Puls, sterowanie światłem, „Więcej”, lista pokoi) chowają się w dół z animacją; naprawa menu „Pokoje”, które po poprzedniej zmianie nie było widoczne; widok Pogoda z animacją pogody w tle karty bieżących warunków.
+
+**EN**
+- New **Glass** theme (“everything in glass”): frosted, translucent panels with strong background blur, bright edges and a specular highlight over a colourful blurred wallpaper; a glass dock, windows, buttons and icons; glass tiles in the screensaver too. Available in the wizard, in the dashboard settings and in the demo.
+- Windows that slide in from the bottom (Pulse, light control, “More”, rooms list) slide back down with an animation; fixed the “Rooms” menu that was invisible after the previous change; the Weather view has the weather animation in the background of the current-conditions card.
+
 ## 3.12.2 – 2026-11-30
 
 **PL**
