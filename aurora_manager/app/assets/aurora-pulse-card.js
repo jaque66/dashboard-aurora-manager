@@ -1638,7 +1638,7 @@ ${MD_VARS_CSS}
 /* zamykanie okien wysuwanych od dolu (Puls, sterowanie swiatlem, Wiecej, Pokoje, menu): animacja powrotna */
 #sh.out { animation: shd .22s cubic-bezier(.5, 0, .9, .6) forwards !important; } @keyframes shd { to { transform: translateY(104%); opacity: .6; } }
 #root.tb #sh.out { animation-name: shdr !important; } @keyframes shdr { to { transform: translateX(104%); opacity: .6; } }
-#rmn.out, #menu.out { animation: rmo .2s ease-in forwards !important; } @keyframes rmo { to { opacity: 0; transform: translateY(26px) scale(.95); } }
+#rmn.out, #menu.out { animation: rmout .22s cubic-bezier(.5, 0, .9, .6) forwards !important; } @keyframes rmout { to { opacity: 0; transform: translateY(100%); } }
 #root.tb #menu.out { animation-name: shdr !important; }
 #ov.out .bd { animation: fadeout .22s ease forwards !important; } @keyframes fadeout { to { opacity: 0; } }
 /* widok Pogoda: animacja pogody jako tlo karty z biezacymi warunkami (ten sam efekt co na kafelku pogody) */
