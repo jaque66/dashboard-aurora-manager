@@ -1769,7 +1769,8 @@ ${MD_VARS_CSS}
 #root.cl.tb #hero { display: flex; justify-content: center; align-items: center; } #root.cl.tb #hero .wxo { display: none; }
 #root.cl.tb #wxt { display: flex !important; } #root.cl.tb #wxt .wxo { height: 100%; min-height: 0; margin: 0; }
 #root.cl.tb #pulse { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: center; }
-#root.cl .lyb > .sec { padding: 0; margin: 0 0 8px; flex: none; align-self: stretch !important; width: auto; }   /* align-self:start z ukladu natywnego skracal linie opisu sekcji (np. Pokoje) */
+#root.cl .lyb > .sec { padding: 0 22px; margin: 18px 0 8px; flex: none; align-self: stretch !important; width: auto; }   /* align-self:start z ukladu natywnego skracal linie opisu sekcji (np. Pokoje) */
+#root.cl.tb .lyb > .sec { padding: 0; margin: 0 0 8px; }
 #root.cl.tb .lyb .chips, #root.cl.tb .lyb .rooms, #root.cl.tb .lyb .lts { flex: 1; min-height: 0; max-height: none; padding: 0 !important; overflow-y: auto; }
 #root.cl.tb .lyb .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; gap: 10px; flex-direction: row; } #root.cl.tb .lyb .rooms .rm { width: auto; max-width: none; }
 #root.cl.tb .lyb .lts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; } #root.cl.tb .lyb .lts .lp { grid-column: auto !important; grid-row: auto !important; }

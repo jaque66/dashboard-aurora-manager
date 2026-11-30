@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.13.2 – 2026-11-30
+
+**PL**
+- Widok mobilny dashboardów z Managera: nagłówki sekcji „Teraz”, „Pokoje” i „Światła” mają te same marginesy co „Szkoła”, więc linie nie wychodzą już poza ekran.
+
+**EN**
+- Mobile view of Manager dashboards: the “Now”, “Rooms” and “Lights” section headers now use the same side margins as “School”, so their lines no longer run off the screen.
+
 ## 3.13.1 – 2026-11-30
 
 **PL**
