@@ -147,7 +147,7 @@ def catalog():
          'flood': pick(lambda e: e['domain'] == 'binary_sensor' and e['dc'] == 'moisture'), 'battery': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'battery', False),
          'calendar': pick(lambda e: e['domain'] == 'calendar'), 'media': pick(lambda e: e['domain'] == 'media_player'), 'light': pick(lambda e: e['domain'] in ('light', 'switch')),
          'alarm': pick(lambda e: e['domain'] in ('select', 'input_select', 'sensor') and re.search(r'alarm', e['id'] + e['name'], re.I)), 'alarmsw': pick(lambda e: e['domain'] in ('switch', 'input_boolean') and re.search(r'alarm', e['id'] + e['name'], re.I)),
-         'todo': pick(lambda e: e['domain'] == 'todo'), 'climate': pick(lambda e: e['domain'] == 'climate'),
+         'todo': pick(lambda e: e['domain'] == 'todo'), 'locks': pick(lambda e: e['domain'] in ('input_boolean', 'switch') and re.search(r'blokad|lock', e['id'] + e['name'], re.I) and not re.search(r'telefon|phone|child|dzieci|guard|door|zamek', e['id'] + e['name'], re.I)), 'climate': pick(lambda e: e['domain'] == 'climate'),
          'power': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'power'), 'soc': [x for x in pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'battery') if not BAT_JUNK.search(x['id'] + ' ' + x['name'])], 'energy': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'energy')}
     for b in G['battery']:
         b['state'] = (st.get(b['id']) or {}).get('state', '')
@@ -220,7 +220,7 @@ def _derive(cfg):
     c.setdefault('bats', []); c.setdefault('cal', []); c.setdefault('calDays', 2); c.setdefault('pipeline', ''); c.setdefault('warn', '')
     c.setdefault('wash', {'status': '', 'end': '', 'idle': [], 'phase': {}}); c.setdefault('server', {'nodes': [], 'guests': [], 'storages': []})
     c.setdefault('tab', {'bat': '', 'chg': ''}); c.setdefault('reminders', []); c.setdefault('remSlots', []); c.setdefault('remWarn', 3); c.setdefault('events', []); c.setdefault('fuel', [])
-    c.setdefault('climates', []); c.setdefault('energy', None); c.setdefault('radioPlayers', []); c.setdefault('todo', {'editors': [], 'viewers': []}); c.setdefault('f1', {'on': False}); c.setdefault('media', {'active': '', 'radio': '', 'tvs': []})
+    c.setdefault('deviceLocks', []); c.setdefault('climates', []); c.setdefault('energy', None); c.setdefault('radioPlayers', []); c.setdefault('todo', {'editors': [], 'viewers': []}); c.setdefault('f1', {'on': False}); c.setdefault('media', {'active': '', 'radio': '', 'tvs': []})
     return c
 
 

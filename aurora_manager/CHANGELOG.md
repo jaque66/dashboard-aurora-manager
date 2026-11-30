@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.13.1 – 2026-11-30
+
+**PL**
+- Multimedia: sekcja „Blokada urządzeń” nie pokazuje już telefonów dzieci (przełączników `blokada_telefon_*`) w dashboardach bez Aurora Guard. Pokazuje tylko przełączniki wybrane w kreatorze (krok Moduły → „Blokady urządzeń w Multimediach”, np. telewizor, dekoder); bez wyboru sekcji nie ma.
+
+**EN**
+- Multimedia: the “Device locks” section no longer lists children’s phones (`blokada_telefon_*` switches) on dashboards without Aurora Guard. It only shows the switches chosen in the wizard (Modules → “Device locks in Multimedia”, e.g. TV, set-top box); with none selected the section is hidden.
+
 ## 3.13.0 – 2026-11-30
 
 **PL**
