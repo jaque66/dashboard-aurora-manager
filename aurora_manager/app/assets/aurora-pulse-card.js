@@ -1635,6 +1635,12 @@ ${MD_VARS_CSS}
 #root.tb #rmn { left: 104px; right: auto; width: 380px; bottom: 20px; max-height: 80%; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
+/* zamykanie okien wysuwanych od dolu (Puls, sterowanie swiatlem, Wiecej, Pokoje, menu): animacja powrotna */
+#sh.out { animation: shd .22s cubic-bezier(.5, 0, .9, .6) forwards !important; } @keyframes shd { to { transform: translateY(104%); opacity: .6; } }
+#root.tb #sh.out { animation-name: shdr !important; } @keyframes shdr { to { transform: translateX(104%); opacity: .6; } }
+#rmn.out, #menu.out { animation: rmo .2s ease-in forwards !important; } @keyframes rmo { to { opacity: 0; transform: translateY(26px) scale(.95); } }
+#root.tb #menu.out { animation-name: shdr !important; }
+#ov.out .bd { animation: fadeout .22s ease forwards !important; } @keyframes fadeout { to { opacity: 0; } }
 /* widok Pogoda: animacja pogody jako tlo karty z biezacymi warunkami (ten sam efekt co na kafelku pogody) */
 .vc.wxbg { position: relative; overflow: hidden; } .vc.wxbg > :not(.wfx) { position: relative; z-index: 1; }
 .vc.wxbg .wfx { bottom: auto; height: 210px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); border-radius: inherit; }
@@ -2290,7 +2296,12 @@ class AuroraPulseCard extends AuroraBase {
   _pBusy() { const r = this.shadowRoot.getElementById('root'); if (r) { r.classList.toggle('busy', !!(this._ovK || this._vw)); r.querySelectorAll('#dock [data-v]').forEach((b) => b.classList.toggle('on', !!this._vw && b.dataset.v === this._vw.k)); } }
   _pOv(kind) {
     const ov = this.shadowRoot.getElementById('ov'), menu = this.shadowRoot.getElementById('menu'), sh = this.shadowRoot.getElementById('sh'), rmn = this.shadowRoot.getElementById('rmn');
-    this._ovK = kind; ov.classList.toggle('on', !!kind); menu.style.display = kind === 'menu' ? '' : 'none'; sh.style.display = kind === 'sheet' ? '' : 'none'; rmn.style.display = (kind === 'rmenu' || kind === 'more') ? '' : 'none';
+    const prev = this._ovK, panels = [ov, menu, sh, rmn]; clearTimeout(this._ovT); panels.forEach((e) => e.classList.remove('out'));
+    if (!kind && prev && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {   /* zamykanie z animacja: panel chowa sie w dol (tablet: za prawa krawedz), tlo zanika */
+      const pn = prev === 'menu' ? menu : prev === 'sheet' ? sh : rmn; pn.classList.add('out'); ov.classList.add('out');
+      this._ovT = setTimeout(() => { panels.forEach((e) => e.classList.remove('out')); ov.classList.remove('on'); menu.style.display = 'none'; sh.style.display = 'none'; rmn.style.display = 'none'; }, 230);
+    } else { ov.classList.toggle('on', !!kind); menu.style.display = kind === 'menu' ? '' : 'none'; sh.style.display = kind === 'sheet' ? '' : 'none'; rmn.style.display = (kind === 'rmenu' || kind === 'more') ? '' : 'none'; }
+    this._ovK = kind;
     const T = (i, on) => { const e = this.shadowRoot.getElementById(i); if (e) e.classList.toggle('on', on); }; T('dmenu', kind === 'menu' || kind === 'more'); T('drm', kind === 'rmenu'); T('dlt', kind === 'sheet' && this._shF === 'lights');
     if (!kind) this._shF = null;
     this._pBusy();

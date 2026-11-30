@@ -3,9 +3,11 @@
 ## 3.12.2 – 2026-11-30
 
 **PL**
+- Okna wysuwane od dołu (Puls domu, sterowanie światłem, menu „Więcej”, lista pokoi) mają animację zamykania: chowają się w dół (na tablecie za prawą krawędź), a tło zanika.
 - Widok Pogoda: karta z bieżącymi warunkami ma w tle animację pogody (słońce, chmury, deszcz, śnieg, mgła, błyskawice, gwiazdy w nocy) – ten sam efekt co na kafelku pogody na ekranie głównym.
 
 **EN**
+- Windows that slide in from the bottom (Home pulse, light control, “More” menu, rooms list) have a closing animation: they slide back down (on the tablet behind the right edge) and the backdrop fades.
 - Weather view: the card with the current conditions has the weather animation as its background (sun, clouds, rain, snow, fog, lightning, stars at night), the same effect as on the weather tile on the home screen.
 
 ## 3.12.1 – 2026-11-30
