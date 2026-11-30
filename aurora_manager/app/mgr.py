@@ -90,14 +90,15 @@ def propose_cfg(area_ids):
         while rid in used:
             rid = '%s_%d' % (wizard.slug(a['name']).replace('-', '_')[:18], k); k += 1
         used.add(rid)
-        devs = [e for e in E if e['domain'] in ('light', 'switch', 'media_player', 'fan', 'cover')]
-        devs.sort(key=lambda e: ('light', 'switch', 'media_player', 'fan', 'cover').index(e['domain']))
+        devs = [e for e in E if e['domain'] in ('light', 'switch', 'fan', 'cover')]   # odtwarzacze trafiaja do osobnej kategorii Multimedia (r['mp'])
+        devs.sort(key=lambda e: ('light', 'switch', 'fan', 'cover').index(e['domain']))
         rooms.append({'id': rid, 'name': a['name'][:24], 'icon': _icon(a['name']), 'c': PAL[i % len(PAL)],
                       't': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'temperature'), 'h': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'humidity'),
                       'lux': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'illuminance'),
                       'occ': pick(lambda e: e['domain'] == 'binary_sensor' and e['dc'] in ('motion', 'occupancy', 'presence')),
                       'climate': pick(lambda e: e['domain'] == 'climate'),
-                      'dev': _uniq([[e['id'], wizard.short(e['name'], a['name']), DEVICON.get(e['domain'], 'mdi:power')] for e in devs])[:8]})
+                      'dev': _uniq([[e['id'], wizard.short(e['name'], a['name']), DEVICON.get(e['domain'], 'mdi:power')] for e in devs])[:24],
+                      'mp': list(dict.fromkeys(e['id'] for e in E if e['domain'] == 'media_player'))[:12]})
     allents = [e for a in inv['areas'] for e in a['entities']] + inv.get('unassigned', [])
     first = lambda f: next((e['id'] for e in allents if f(e)), '')
     cfg = {'rooms': rooms, 'out': {'t': '', 'h': '', 'weather': first(lambda e: e['domain'] == 'weather')},
@@ -174,7 +175,8 @@ def propose(area_ids):
     cfg = propose_cfg(area_ids)
     JUNK = re.compile(r'permit|screen|saver|tablet|tab10|bridge|alarm|muffl|doorbell|hdmi|sync|satellite|voice|update|restart|identify|reboot|power$|pralka|usb|browser_mod|panel', re.I)
     for r in cfg['rooms']:
-        r['dev'] = [d for d in r['dev'] if not JUNK.search(d[0] + ' ' + d[1])][:8]
+        r['dev'] = [d for d in r['dev'] if not JUNK.search(d[0] + ' ' + d[1])][:24]
+        r['mp'] = [m for m in r.get('mp', []) if not JUNK.search(m)][:12]
     cat = catalog()
     g = cat['g']
     # czujniki zewnetrzne: z obszaru "na zewnatrz" jesli jest
@@ -210,7 +212,10 @@ def _derive(cfg):
         r.setdefault('c', 'lav'); r.setdefault('icon', 'mdi:home-outline'); r['id'] = r.get('id') or _slugn(r.get('name', 'pokoj'))
         for k in ('t', 'h', 'lux', 'occ'):
             r.setdefault(k, '')
-        r['dev'] = r.get('dev') or []
+        r['dev'] = r.get('dev') or []; r['mp'] = list(r.get('mp') or [])
+        for d in [d for d in r['dev'] if d[0].startswith('media_player.')]:   # stare konfiguracje: odtwarzacze z "Urzadzen" do "Multimediow"
+            r['dev'].remove(d)
+            if d[0] not in r['mp']: r['mp'].append(d[0])
     c['temps'] = [[r['name'].upper()[:12], r['t']] for r in R if r.get('t')]
     c['hums'] = [[r['name'].upper()[:12], r['h']] for r in R if r.get('h')]
     c.setdefault('humMin', 35); c.setdefault('humMax', 60)
