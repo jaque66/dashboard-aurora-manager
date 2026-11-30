@@ -186,11 +186,39 @@ function stepModules(el) {
   const ga = $('#gadd', el); if (ga) ga.onclick = () => { c.guard.push({id: '', name: ''}); stepModules(el); };
 }
 
+
+/* Realistyczny podglad ekranu glownego (telefon / tablet) z prawdziwymi nazwami pokoi, kolorami i motywem; wartosci liczbowe sa przykladowe */
+const pvDark = (c) => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c); if (!m) return true; let h = m[1]; if (h.length === 3) h = h.replace(/./g, '$&$&'); const v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return (v[0] * 299 + v[1] * 587 + v[2] * 114) / 1000 < 150; };
+function pvTheme() { const t = (THEMES[D.theme] || THEMES.off)[1].split(','); return pvDark(t[0]) ? {bg: t[0], a: t[1], b: t[2]} : {bg: '#0b1020', a: t[0], b: t[1]}; }   /* pierwszy kolor to tlo tylko w ciemnych motywach; w pozostalych to akcenty */
+function pvBlock(id, big) {
+  const c = D.cfg, rooms = c.rooms || [], th = pvTheme(), tmp = (i) => (22.4 + (i * 7 % 15) / 10).toFixed(1).replace('.', ',') + '°', hum = (i) => (44 + i * 3 % 12) + '%';
+  const kids = (c.guard || []).map((k) => k.name).filter(Boolean), lamps = rooms.flatMap((r) => (r.dev || []).filter((d) => /^(light|switch)\./.test(d[0])).map((d) => ({n: d[1], r: r.name}))).slice(0, big ? 8 : 6);
+  const sec = (t) => `<div class="pv-sec">${esc(t)}<i></i></div>`;
+  if (id === 'clock') return `<div class="pv-clock"><b>18:40</b><small>poniedziałek, 30 listopada</small></div>`;
+  if (id === 'weather') return `<div class="pv-wx"><span class="pv-ic">☁</span><b>3,2°</b><small>Pochmurno</small></div>`;
+  if (id === 'pulse') return `<div class="pv-pulse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="tr"/><path d="M50 10 A40 40 0 0 1 90 50" class="s1"/><path d="M50 90 A40 40 0 0 1 10 50" class="s2"/><circle cx="50" cy="10" r="6"/><circle cx="90" cy="50" r="6"/><circle cx="50" cy="90" r="6"/><circle cx="10" cy="50" r="6"/></svg><div><b>2 uwagi</b><small>bateria · klimat</small></div></div>`;
+  if (id === 'now') return sec('Teraz') + `<div class="pv-row warn"><i></i><div><b>Czujnik drzwi</b><small>Bateria 23%</small></div></div>` + (big ? `<div class="pv-row warn"><i></i><div><b>${esc((rooms[0] || {name: 'Salon'}).name)}: 27,1°C</b><small>Za ciepło</small></div></div>` : '');
+  if (id === 'school') return sec('Szkoła') + (kids.length ? kids : ['Wiktoria', 'Michał']).slice(0, big ? 3 : 2).map((k, i) => `<div class="pv-row"><i class="ch">${esc(k[0])}</i><div><b>${['Matematyka', 'Religia', 'Język polski'][i % 3]}</b><small>Zadanie · ${esc(k)}</small></div><em>${['dziś', 'za 3 dni', 'za 7 dni'][i % 3]}</em></div>`).join('');
+  if (id === 'rooms') return sec('Pokoje') + `<div class="pv-rooms ${big ? 'big' : ''}">${(rooms.length ? rooms : [{name: 'Salon', c: 'lav'}, {name: 'Kuchnia', c: 'peach'}, {name: 'Sypialnia', c: 'sky'}, {name: 'Łazienka', c: 'aqua'}]).map((r, i) => `<div class="pv-rm" style="--rc:${ROOMCC[r.c] || '#8f78e0'}"><span class="d${i % 3 === 0 ? ' on' : ''}"></span><b>${esc(r.name)}</b><span>${tmp(i)}<small>${hum(i)}</small></span></div>`).join('')}</div>`;
+  if (id === 'lights') return sec('Światła') + `<div class="pv-lts">${(lamps.length ? lamps : [{n: 'Lampa', r: 'Salon'}, {n: 'Lampa', r: 'Kuchnia'}, {n: 'Taśma LED', r: 'Salon'}]).map((l, i) => `<div class="pv-lp${i === 1 ? ' on' : ''}"><b>${esc(l.n)}</b><small>${esc(l.r)}</small></div>`).join('')}</div>`;
+  return `<div class="pv-row"><div><b>${esc(id)}</b></div></div>`;
+}
+function previewPhone(vis) {
+  const th = pvTheme(), dk = pvDark(th.bg), ids = vis.filter((x) => x !== 'clock' && x !== 'weather'), head = vis.filter((x) => x === 'clock' || x === 'weather');
+  return `<div class="mock pv ${dk ? '' : 'lt'}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}"><div class="pv-scr">${head.length ? `<div class="pv-top">${head.map((x) => pvBlock(x)).join('')}</div>` : ''}${ids.map((x) => `<div class="pv-b">${pvBlock(x)}</div>`).join('')}</div>${dockMock()}</div><div class="sub" style="text-align:center;margin-top:6px">Kolejność bloków na telefonie (przewijany ekran)</div>`;
+}
+function previewTablet(hide) {
+  const th = pvTheme(), dk = pvDark(th.bg), L = 12, W = 1280, H = 800, R = Math.max(6, Math.min(10, Math.round(H / (W / L)))), ph = Math.max(3, R - 4), lh = Math.max(1, R - 1 - ph), wh = R >= 7 ? 2 : 1, sh = Math.max(1, Math.floor((R - wh) * 3 / 5)), nh = Math.max(1, R - wh - sh);
+  const T = {weather: [0, 0, 3, wh], school: [0, wh, 3, sh], now: [0, wh + sh, 3, nh], clock: [3, 0, 6, 1], pulse: [3, 1, 6, ph], lights: [3, 1 + ph, 6, lh], rooms: [9, 0, 3, R]};
+  const tiles = Object.keys(T).filter((k) => !hide.includes(k)).map((k) => { const [x, y, w, h] = T[k]; return `<div class="pv-t t-${k}" style="grid-column:${x + 1}/span ${w};grid-row:${y + 1}/span ${h}">${pvBlock(k, true)}</div>`; }).join('');
+  return `<div class="mock pv tab ${dk ? '' : 'lt'}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}"><div class="pv-rail">${'<i></i>'.repeat(6)}<i class="o"></i></div><div class="pv-grid" style="grid-template-rows:repeat(${R},1fr)">${tiles}</div></div><div class="sub" style="text-align:center;margin-top:6px">Układ tabletu (3 kolumny, siatka automatyczna)</div>`;
+}
+
 /* 5. Ekran glowny */
 function stepMain(el) {
   const B = D.blocks, nm = Object.fromEntries(INFO.blocks.map((b) => [b.id, b])), vis = B.order.filter((id) => !B.hide.includes(id));
   el.innerHTML = `<div class="cols"><div><div class="sub" style="margin-bottom:8px">Co ma być na ekranie głównym. Na telefonie bloki układają się jeden pod drugim w tej kolejności; na tablecie siatka jest ułożona automatycznie (ukryte bloki znikają).</div><div class="list">${B.order.map((id, i) => `<div class="it ${B.hide.includes(id) ? 'off' : ''}"><input type="checkbox" data-bt="${id}" ${B.hide.includes(id) ? '' : 'checked'}><b>${esc(nm[id].name)}</b><button class="s g" data-bu="${i}">↑</button><button class="s g" data-bd="${i}">↓</button></div>`).join('')}</div></div>
-    <div><div class="mock">${vis.map((id) => `<div class="bl">${esc(nm[id].name)}</div>`).join('')}${dockMock()}</div><div class="sub" style="text-align:center;margin-top:6px">Podgląd kolejności na telefonie</div></div></div>`;
+    <div class="pvs"><div><div class="pvt">Telefon</div>${previewPhone(vis)}</div><div><div class="pvt">Tablet</div>${previewTablet(B.hide)}</div></div></div>`;
   $$('[data-bt]', el).forEach((c) => c.onchange = () => { const id = c.dataset.bt; B.hide = B.hide.filter((x) => x !== id); if (!c.checked) B.hide.push(id); stepMain(el); });
   const mv = (i, d) => { const j = i + d; if (j < 0 || j >= B.order.length) return; [B.order[i], B.order[j]] = [B.order[j], B.order[i]]; stepMain(el); };
   $$('[data-bu]', el).forEach((b) => b.onclick = () => mv(+b.dataset.bu, -1)); $$('[data-bd]', el).forEach((b) => b.onclick = () => mv(+b.dataset.bd, 1));

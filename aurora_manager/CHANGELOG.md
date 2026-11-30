@@ -4,10 +4,12 @@
 
 **PL**
 - Kreator: odtwarzacze (`media_player`) w pokoju trafiają do kategorii **Multimedia** (z pełnym sterowaniem w widoku pokoju), a nie do ogólnych „Urządzeń”. Istniejące konfiguracje są przenoszone automatycznie.
+- Krok „Ekran główny”: realistyczny podgląd telefonu i tabletu (zamiast samego szkieletu) – z prawdziwymi nazwami i kolorami pokoi, światłami, dziećmi, motywem i dokiem; liczby są przykładowe. Telefon pokazuje kolejność bloków, tablet siatkę 3 kolumn.
 - Limit urządzeń w pokoju: automatyczna propozycja dobiera do 24 urządzeń (wcześniej 8) i do 12 odtwarzaczy; ręcznie w kroku Pokoje można zaznaczyć dowolną liczbę.
 
 **EN**
 - Wizard: media players in a room go to the **Multimedia** category (with full controls in the room view) instead of the generic “Devices”. Existing configurations are migrated automatically.
+- “Home screen” step: a realistic phone and tablet preview (instead of a bare skeleton) with your real room names and colours, lights, kids, theme and dock; numbers are sample values. The phone shows block order, the tablet its 3-column grid.
 - Devices per room: the automatic proposal now picks up to 24 devices (was 8) and up to 12 players; in the Rooms step you can tick any number manually.
 
 ## 3.13.2 – 2026-11-30
