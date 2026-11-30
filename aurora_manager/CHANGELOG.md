@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.12.1 – 2026-11-30
+
+**PL**
+- Dashboardy tworzone w Managerze, widok tabletowy: układ jak w głównym Pulsie (trzy kolumny: pogoda, szkoła i „Teraz” po lewej, zegar, Puls i światła na środku, pokoje po prawej). Wcześniej sztywna siatka rozciągała kartę pogody i zostawiała puste miejsca. Ukrywanie bloków nadal działa. Po aktualizacji dodatku otwórz dashboard w Managerze i zapisz go ponownie.
+- Naprawa linii przy opisach sekcji („Pokoje”, „Teraz”, „Światła”) w tym układzie oraz kolejności bloków na telefonie.
+- Kreator: obszary „na zewnątrz” (taras, ogród, garaż…) służą tylko jako czujniki zewnętrzne i nie tworzą pokoju; pomijane są zdublowane urządzenia o tej samej nazwie w pokoju (np. gniazdko i gniazdko_2); czujniki baterii telefonów (nazwa „… Battery level”) nie są domyślnie sprawdzane; podgląd adresu dashboardu poprawnie zamienia polskie litery.
+
+**EN**
+- Dashboards created in the Manager, tablet view: the same layout as the main Pulse (three columns: weather, school and “Now” on the left, clock, Pulse and lights in the middle, rooms on the right). The fixed grid used to stretch the weather card and leave gaps. Hiding blocks still works. After updating the add-on, open the dashboard in the Manager and save it again.
+- Fixed the lines next to section labels (“Rooms”, “Now”, “Lights”) in this layout and the order of blocks on the phone.
+- Wizard: “outdoor” areas (terrace, garden, garage…) are used only as outdoor sensors and do not create a room; duplicate devices with the same name in a room (e.g. a socket and socket_2) are skipped; phone battery sensors (named “… Battery level”) are not checked by default; the dashboard address preview converts Polish letters correctly.
+
 ## 3.12.0 – 2026-11-30
 
 **PL**

@@ -50,7 +50,7 @@ DOCK_EXTRA = [('lights', 'Światła', 'mdi:lightbulb-group-outline'), ('rooms', 
 DEF_NAV = {'dock': ['lights', 'events'], 'tdock': ['rooms', 'klimat', 'multimedia', 'events', 'pogoda', 'powietrze'], 'menu': []}
 
 
-BAT_JUNK = re.compile(r'browser_mod|browser|tablet|tab10|panel|telefon|phone|kiosk|companion|ipad|laptop|pc_', re.I)   # baterie urzadzen z przegladarka/tabletow: zwykle niedostepne, generuja falszywe alarmy
+BAT_JUNK = re.compile(r'browser_mod|browser|tablet|tab10|panel|telefon|phone|kiosk|companion|ipad|laptop|pc_|battery[_ ]?level', re.I)   # baterie urzadzen z przegladarka/tabletow: zwykle niedostepne, generuja falszywe alarmy
 
 
 def slug(s):
@@ -68,10 +68,20 @@ def _icon(name):
     return next((ic for rx, ic in ICONS if re.search(rx, n)), 'mdi:home-outline')
 
 
+def _uniq(devs):
+    """Pomija duplikaty urzadzen o tej samej nazwie w pokoju (HA tworzy np. light.x i light.x_2 dla jednego gniazdka)."""
+    seen, out = set(), []
+    for d in devs:
+        k = re.sub(r'\W+', '', d[1].lower())
+        if k in seen: continue
+        seen.add(k); out.append(d)
+    return out
+
+
 def propose_cfg(area_ids):
     """Pokoje z wybranych obszarow HA: czujniki temperatury/wilgotnosci/swiatla/obecnosci i urzadzenia + wspolne encje (pogoda, PM2.5, kalendarze, baterie)."""
     inv = wizard.inventory()
-    sel = [a for a in inv['areas'] if a['id'] in set(area_ids or [])]
+    sel = [a for a in inv['areas'] if a['id'] in set(area_ids or []) and not wizard.OUTDOOR_RX.search(a['name'])]   # obszary zewnetrzne to czujniki zewnetrzne, nie pokoje
     rooms, used = [], set()
     for i, a in enumerate(sel):
         E = a['entities']
@@ -87,7 +97,7 @@ def propose_cfg(area_ids):
                       'lux': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'illuminance'),
                       'occ': pick(lambda e: e['domain'] == 'binary_sensor' and e['dc'] in ('motion', 'occupancy', 'presence')),
                       'climate': pick(lambda e: e['domain'] == 'climate'),
-                      'dev': [[e['id'], wizard.short(e['name'], a['name']), DEVICON.get(e['domain'], 'mdi:power')] for e in devs[:8]]})
+                      'dev': _uniq([[e['id'], wizard.short(e['name'], a['name']), DEVICON.get(e['domain'], 'mdi:power')] for e in devs])[:8]})
     allents = [e for a in inv['areas'] for e in a['entities']] + inv.get('unassigned', [])
     first = lambda f: next((e['id'] for e in allents if f(e)), '')
     cfg = {'rooms': rooms, 'out': {'t': '', 'h': '', 'weather': first(lambda e: e['domain'] == 'weather')},
@@ -126,7 +136,7 @@ def catalog():
         E = [{'id': e['id'], 'name': e['name'], 'domain': e['domain'], 'dc': e['dc']} for e in a['entities'] if e['domain'] in ('light', 'switch', 'media_player', 'fan', 'cover', 'climate', 'sensor', 'binary_sensor', 'automation')
              and (e['domain'] not in ('sensor', 'binary_sensor') or e['dc'] in ('temperature', 'humidity', 'illuminance', 'motion', 'occupancy', 'presence'))]
         if E:
-            areas.append({'id': a['id'], 'name': a['name'], 'entities': E})
+            areas.append({'id': a['id'], 'name': a['name'], 'entities': E, 'outdoor': bool(wizard.OUTDOOR_RX.search(a['name']))})
     allv = inv['unassigned'] + [e for a in inv['areas'] for e in a['entities']]
     JUNK2 = re.compile(r'permit|screen|saver|tablet|tab10|bridge|muffl|doorbell|hdmi|sync|satellite|voice|update|restart|identify|reboot|usb|mute|pipeline|do_not_disturb|child_lock|led$|browser_mod|panel', re.I)
     pick = lambda f, av=True: sorted(({'id': e['id'], 'name': e['name']} for e in allv if f(e) and (not av or (st.get(e['id']) or {}).get('state') != 'unavailable') and not (e['domain'] in ('switch', 'media_player', 'fan') and JUNK2.search(e['id'] + ' ' + e['name']))), key=lambda x: x['name'].lower())
@@ -225,7 +235,7 @@ def layout(blocks, w=1280, h=800):
     sh = max(1, (R - wh) * 3 // 5); nh = max(1, R - wh - sh)
     tb = {'weather': dict(x=0, y=0, w=3, h=wh), 'school': dict(x=0, y=wh, w=3, h=sh), 'now': dict(x=0, y=wh + sh, w=3, h=nh), 'clock': dict(x=3, y=0, w=6, h=1),
           'pulse': dict(x=3, y=1, w=6, h=ph), 'lights': dict(x=3, y=1 + ph, w=6, h=lh), 'rooms': dict(x=9, y=0, w=3, h=R)}
-    return {'v': 1, 'res': [w, h], 'tablet': {'cols': cols, 'rows': R, 'blocks': tb, 'hide': hide}, 'phone': {'order': order, 'hide': hide}}
+    return {'v': 1, 'res': [w, h], 'tablet': {'native': True, 'cols': cols, 'rows': R, 'blocks': tb, 'hide': hide}, 'phone': {'order': order, 'hide': hide}}   # native: tablet uklada bloki jak glowny Puls (3 kolumny), blocks to zapas dla starszych kart
 
 
 def apply_modules(d):

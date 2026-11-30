@@ -1673,6 +1673,7 @@ ${MD_VARS_CSS}
   #root.tb { zoom: 1.2; --dkx: max(14px, calc((100% - 1520px) / 2)); }
   #root.tb #dock { left: var(--dkx); width: 82px; }
   #root.tb #scroll { left: calc(var(--dkx) + 96px); right: var(--dkx); grid-template-columns: 340px minmax(0, 1fr) 380px; column-gap: 24px; padding: 22px 8px 22px 8px; }
+  #root.cl.tb.nat #scroll { grid-template-columns: 340px minmax(0, 1fr) 380px !important; column-gap: 24px !important; }
   #root.tb #rmn { left: calc(var(--dkx) + 96px); }
   #root.tb #pulse { width: min(480px, 100%); }
   #root.tb #sh { width: min(600px, 40%); } #root.tb #menu { width: min(680px, 44%); }
@@ -1729,15 +1730,22 @@ ${MD_VARS_CSS}
 #root.cl.tb #hero { display: flex; justify-content: center; align-items: center; } #root.cl.tb #hero .wxo { display: none; }
 #root.cl.tb #wxt { display: flex !important; } #root.cl.tb #wxt .wxo { height: 100%; min-height: 0; margin: 0; }
 #root.cl.tb #pulse { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: center; }
-#root.cl .lyb > .sec { padding: 0; margin: 0 0 8px; flex: none; }
+#root.cl .lyb > .sec { padding: 0; margin: 0 0 8px; flex: none; align-self: stretch !important; width: auto; }   /* align-self:start z ukladu natywnego skracal linie opisu sekcji (np. Pokoje) */
 #root.cl.tb .lyb .chips, #root.cl.tb .lyb .rooms, #root.cl.tb .lyb .lts { flex: 1; min-height: 0; max-height: none; padding: 0 !important; overflow-y: auto; }
 #root.cl.tb .lyb .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; gap: 10px; flex-direction: row; } #root.cl.tb .lyb .rooms .rm { width: auto; max-width: none; }
 #root.cl.tb .lyb .lts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; } #root.cl.tb .lyb .lts .lp { grid-column: auto !important; grid-row: auto !important; }
 #root.cl .lyb > * { order: 0 !important; }
 .chip.hot.in { opacity: 1 !important; transform: none !important; }   /* ostrzegawcze kafelki bez animacji wejscia - wczesniej czekaly na jej koniec */
 #root.cl.tb .lyb .chips { flex-direction: column; overflow-x: hidden; scroll-snap-type: none; gap: 8px; } #root.cl.tb .lyb .chips .chip { width: 100%; max-width: none; flex: none; }
+/* uklad natywny tabletu w dashboardach z Managera: trzy kolumny jak w glownym Pulsie, bloki ukladaja sie wg zawartosci (bez sztywnej siatki) */
+#root.cl:not(.nat) #b-left { display: contents; }
+#root.cl.tb.nat #scroll { grid-template-columns: 310px minmax(0, 1fr) 340px !important; grid-template-rows: auto minmax(0, 1fr) auto !important; column-gap: 20px !important; row-gap: 6px !important; padding: 20px 24px 20px 8px; }
+#root.cl.tb.nat #b-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: hidden !important; }
+#root.cl.tb.nat #b-left > #wxt, #root.cl.tb.nat #b-left > #schl { flex: none; } #root.cl.tb.nat #b-left > #b-now { flex: 1; overflow: hidden; }
+#root.cl.tb.nat #wxt .wxo { height: auto; min-height: 0; } #root.cl.tb.nat #schl .sec, #root.cl.tb.nat .lyb > .sec { margin: 4px 0 8px; }
+#root.cl.tb.nat #hero { align-self: start; } #root.cl.tb.nat #b-rooms .rooms { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; } #root.cl.tb.nat #b-rooms .rooms .rm { flex: 1 0 auto; }
 #root.cl:not(.tb) #scroll { display: flex; flex-direction: column; }
-#root.cl:not(.tb) #scroll > * { flex: none; }   /* bez tego bloki w kolumnie flex kurcza sie do 0 i nachodza na siebie */
+#root.cl:not(.tb) #scroll > *, #root.cl:not(.tb) #b-left > * { flex: none; }   /* bez tego bloki w kolumnie flex kurcza sie do 0 i nachodza na siebie */
 #root.cl:not(.tb) .lyb .rooms { padding-left: 22px; padding-right: 22px; }
 /* ===== WYDAJNOSC (slabe tablety): bez backdrop-filter i blur, bez nieskonczonych animacji tla, wygaszanie animacji pod otwartym panelem ===== */
 .gl { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: linear-gradient(145deg, rgba(40,52,84,.78), rgba(22,30,52,.82)) !important; box-shadow: 0 4px 14px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.1) !important; }
@@ -1870,17 +1878,20 @@ class AuroraPulseCard extends AuroraBase {
   _pApplyLayout() {
     /* uklad z konfiguracji (kreator Aurora Manager): config.layout = {tablet: {cols, rows, blocks: {id: {x, y, w, h}}, hide: []}, phone: {order: [], hide: []}} */
     const L = this._config && this._config.layout, sr = this.shadowRoot, root = sr && sr.getElementById('root'); if (!root) return;
-    root.classList.toggle('cl', !!L); if (!L) return; const R = (id) => sr.getElementById(id), scr = R('scroll'); if (!scr) return;
+    const nat = !!(L && this._tb && L.tablet && L.tablet.native);   /* tablet: uklad natywny (3 kolumny: pogoda/szkola/teraz | zegar/puls/swiatla | pokoje) z ukrywaniem blokow; telefon i uklad wlasny: siatka/kolejnosc */
+    root.classList.toggle('cl', !!L); root.classList.toggle('nat', nat); if (!L) return; const R = (id) => sr.getElementById(id), scr = R('scroll'); if (!scr) return;
     if (!this._lyDom) {
       const mk = (id, els) => { const w = document.createElement('div'); w.id = id; w.className = 'lyb'; scr.appendChild(w); els.forEach((e) => e && w.appendChild(e)); return w; };
       const lc = R('lc'); ['wxt', 'schl'].forEach((i) => { const e = R(i); if (e) scr.appendChild(e); }); if (lc) lc.style.display = 'contents';
-      mk('b-now', [R('sect'), R('chips')]); mk('b-rooms', [R('secr'), R('rooms')]); mk('b-lights', [R('secl'), R('lts')]); this._lyDom = 1;
+      mk('b-now', [R('sect'), R('chips')]); mk('b-rooms', [R('secr'), R('rooms')]); mk('b-lights', [R('secl'), R('lts')]); mk('b-left', [R('wxt'), R('schl'), R('b-now')]); R('b-left').className = 'lyl'; this._lyDom = 1;   /* lyl (nie lyb): bez reguly order:0 dla dzieci */
     }
     const map = {clock: 'hero', weather: 'wxt', school: 'schl', now: 'b-now', pulse: 'pulse', rooms: 'b-rooms', lights: 'b-lights'}, all = Object.keys(map);
     if (this._tb) {
       const T = L.tablet || {}, cols = T.cols || 12, rows = T.rows || 8, hide = T.hide || [], B = T.blocks || {};
       scr.style.setProperty('--cols', cols); scr.style.setProperty('--rows', rows);
-      all.forEach((k) => { const el = R(map[k]); if (!el) return; const b = B[k], off = hide.indexOf(k) >= 0 || !b; el.style.order = ''; if (off) { el.style.setProperty('display', 'none', 'important'); return; } el.style.removeProperty('display'); el.style.gridColumn = (b.x + 1) + ' / span ' + b.w; el.style.gridRow = (b.y + 1) + ' / span ' + b.h; });
+      if (nat) { const P = {hero: [2, '1'], pulse: [2, '2'], 'b-lights': [2, '3'], 'b-left': [1, '1 / span 3'], 'b-rooms': [3, '1 / span 3']}; Object.keys(P).forEach((id) => { const el = R(id); if (!el) return; el.style.gridColumn = String(P[id][0]); el.style.gridRow = P[id][1]; });
+        all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.order = ''; if (k === 'weather' || k === 'school' || k === 'now') { el.style.gridColumn = ''; el.style.gridRow = ''; } if (hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); }); const lf = R('b-left'); if (lf) lf.style.setProperty('display', ['weather', 'school', 'now'].every((k) => hide.indexOf(k) >= 0) ? 'none' : 'flex', 'important'); }
+      else { const lf = R('b-left'); if (lf) lf.style.removeProperty('display'); all.forEach((k) => { const el = R(map[k]); if (!el) return; const b = B[k], off = hide.indexOf(k) >= 0 || !b; el.style.order = ''; if (off) { el.style.setProperty('display', 'none', 'important'); return; } el.style.removeProperty('display'); el.style.gridColumn = (b.x + 1) + ' / span ' + b.w; el.style.gridRow = (b.y + 1) + ' / span ' + b.h; }); }
     } else {
       const P = L.phone || {}, ord = P.order && P.order.length ? P.order : all, hide = P.hide || [];
       all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.gridColumn = ''; el.style.gridRow = ''; const i = ord.indexOf(k); el.style.order = i < 0 ? 99 : i + 1; if (k === 'weather' || hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
