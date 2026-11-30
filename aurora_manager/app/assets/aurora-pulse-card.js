@@ -1635,6 +1635,10 @@ ${MD_VARS_CSS}
 #root.tb #rmn { left: 104px; right: auto; width: 380px; bottom: 20px; max-height: 80%; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
+/* widok Pogoda: animacja pogody jako tlo karty z biezacymi warunkami (ten sam efekt co na kafelku pogody) */
+.vc.wxbg { position: relative; overflow: hidden; } .vc.wxbg > :not(.wfx) { position: relative; z-index: 1; }
+.vc.wxbg .wfx { bottom: auto; height: 210px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); border-radius: inherit; }
+.vc.wxbg .wfx .sun { width: 230px; right: -50px; top: -80px; }
 /* termostaty i przeplyw energii */
 .cl .clic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .cl .cls { display: flex; align-items: center; gap: 6px; } .cl .cls b { min-width: 58px; text-align: center; font-size: 24px; font-weight: 300; } .cl .cls button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); } .cl .cls button:disabled { opacity: .35; }
@@ -2484,7 +2488,7 @@ class AuroraPulseCard extends AuroraBase {
     const tiles = tl(ot !== null ? 'Temp. (czujnik)' : 'Temperatura', f1(tmp), ' °C') + tl('Odczuwalna (IMGW)', f1(app), ' °C') + tl('Wilgotność', p0(hum), ' %') + tl('Ciśnienie', p0(pr), ' hPa') + tl('Wiatr', p0(wsp), ' km/h' + dir) + tl('Porywy', p0(wg), ' km/h') + tl('Zachmurzenie', p0(cl), ' %') + (uv !== null ? tl('Indeks UV', f1(uv), '') : vis !== null ? tl('Widoczność', f1(vis), ' km') : tl('Opady', f1(num(A.precipitation)), ' mm'));
     const pills = `<div class="pls"><span>${esc(wx[1])}</span>${A.location ? `<span>${esc(A.location)}</span>` : ''}${pm !== null ? `<span>PM2.5 ${Math.round(pm)} µg/m³</span>` : ''}${dp !== null ? `<span>Punkt rosy ${f1(dp)}°</span>` : ''}</div>`;
     const sunb = `<div class="vc gl"><h4>Słońce</h4><div class="kv"><div><b>${srI ? hm(srI) : '—'}</b><small>wschód</small></div><div><b>${ssI ? hm(ssI) : '—'}</b><small>zachód</small></div><div><b>${dlen || '—'}</b><small>długość dnia</small></div></div></div>`;
-    return `${warns}<div class="vc gl"><div class="big"><ha-icon icon="${wx[0]}"></ha-icon><div><b>${tmp === null ? '—' : f1(tmp) + '°'}</b><span>${esc(wx[1])}</span></div></div>${pills}<div class="tg wtg">${tiles}</div></div>
+    return `${warns}<div class="vc gl wxbg"><div class="wfx">${this._pWfx || ''}</div><div class="big"><ha-icon icon="${wx[0]}"></ha-icon><div><b>${tmp === null ? '—' : f1(tmp) + '°'}</b><span>${esc(wx[1])}</span></div></div>${pills}<div class="tg wtg">${tiles}</div></div>
       <div class="vc gl"><h4>Najbliższe godziny</h4>${hrs ? `<div class="hrs">${hrs}</div>` : '<div class="empty">Wczytuję prognozę…</div>'}</div>
       <div class="vc gl"><h4>Prognoza dzienna</h4>${dl || '<div class="empty">Wczytuję prognozę…</div>'}</div>${sunb}`;
   }

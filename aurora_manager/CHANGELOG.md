@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.12.2 – 2026-11-30
+
+**PL**
+- Widok Pogoda: karta z bieżącymi warunkami ma w tle animację pogody (słońce, chmury, deszcz, śnieg, mgła, błyskawice, gwiazdy w nocy) – ten sam efekt co na kafelku pogody na ekranie głównym.
+
+**EN**
+- Weather view: the card with the current conditions has the weather animation as its background (sun, clouds, rain, snow, fog, lightning, stars at night), the same effect as on the weather tile on the home screen.
+
 ## 3.12.1 – 2026-11-30
 
 **PL**
