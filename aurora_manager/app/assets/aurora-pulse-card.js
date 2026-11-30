@@ -1822,7 +1822,9 @@ const PTHEMES = {
   tech3d: {n: 'Tech 3D (telefon)', hs: {a: '#00e5ff', b: '#b6ff3b', c: '#ffb020'}, fx: '', mob: true}};
 const PTH_HS = {xmas: {a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'}, matrix: {a: '#00ff6a', b: '#00c853', c: '#b6ffcf'}, jarvis: {a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'}, vice: {a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'}};
 /* id aktualnego motywu Pulse (ta sama logika co w karcie glownej) - wygaszacz dopasowuje do niego zegar i kafelki */
-const pulseThemeId = (cfg) => { let t = ''; try { t = localStorage.getItem('pulse_theme') || ''; } catch (e) { t = ''; } t = t || (cfg && cfg.theme) || 'auto'; if (t === 'auto') { const d = new Date(); return (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) ? 'xmas' : ''; } return (t === 'xmas' || PTH_HS[t] || PTHEMES[t]) ? t : ''; };
+/* dashboard z Managera ma wlasny domyslny motyw (cfg.theme, takze 'auto'): wybor na urzadzeniu jest wtedy zapamietywany osobno dla kazdego dashboardu, zeby nie nadpisywal motywu wybranego przy tworzeniu innego */
+const pulseThemeKey = (cfg) => { if (cfg && cfg.theme !== undefined) { let seg = ''; try { seg = String(location.pathname).split('/')[1] || ''; } catch (e) { seg = ''; } if (seg) return 'pulse_theme@' + seg; } return 'pulse_theme'; };
+const pulseThemeId = (cfg) => { let t = ''; try { t = localStorage.getItem(pulseThemeKey(cfg)) || ''; } catch (e) { t = ''; } t = t || (cfg && cfg.theme) || 'auto'; if (t === 'auto') { const d = new Date(); return (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) ? 'xmas' : ''; } return (t === 'xmas' || PTH_HS[t] || PTHEMES[t]) ? t : ''; };
 const PULSE_VIEWS = {
   pogoda: ['Pogoda', 'mdi:weather-partly-cloudy'], kalendarz: ['Kalendarz', 'mdi:calendar-month-outline'], szkola: ['Szkoła', 'mdi:school-outline'], klimat: ['Klimat', 'mdi:thermometer'],
   powietrze: ['Powietrze', 'mdi:leaf'], baterie: ['Baterie', 'mdi:battery-heart-variant'], multimedia: ['Multimedia', 'mdi:play-box-outline'], radio: ['Radio', 'mdi:radio'], tv: ['Program TV', 'mdi:television-guide'],
@@ -1974,7 +1976,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pAlOn() { return ['normal', 'unavailable', 'unknown', undefined].indexOf(this._s(PC.alarm)) < 0 || !!(PC.alarmSw && this._s(PC.alarmSw) === 'on'); }
   _pPm() { const pm = this._n(PC.pm), PL = PC.pmLv || [10, 25, 35, 50]; return pm === null ? ['Brak danych', '#b9b5cf', pm] : pm <= PL[0] ? ['Świetne', '#3fe0a5', pm] : pm <= PL[1] ? ['Dobre', '#7be495', pm] : pm <= PL[2] ? ['Umiarkowane', '#ffc24b', pm] : pm <= PL[3] ? ['Słabe', '#ff9a5c', pm] : ['Złe', '#ff5d73', pm]; }
-  _pRaw() { let t = ''; try { t = localStorage.getItem('pulse_theme') || ''; } catch (e) { t = ''; } if (t === 'clay') t = 'tech3d'; return t || (this._config && this._config.theme) || 'auto'; }   /* wybor na urzadzeniu, a gdy brak - domyslny motyw z konfiguracji dashboardu */
+  _pRaw() { let t = ''; try { t = localStorage.getItem(pulseThemeKey(this._config)) || ''; } catch (e) { t = ''; } if (t === 'clay') t = 'tech3d'; return t || (this._config && this._config.theme) || 'auto'; }   /* wybor na urzadzeniu, a gdy brak - domyslny motyw z konfiguracji dashboardu */
   _pHs() { let k = ''; try { k = localStorage.getItem('hud_scheme') || ''; } catch (e) { k = ''; } k = k || (this._config && this._config.scheme) || ''; return HUD_SCH.find((x) => x.id === k) || hudSch(); }
   _pThm() { return this._pRaw(); }
   _pXm() { const t = this._pRaw(); if (t === 'xmas') return true; if (t !== 'auto') return false; const d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 6); }   /* auto: 1 grudnia - 6 stycznia */
@@ -3108,7 +3110,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'hf') { this._hf = b.dataset.f; this._pVRender(true); return; }
     if (a === 'mdv') { try { localStorage.setItem('pulse_md', b.dataset.s); } catch (x) { /* ignore */ } this._pg.vb = null; this._pRender(); this._pVRender(true); return; }
     if (a === 'scheme') { try { localStorage.setItem('hud_scheme', b.dataset.s); } catch (x) { /* ignore */ } this._pg.vb = null; this._pRender(); return; }
-    if (a === 'pthm') { try { localStorage.setItem('pulse_theme', b.dataset.v); } catch (x) { /* ignore */ } this._fxK = ''; const x = this.shadowRoot.getElementById('xm'); if (x) x.innerHTML = ''; this._pRender(); this._pVRender(true); return; }
+    if (a === 'pthm') { try { localStorage.setItem(pulseThemeKey(this._config), b.dataset.v); } catch (x) { /* ignore */ } this._fxK = ''; const x = this.shadowRoot.getElementById('xm'); if (x) x.innerHTML = ''; this._pRender(); this._pVRender(true); return; }
     if (a === 'tvhome') { this._call('radio_pl', 'show_home', {entity_id: b.dataset.e}); this._pToast('Wysyłam stronę Dom na TV…'); return; }
     if (a === 'tvhomex') { this._call('media_player', 'turn_off', {entity_id: b.dataset.e}); this._pToast('Zamykam stronę na TV'); return; }
     if (a === 'gdlk' || a === 'gdauto') { if (!this._pGdEdit()) { this._pToast('Blokadę zmieniają tylko wybrane konta'); return; } const id = a === 'gdlk' ? 'input_boolean.blokada_telefon_' + b.dataset.g : 'input_boolean.auto_blokada_telefonu_' + b.dataset.g; this._call('input_boolean', 'toggle', {entity_id: id}); return; }

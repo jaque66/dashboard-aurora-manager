@@ -274,10 +274,10 @@ def dashboard_config(d):
     nav = d.get('nav') or {}
     th, sc = d.get('theme') or 'auto', d.get('scheme') or ''
     card = {'type': 'custom:aurora-pulse-card', 'empty': True, 'cfg': cfg, 'layout': lay, 'nav': nav}
-    if th != 'auto': card['theme'] = th
+    card['theme'] = th   # zawsze zapisany: domyslny motyw dashboardu (uzytkownik moze go zmienic w Ustawieniach na swoim urzadzeniu)
     if sc: card['scheme'] = sc
     saver = {'type': 'custom:aurora-pulse-saver-card', 'empty': True, 'cfg': {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}}
-    if th != 'auto': saver['theme'] = th
+    saver['theme'] = th
     if sc: saver['scheme'] = sc
     return {'title': d['name'], 'views': [{'title': 'Dom', 'path': 'home', 'icon': 'mdi:home-heart', 'panel': True, 'cards': [card]},
                                           {'title': 'Wygaszacz', 'path': 'wygaszacz', 'icon': 'mdi:weather-partly-cloudy', 'panel': True, 'cards': [saver]}]}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.14.1 – 2026-11-30
+
+**PL**
+- Motyw wybrany w kreatorze jest teraz **domyślnym motywem dashboardu**: dashboard uruchamia się z nim od razu (także wygaszacz). Wcześniej wybór na urządzeniu (zapisany wspólnie dla wszystkich dashboardów) potrafił go nadpisać. Teraz wybór w Ustawieniach jest zapamiętywany osobno dla każdego dashboardu, a pozostałe motywy dalej są dostępne w Ustawieniach. Żeby zastosować to w istniejącym dashboardzie, zapisz go ponownie w Managerze.
+
+**EN**
+- The theme chosen in the wizard is now the dashboard’s **default theme**: the dashboard starts with it (screensaver included). Previously a choice made on a device (shared by all dashboards) could override it. A choice made in Settings is now remembered per dashboard, and all other themes remain available in Settings. Re-save an existing dashboard in the Manager to apply this.
+
 ## 3.14.0 – 2026-11-30
 
 **PL**
