@@ -4,11 +4,13 @@
 
 **PL**
 - Tablet, okna widoków jako panel boczny: otwarcie innego widoku z docka lub menu zastępuje poprzedni (strzałka wstecz zamyka panel), a przycisk „Dom” zamyka wszystkie widoki i panele naraz.
+- Naprawa: widok „Historia dnia” był pusty. Dziennik zdarzeń (ruch, drzwi, alarmy, pralka, jakość powietrza z ostatnich 24 h) jest teraz pobierany przez samą kartę z logbooka HA, bez zewnętrznego skryptu; lista encji pochodzi z konfiguracji lub, gdy jej brak, z pokoi i czujników domu.
 - Dock: ikona „Wydarzenia” podświetla się, gdy otwarty jest kalendarz. Zamykanie okna widoku ma krótką animację: okno chowa się za prawą krawędź.
 - Tablet, widok pełnoekranowy: tło po bokach okna ma kolor wybranego motywu (Material You i pozostałe), a nie motywu standardowego.
 
 **EN**
 - Tablet, views as a side panel: opening another view from the dock or menu replaces the previous one (the back arrow closes the panel), and the “Home” button closes all views and panels at once.
+- Fix: the “Day history” view was empty. The event log (motion, doors, alarms, washer, air quality from the last 24 h) is now loaded by the card itself from the HA logbook, without an external script; the entity list comes from the configuration or, if missing, from the rooms and the home sensors.
 - Dock: the “Events” icon is highlighted while the calendar is open. Closing a view window has a short animation: the window slides out behind the right edge.
 - Tablet, full-screen view: the background at the sides of the window now uses the selected theme (Material You and the others), not the standard theme.
 

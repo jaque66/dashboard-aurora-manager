@@ -2106,6 +2106,8 @@ class AuroraPulseCard extends AuroraBase {
     if (!this._hass || !this._hass.states) return;
     const xm = this._pXm(), mx = !xm && this._pMx(), jv = !xm && !mx && this._pJv(), gt = !xm && !mx && !jv && this._pGt(), thx = !xm && !mx && !jv && !gt ? this._pTh() : '', hs = xm ? {id: 'xmas', a: '#ff6b7a', b: '#3fe0a5', c: '#ffd166'} : thx ? Object.assign({id: thx}, thx === 'material' ? this._pMdHs() : PTHEMES[thx].hs) : gt ? {id: 'vice', a: '#ff3d9a', b: '#00e5d0', c: '#ffb347'} : jv ? {id: 'jarvis', a: '#00e5ff', b: '#4dd0ff', c: '#ffb703'} : mx ? {id: 'matrix', a: '#00ff6a', b: '#00c853', c: '#b6ffcf'} : this._pHs(), A = hs.a, B = hs.b, C = hs.c, rt = this._root; rt.classList.toggle('xm', xm); rt.classList.toggle('mx', mx); rt.classList.toggle('jv', jv); rt.classList.toggle('gt', gt); Object.keys(PTHEMES).forEach((k) => rt.classList.toggle('th-' + k, k === thx)); rt.classList.toggle('thx', !!thx); { const mdv = this._pMdv(); MD_V.forEach((v) => rt.classList.toggle('md-' + v.id, thx === 'material' && v.id === mdv)); } if (thx) this._pJvFont(); if (jv) this._pJvFont(); this._pXmDeco(xm); this._pFx(mx ? 'matrix' : thx ? PTHEMES[thx].fx : ''); this._pRibTid = xm ? 'xmas' : mx ? 'matrix' : jv ? 'jarvis' : gt ? 'vice' : thx || 'std'; this._pRibOn = thx === 'ribbon' ? 'th' : (this._pRibGet(this._pRibTid) ? 'std' : ''); this._pHoloOn = (thx === 'holo' || thx === 'tech3d') && !this._pRibOn; rt.classList.toggle('rbs', !!this._pRibOn); this._pClay(thx === 'tech3d'); rt.style.setProperty('--a', A); rt.style.setProperty('--b', B); rt.style.setProperty('--c', C);
     rt.classList.toggle('lite', this._liteU());
+    if (!window.__jarvisEventsRefresh) { window.__jarvisEventsRefresh = () => this._pEvRefresh().then(() => window.__jarvisEvents); window.__jarvisEventsOwn = true; }
+    if (window.__jarvisEventsOwn && Date.now() - (this._ev2At || 0) > 300000) { this._ev2At = Date.now(); this._pEvRefresh(); }
     if (Date.now() - (this._evAt || 0) > 300000) { this._evAt = Date.now(); this._loadEvents(); }
     if (Date.now() - (this._fcAt || 0) > 1800000) { this._fcAt = Date.now(); this._loadForecast(); }
     if (Date.now() - (this._skAt || 0) > 120000) { this._skAt = Date.now(); try { this._skS().forEach((q) => this._skLoad(q.k)); } catch (e) { /* ignore */ } }
@@ -2820,6 +2822,51 @@ class AuroraPulseCard extends AuroraBase {
     return lkh + (act.length ? '<div class="vc gl"><h4>Włączone</h4>' + act.map((e) => this._pMp(e)).join('') + '</div>' : '<div class="vc gl"><div class="empty">Nic nie jest teraz włączone</div></div>') + (rest.length ? '<div class="vc gl"><h4>Pozostałe</h4>' + rest.map((e) => this._pMp(e)).join('') + '</div>' : '')
       + ((PC.tvHome || []).length ? `<div class="vc gl"><h4>Dom na TV</h4><div class="lks" style="grid-template-columns:1fr">${(PC.tvHome || []).map((x) => `<div class="lk" style="display:flex;align-items:center;gap:8px"><ha-icon icon="${x[2]}"></ha-icon><span style="flex:1"><b>${x[1]}</b><small>${(this._hass.states[x[0]] || {}).state === 'idle' && ((this._hass.states[x[0]] || {}).attributes || {}).app_name === 'DashCast' ? 'wyświetla stronę Dom' : 'ekran informacyjny, ◀ ▶ pilotem zmienia ekran'}</small></span><button class="tdb" data-a="tvhome" data-e="${x[0]}" style="padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.1)">Pokaż</button><button class="tdb" data-a="tvhomex" data-e="${x[0]}" style="padding:8px 14px;border-radius:99px;background:rgba(255,93,115,.15)">Zamknij</button></div>`).join('')}</div></div>` : '')
       + (this._radioAvail() ? '<button class="row" data-a="go" data-go="radio"><ha-icon icon="mdi:radio"></ha-icon><div><b>Radio</b><small>stacje RMF ON, Eurozet, Eska i inne</small></div></button>' : '');
+  }
+  /* dziennik zdarzen (widok Historia dnia): wlasny loader z logbooka HA (dawniej zewnetrzny jarvis-events.js); wynik w window.__jarvisEvents = {t, items, all} */
+  _pEvSpecs() {
+    if ((PC.events || []).length) return PC.events;
+    const L = [], up = (x) => String(x || '').toUpperCase();   /* brak listy w konfiguracji: wyprowadz z pokoi i czujnikow domu */
+    (PC.rooms || []).forEach((r) => { if (r.occ) L.push({entity: r.occ, type: 'motion', name: up(r.name), room: up(r.name)}); });
+    if (PC.door) L.push({entity: PC.door, type: 'door', name: 'WEJŚCIOWE', room: ''});
+    if (PC.floodK) L.push({entity: PC.floodK, type: 'leak', name: 'KUCHNIA', room: 'KUCHNIA'}); if (PC.floodL) L.push({entity: PC.floodL, type: 'leak', name: 'ŁAZIENKA', room: 'ŁAZIENKA'});
+    if (PC.gas) L.push({entity: PC.gas, type: 'gas', name: 'KUCHNIA', room: 'KUCHNIA'});
+    if (PC.alarm) L.push({entity: PC.alarm, type: 'alarm', name: 'ALARM', room: 'DOM'});
+    if (PC.wash && PC.wash.status) L.push({entity: PC.wash.status, type: 'washer', name: 'PRALKA', room: 'ŁAZIENKA'});
+    if (PC.pm) L.push({entity: PC.pm, type: 'air', name: 'POWIETRZE', room: ''});
+    return L.filter((x) => x.entity);
+  }
+  async _pEvRefresh() {
+    if (this._pEvBusy || !this._hass || !this._hass.callWS) return; this._pEvBusy = true;
+    try {
+      const hass = this._hass, now = Date.now(), cfg = this._pEvSpecs(), specs = {}; cfg.forEach((c) => { specs[c.entity] = c; });
+      const fmt = (spec, st) => { const n = spec.name || '';
+        switch (spec.type) {
+          case 'motion': return st === 'on' ? {text: 'RUCH · ' + n, sev: 0} : null;
+          case 'door': return st === 'on' ? {text: 'DRZWI OTWARTE · ' + n, sev: 1} : (st === 'off' ? {text: 'DRZWI ZAMKNIĘTE · ' + n, sev: 0} : null);
+          case 'leak': return st === 'on' ? {text: 'ZALANIE · ' + n, sev: 2} : (st === 'off' ? {text: 'ZALANIE USTĄPIŁO · ' + n, sev: 0} : null);
+          case 'gas': return st === 'on' ? {text: 'WYCIEK GAZU · ' + n, sev: 2} : (st === 'off' ? {text: 'GAZ · ALARM USTAŁ', sev: 0} : null);
+          case 'alarm': return ['unavailable', 'unknown', 'normal'].includes(st) ? (st === 'normal' ? {text: 'ALARM DŹWIĘKOWY WYCISZONY', sev: 0} : null) : {text: 'ALARM DŹWIĘKOWY', sev: 2};
+          case 'washer': return ({running: {text: 'PRALKA · START PRANIA', sev: 0}, drying: {text: 'PRALKA · SUSZENIE', sev: 0}, end: {text: 'PRALKA · KONIEC PRANIA', sev: 1}, power_off: {text: 'PRALKA · WYŁĄCZONA', sev: 0}, error: {text: 'PRALKA · BŁĄD', sev: 2}})[st] || null;
+          default: return null; } };
+      const items = [], t0 = new Date(now - 24 * 3600e3).toISOString(), t1 = new Date(now).toISOString(), ids = cfg.filter((c) => c.type !== 'air').map((c) => c.entity);
+      let res = []; if (ids.length) { try { res = await hass.callWS({type: 'logbook/get_events', start_time: t0, end_time: t1, entity_ids: ids}); } catch (e) { res = []; } }
+      for (const sp of cfg.filter((c) => c.type === 'air')) {   /* jakosc powietrza: zdarzenia z przekroczen progow PM2.5 */
+        try { const h = await hass.callWS({type: 'history/history_during_period', start_time: t0, end_time: t1, entity_ids: [sp.entity], minimal_response: true, no_attributes: true, significant_changes_only: false}); let lv = null;
+          for (const x of ((h || {})[sp.entity] || [])) { const v = parseFloat(x.s); if (isNaN(v)) continue; const l = v > 50 ? 2 : (v > 25 ? 1 : 0);
+            if (lv !== null && l !== lv) items.push({t: Math.round((x.lu || x.lc) * 1000), sev: l, room: sp.room || '', ty: 'air', text: (l === 0 ? 'POWIETRZE · WRÓCIŁO DO NORMY' : (l === 2 ? 'POWIETRZE · ZŁA JAKOŚĆ' : 'POWIETRZE · UMIARKOWANA JAKOŚĆ')) + ' · PM2.5 ' + v.toFixed(0)}); lv = l; }
+        } catch (e) { /* brak historii powietrza */ } }
+      const prev = {};
+      for (const ev of (res || []).slice().sort((x, y) => x.when - y.when)) {
+        const spec = specs[ev.entity_id]; if (!spec || !ev.state) continue; const pv = prev[ev.entity_id]; prev[ev.entity_id] = ev.state;
+        if (ev.state === 'off' && ['leak', 'door', 'gas'].includes(spec.type) && pv !== undefined && pv !== 'on') continue;
+        const o = ev.state === 'unavailable' ? {text: 'BRAK ŁĄCZNOŚCI · ' + (spec.name || spec.entity), sev: 1} : fmt(spec, ev.state); if (!o) continue;
+        items.push({t: Math.round(ev.when * 1000), text: o.text, sev: o.sev, room: spec.room || '', ty: ev.state === 'unavailable' ? 'offline' : spec.type, st: ev.state}); }
+      items.sort((a, b) => b.t - a.t);
+      const out = []; for (const it of items) { const win = it.text.startsWith('RUCH') ? 900e3 : 120e3; if (out.some((x) => x.text === it.text && Math.abs(x.t - it.t) < win)) continue; out.push(it); if (out.length >= 120) break; }
+      let nm = 0; window.__jarvisEvents = {t: now, items: out.filter((i) => !i.text.startsWith('RUCH') || ++nm <= 30), all: out};
+    } catch (e) { /* przy nastepnym odswiezeniu sprobuje ponownie */ }
+    this._pEvBusy = false;
   }
   _vw_historia() {
     const ev = window.__jarvisEvents; if (window.__jarvisEventsRefresh && (!this._logT || Date.now() - this._logT > 60000)) { this._logT = Date.now(); window.__jarvisEventsRefresh().then(() => { if (this._vw && this._vw.k === 'historia') this._pVRender(); }).catch(() => { /* ignore */ }); }
