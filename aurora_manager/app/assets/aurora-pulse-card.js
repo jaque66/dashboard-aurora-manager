@@ -1664,6 +1664,8 @@ ${MD_VARS_CSS}
 #root.tb #rmn { left: 104px; right: auto; width: 380px; bottom: 20px; max-height: 80%; }
 #root.tb #menu { left: auto; top: 0; bottom: 0; right: 0; width: min(640px, 58vw); padding: 26px 24px 28px; border-radius: 34px 0 0 34px; background: linear-gradient(160deg, rgba(18,26,48,.97), rgba(7,11,22,.98)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 12px 50px rgba(0,0,0,.5); }
 #root.tb #toast { bottom: 28px; }
+/* zaslony i bramy */
+.cvw { margin-bottom: 8px; } .cvw .row { margin-bottom: 0; cursor: default; } .cvb { display: flex; gap: 6px; flex: none; margin-left: auto; } .cvb button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.09); color: inherit; display: grid; place-items: center; cursor: pointer; padding: 0; } .cvb button[disabled] { opacity: .3; cursor: default; } .cvb button ha-icon { --mdc-icon-size: 20px; } .cvw .row.mv ha-icon:first-child { animation: cvpl 1.2s ease-in-out infinite; } @keyframes cvpl { 50% { opacity: .35; } } .cvs { width: calc(100% - 8px); margin: 8px 4px 0; accent-color: var(--a, #7aa2ff); } .cvall { flex: 1; min-height: 42px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; justify-content: center; color: inherit; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); } .cvall ha-icon { --mdc-icon-size: 18px; }
 /* zamykanie okien wysuwanych od dolu (Puls, sterowanie swiatlem, Wiecej, Pokoje, menu): animacja powrotna */
 #sh.out { animation: shd .22s cubic-bezier(.5, 0, .9, .6) forwards !important; } @keyframes shd { to { transform: translateY(104%); opacity: .6; } }
 #root.tb #sh.out { animation-name: shdr !important; } @keyframes shdr { to { transform: translateX(104%); opacity: .6; } }
@@ -1783,6 +1785,7 @@ ${MD_VARS_CSS}
 #root.cl.tb.nat #b-left { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: hidden !important; }
 #root.cl.tb.nat #b-left > #wxt, #root.cl.tb.nat #b-left > #schl { flex: none; } #root.cl.tb.nat #b-left > #b-now { flex: 1; overflow: hidden; }
 #root.cl.tb.nat #wxt .wxo { height: auto; min-height: 0; } #root.cl.tb.nat #schl .sec, #root.cl.tb.nat .lyb > .sec { margin: 4px 0 8px; }
+#root.cl.tb.nat #b-lights { max-height: 34vh; min-height: 0; overflow: hidden; }   /* duzo swiatel (np. duzy dom): lista przewija sie wewnatrz, puls zachowuje miejsce */
 #root.cl.tb.nat #hero { align-self: start; } #root.cl.tb.nat #b-rooms .rooms { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; } #root.cl.tb.nat #b-rooms .rooms .rm { flex: 1 0 auto; }
 #root.cl:not(.tb) #scroll { display: flex; flex-direction: column; }
 #root.cl:not(.tb) #scroll > *, #root.cl:not(.tb) #b-left > * { flex: none; }   /* bez tego bloki w kolumnie flex kurcza sie do 0 i nachodza na siebie */
@@ -1829,7 +1832,7 @@ const PULSE_VIEWS = {
   pogoda: ['Pogoda', 'mdi:weather-partly-cloudy'], kalendarz: ['Kalendarz', 'mdi:calendar-month-outline'], szkola: ['Szkoła', 'mdi:school-outline'], klimat: ['Klimat', 'mdi:thermometer'],
   powietrze: ['Powietrze', 'mdi:leaf'], baterie: ['Baterie', 'mdi:battery-heart-variant'], multimedia: ['Multimedia', 'mdi:play-box-outline'], radio: ['Radio', 'mdi:radio'], tv: ['Program TV', 'mdi:television-guide'],
   historia: ['Historia dnia', 'mdi:text-box-search-outline'], serwer: ['Serwer', 'mdi:server'], f1: ['Formuła 1', 'mdi:flag-checkered'], asystent: ['Asystent', 'mdi:creation'],
-  ogrzewanie: ['Ogrzewanie', 'mdi:thermostat'], energia: ['Energia', 'mdi:lightning-bolt-circle'], ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
+  ogrzewanie: ['Ogrzewanie', 'mdi:thermostat'], bramy: ['Zasłony i bramy', 'mdi:gate'], energia: ['Energia', 'mdi:lightning-bolt-circle'], ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
 };
 
 /* kontur pokoju w kafelku: ikona pomieszczenia rysowana cienka kreska w rogu (dobierana wg nazwy / ikony pokoju) */
@@ -1885,6 +1888,7 @@ class AuroraPulseCard extends AuroraBase {
       if (a === 'lbr') { this._call('light', 'turn_on', {entity_id: E, brightness_pct: +t.value}); return; }
       if (a === 'lct') { this._call('light', 'turn_on', {entity_id: E, color_temp_kelvin: +t.value}); return; }
       if (a === 'lhue') { this._call('light', 'turn_on', {entity_id: E, hs_color: [+t.value, 100]}); return; } });
+    r.addEventListener('change', (e) => { const t = e.target; if (t && t.dataset && t.dataset.a === 'cvp') this._call('cover', 'set_cover_position', {entity_id: t.dataset.e, position: +t.value}); });
     r.addEventListener('change', (e) => { const t = e.target; if (t && t.dataset && t.dataset.a === 'mps') this._call('media_player', 'volume_set', {entity_id: t.dataset.e, volume_level: Math.max(0, Math.min(1, (+t.value) / 100))}); });
     r.addEventListener('submit', (e) => { const tf = e.target.closest && e.target.closest('#tdf'); if (tf) { e.preventDefault(); const inp = r.getElementById('tdn'), tx = inp.value.trim(); if (!tx || !this._pTdEdit()) return; inp.value = ''; this._call('todo', 'add_item', {entity_id: this._tdSel, item: tx}); const c = this._tdC && this._tdC[this._tdSel]; if (c) c.sig = ''; setTimeout(() => this._pTdLoad(this._tdSel), 400); setTimeout(() => this._pTdLoad(this._tdSel), 1500); return; } });
     r.addEventListener('change', (e) => { const t = e.target; if (t && t.dataset && t.dataset.a === 'tdren' && this._pTdEdit()) { const v = t.value.trim(); if (v) this._call('todo', 'update_item', {entity_id: t.dataset.e, item: t.dataset.u, rename: v}); } });
@@ -2351,6 +2355,7 @@ class AuroraPulseCard extends AuroraBase {
     if (PC.guard && PC.guard.length) L.push(['mdi:shield-lock-outline', 'Aurora Guard', 'guard']);
     if (this._pClimates().length) L.push(['mdi:thermostat', 'Ogrzewanie', 'ogrzewanie', this._pClimates().some((e) => this._hass.states[e].attributes.hvac_action === 'heating')]);
     if (this._pEnOn()) L.push(['mdi:lightning-bolt-circle', 'Energia', 'energia']);
+    if (this._pCovers().length) L.push(['mdi:gate', 'Zasłony i bramy', 'bramy', this._pCovers().some((c) => /^(open|opening|closing)$/.test(this._hass.states[c.e].state) && c.k !== 'curtain')]);
     L.push(['mdi:text-box-search-outline', 'Historia', 'historia', !!NW.dziennik], ['mdi:server', 'Serwer', 'serwer']);
     if (PC.f1 && PC.f1.on) L.push(['mdi:flag-checkered', 'Formuła 1', 'f1', !!NW.f1]);
     L.push(['mdi:creation', 'Asystent', 'asystent'], ['mdi:cog-outline', 'Ustawienia', 'ustawienia'], ['mdi:home-assistant', 'Menu HA', 'hamenu']);
@@ -2722,7 +2727,7 @@ class AuroraPulseCard extends AuroraBase {
   _vw_pokoj(id) {
     const r = (PC.rooms || []).find((x) => x.id === id); if (!r) return '<div class="empty">Nie znaleziono pokoju</div>';
     const t = r.t ? this._n(r.t) : null, h = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, on = r.occ && this._s(r.occ) === 'on', st = this._hass.states;
-    const dev = (r.dev || []), mp = (r.mp || []).filter((e) => st[e]);
+    const dev = (r.dev || []).filter((x) => !/^cover\./.test(x[0])), cvs = (r.dev || []).filter((x) => /^cover\./.test(x[0]) && st[x[0]]), mp = (r.mp || []).filter((e) => st[e]);
     const cT = r.t ? this._pSpark(this._pHistPts(r.t), '#ff6b81', 1, '°') : '', cH = r.h ? this._pSpark(this._pHistPts(r.h), '#5ec8ff', 0, '%') : '';
     const kv = [t === null ? '' : `<div><b>${t.toFixed(1).replace('.', ',')}°</b><small>temperatura</small></div>`, h === null ? '' : `<div><b>${Math.round(h)}%</b><small>wilgotność</small></div>`, lx === null ? '' : `<div><b>${Math.round(lx)} lx</b><small>światło</small></div>`].filter(Boolean);   /* pokazuje tylko czujniki, ktore pokoj ma (np. przedpokoj: samo swiatlo) */
     return `<div class="vc gl"><div class="kv" style="margin-top:0;grid-template-columns:repeat(${Math.max(1, kv.length)},1fr)">${kv.join('')}</div>${r.occ ? `<div style="margin-top:12px;text-align:center"><span class="occ${on ? ' on' : ''}"><i></i>${on ? 'ktoś jest w pokoju' : 'pusto'}</span></div>` : ''}</div>
@@ -2730,7 +2735,10 @@ class AuroraPulseCard extends AuroraBase {
       ${(() => { const au = r.auto ? this._s(r.auto) : ''; if (!r.auto || au === 'unavailable' || !au) return ''; const o = au === 'on', fn = (st[r.auto].attributes || {}).friendly_name || 'Automatyka świateł'; return `<div class="vc gl"><h4>Automatyka</h4><button class="row${o ? ' on' : ''}" data-a="aut" data-e="${esc(r.auto)}"><ha-icon icon="${o ? 'mdi:timer-outline' : 'mdi:timer-off-outline'}"></ha-icon><div><b>Automatyczne gaszenie świateł</b><small>${esc(fn)} · ${o ? 'włączona' : 'wyłączona'}</small></div><span class="sw"></span></button></div>`; })()}
       ${r.msg ? `<div class="vc gl"><h4>Panel w pokoju</h4><button class="row" data-a="msgdlg" data-r="${esc(r.id)}"><ha-icon icon="mdi:message-text-outline"></ha-icon><div><b>Wyślij wiadomość na panel</b><small>tekst wyświetli się na ekranie w pokoju</small></div></button></div>` : ''}
       ${dev.length ? '<div class="vc gl"><h4>Urządzenia</h4>' + dev.map((x) => { const s = this._s(x[0]), o = s === 'on'; return `<button class="row${o ? ' on' : ''}" data-a="tg" data-e="${esc(x[0])}"><ha-icon icon="${x[2] || 'mdi:power'}"></ha-icon><div><b>${esc(x[1])}</b><small>${o ? 'włączone' : s === 'unavailable' ? 'niedostępne' : 'wyłączone'}</small></div>${this._pBp(x[0]) ? `<i class="bp">${this._pBp(x[0])}</i>` : ''}<span class="sw"></span></button>`; }).join('') + '</div>' : ''}
+      ${cvs.length ? '<div class="vc gl"><h4>Zasłony i bramy</h4>' + cvs.map((x) => this._pCoverRow(x[0], x[1])).join('') + '</div>' : ''}
+      ${(PC.wash && PC.wash.status && PC.wash.room === r.id) ? this._pWashCard() : ''}
       ${mp.length ? '<div class="vc gl"><h4>Multimedia</h4>' + mp.map((e) => this._pMp(e)).join('') + '</div>' : ''}
+      ${(r.energy && this._pEnOn()) ? this._vw_energia() : ''}
       ${cT ? `<div class="vc gl"><h4>Temperatura · 24 h</h4>${cT}</div>` : ''}${cH ? `<div class="vc gl"><h4>Wilgotność · 24 h</h4>${cH}</div>` : ''}`;
   }
   _pMp(e) {
@@ -2903,7 +2911,7 @@ class AuroraPulseCard extends AuroraBase {
     if (PC.floodK) L.push({entity: PC.floodK, type: 'leak', name: 'KUCHNIA', room: 'KUCHNIA'}); if (PC.floodL) L.push({entity: PC.floodL, type: 'leak', name: 'ŁAZIENKA', room: 'ŁAZIENKA'});
     if (PC.gas) L.push({entity: PC.gas, type: 'gas', name: 'KUCHNIA', room: 'KUCHNIA'});
     if (PC.alarm) L.push({entity: PC.alarm, type: 'alarm', name: 'ALARM', room: 'DOM'});
-    if (PC.wash && PC.wash.status) L.push({entity: PC.wash.status, type: 'washer', name: 'PRALKA', room: 'ŁAZIENKA'});
+    if (PC.wash && PC.wash.status) { const wr = (PC.rooms || []).find((x) => x.id === PC.wash.room); L.push({entity: PC.wash.status, type: 'washer', name: 'PRALKA', room: wr ? up(wr.name) : 'ŁAZIENKA'}); }
     if (PC.pm) L.push({entity: PC.pm, type: 'air', name: 'POWIETRZE', room: ''});
     return L.filter((x) => x.entity);
   }
@@ -2956,6 +2964,32 @@ class AuroraPulseCard extends AuroraBase {
     const L = this._pClimates(); if (!L.length) return '<div class="vc gl"><div class="empty">Brak termostatów (encji climate) w konfiguracji dashboardu</div></div>';
     const H = L.filter((e) => this._hass.states[e].attributes.hvac_action === 'heating').length, nm = (e) => { const r = (PC.rooms || []).find((x) => x.climate === e); return r ? r.name : (this._hass.states[e].attributes.friendly_name || e); };
     return `<div class="vc gl"><div class="kv" style="margin-top:0;grid-template-columns:repeat(2,1fr)"><div><b>${L.length}</b><small>termostaty</small></div><div><b style="color:${H ? '#ff9a6c' : 'inherit'}">${H}</b><small>grzeje teraz</small></div></div></div>` + L.map((e) => this._pClimateCard(e, nm(e))).join('');
+  }
+  /* ----- zaslony, bramy, garaz (cover) ----- */
+  _pCovers() { const st = this._hass.states; return (PC.covers || []).filter((c) => c && st[c.e]); }
+  _pCoverRow(e, nm) {
+    const o = this._hass.states[e]; if (!o) return ''; const a = o.attributes || {}, s = o.state, pos = a.current_position, mv = s === 'opening' || s === 'closing', cl = s === 'closed', cfg = (PC.covers || []).find((c) => c.e === e), dc = String(a.device_class || ''),
+      k = cfg ? cfg.k : /garage/.test(dc) ? 'garage' : /gate/.test(dc) ? 'gate' : 'curtain', sf = a.supported_features || 0, hasPos = (sf & 4) && pos !== undefined && pos !== null;
+    const ic = k === 'garage' ? (cl ? 'mdi:garage' : 'mdi:garage-open') : k === 'gate' ? (cl ? 'mdi:gate' : 'mdi:gate-open') : (cl ? 'mdi:curtains-closed' : 'mdi:curtains');
+    const tx = s === 'unavailable' ? 'niedostępne' : s === 'opening' ? 'otwiera się…' : s === 'closing' ? 'zamyka się…' : cl ? (k === 'curtain' ? 'zasłonięte' : 'zamknięta') : (k === 'curtain' ? (hasPos && pos < 100 ? 'odsłonięte ' + pos + '%' : 'odsłonięte') : 'otwarta');
+    const bt = (sv, i, lb, dis) => `<button data-a="cvr" data-s="${sv}" data-e="${esc(e)}" aria-label="${lb}"${dis ? ' disabled' : ''}><ha-icon icon="${i}"></ha-icon></button>`;
+    return `<div class="cvw"><div class="row cv${cl ? '' : ' on'}${mv ? ' mv' : ''}"><ha-icon icon="${ic}"></ha-icon><div><b>${esc(nm || a.friendly_name || e)}</b><small>${tx}</small></div><span class="cvb">${bt('open_cover', 'mdi:arrow-up', 'Otwórz', s === 'open' && (!hasPos || pos >= 100))}${mv ? bt('stop_cover', 'mdi:stop', 'Stop') : ''}${bt('close_cover', 'mdi:arrow-down', 'Zamknij', cl)}</span></div>${hasPos ? `<input type="range" class="cvs" min="0" max="100" value="${pos}" data-a="cvp" data-e="${esc(e)}" aria-label="Pozycja">` : ''}</div>`;
+  }
+  _vw_bramy() {
+    const L = this._pCovers(); if (!L.length) return '<div class="vc gl"><div class="empty">Brak zasłon i bram (encji cover) w konfiguracji dashboardu</div></div>';
+    const cur = L.filter((c) => c.k === 'curtain'), gt = L.filter((c) => c.k !== 'curtain'), isOpen = (c) => this._hass.states[c.e].state !== 'closed', nO = gt.filter(isOpen).length, grp = (arr, def) => { const m = {}; arr.forEach((c) => { const g = c.r || def; (m[g] = m[g] || []).push(c); }); return m; };
+    const card = (title, arr, all) => `<div class="vc gl"><h4>${esc(title)}</h4>${arr.map((c) => this._pCoverRow(c.e, c.n)).join('')}${all ? `<div class="mpc" style="margin-top:8px"><button class="cvall" data-a="cvall" data-s="open_cover" data-g="${esc(arr.map((c) => c.e).join(','))}"><ha-icon icon="mdi:arrow-up"></ha-icon> Otwórz</button><button class="cvall" data-a="cvall" data-s="close_cover" data-g="${esc(arr.map((c) => c.e).join(','))}"><ha-icon icon="mdi:arrow-down"></ha-icon> Zamknij</button></div>` : ''}</div>`;
+    const gg = grp(gt, 'Na zewnątrz'), cg = grp(cur, 'Pozostałe');
+    return `<div class="vc gl"><div class="kv" style="margin-top:0;grid-template-columns:repeat(2,1fr)"><div><b style="color:${nO ? '#ffc24b' : 'inherit'}">${nO}</b><small>${gt.length ? 'bram otwartych z ' + gt.length : 'bram'}</small></div><div><b>${cur.filter(isOpen).length}</b><small>zasłon odsłoniętych z ${cur.length}</small></div></div></div>`
+      + Object.keys(gg).map((g) => card(g, gg[g], gg[g].length > 1)).join('') + (cur.length ? `<div class="vc gl"><h4>Wszystkie zasłony</h4><div class="mpc"><button class="cvall" data-a="cvall" data-s="open_cover" data-g="${esc(cur.map((c) => c.e).join(','))}"><ha-icon icon="mdi:curtains"></ha-icon> Odsłoń wszystkie</button><button class="cvall" data-a="cvall" data-s="close_cover" data-g="${esc(cur.map((c) => c.e).join(','))}"><ha-icon icon="mdi:curtains-closed"></ha-icon> Zasłoń wszystkie</button></div></div>` : '')
+      + Object.keys(cg).map((g) => card('Zasłony · ' + g, cg[g], false)).join('');
+  }
+  /* ----- pralka (status z konfiguracji: PC.wash {status, end, idle, phase, room}) ----- */
+  _pWashCard() {
+    const W = PC.wash || {}, o = W.status && this._hass.states[W.status]; if (!o) return '';
+    const s = o.state, idle = (W.idle || ['idle', 'off']).indexOf(s) >= 0 || s === 'unavailable' || s === 'unknown', fin = s === 'end', ph = (W.phase || {})[s] || ({washing: 'Pranie', rinsing: 'Płukanie', spin: 'Wirowanie', drying: 'Suszenie', running: 'Pranie', end: 'Pranie zakończone'})[s] || (idle ? 'wolna' : s);
+    let tm = ''; const eo = W.end && this._hass.states[W.end]; if (eo && !idle && !fin) { const t = Date.parse(eo.state); if (!isNaN(t) && t > Date.now()) { const m = Math.round((t - Date.now()) / 60000), d = new Date(t); tm = ' · koniec za ' + (m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min') + ' (' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ')'; } }
+    return `<div class="vc gl"><h4>Pralka</h4><div class="row${idle ? '' : ' on'}"><ha-icon icon="mdi:washing-machine"></ha-icon><div><b>${esc(ph)}</b><small>${fin ? 'czeka na wyjęcie prania' : idle ? 'gotowa do użycia' : 'pracuje' + tm}</small></div></div></div>`;
   }
   /* ----- przeplyw energii (siec, PV, bateria, dom) ----- */
   _pEnOn() { const E = PC.energy; return !!(E && (E.grid || E.solar || E.battery || E.home)); }
@@ -3051,7 +3085,7 @@ class AuroraPulseCard extends AuroraBase {
     if (m === 'status') { this._pSheet('status'); return; }
     if (m === 'hamenu') { this._pOv(null); this.dispatchEvent(new CustomEvent('hass-toggle-menu', {bubbles: true, composed: true})); return; }
     const r = /^pokoj-(.+)$/.exec(m); if (r) { this._pOpen('pokoj', r[1]); return; }
-    const map = {ogrzewanie: 'ogrzewanie', termostaty: 'ogrzewanie', energia: 'energia', energy: 'energia', szkola: 'szkola', 'szkola-wiadomosci': 'szkola', pogoda: 'pogoda', kalendarz: 'kalendarz', klimat: 'klimat', 'stan-domu': 'klimat', powietrze: 'powietrze', baterie: 'baterie', multimedia: 'multimedia', radio: 'radio', tv: 'tv', tv: 'tv', zadania: 'zadania', guard: 'guard', dziennik: 'historia', historia: 'historia', serwer: 'serwer', f1: 'f1', f1live: 'f1', asystent: 'asystent', ustawienia: 'ustawienia', zdrowie: 'baterie'};
+    const map = {bramy: 'bramy', zaslony: 'bramy', ogrzewanie: 'ogrzewanie', termostaty: 'ogrzewanie', energia: 'energia', energy: 'energia', szkola: 'szkola', 'szkola-wiadomosci': 'szkola', pogoda: 'pogoda', kalendarz: 'kalendarz', klimat: 'klimat', 'stan-domu': 'klimat', powietrze: 'powietrze', baterie: 'baterie', multimedia: 'multimedia', radio: 'radio', tv: 'tv', tv: 'tv', zadania: 'zadania', guard: 'guard', dziennik: 'historia', historia: 'historia', serwer: 'serwer', f1: 'f1', f1live: 'f1', asystent: 'asystent', ustawienia: 'ustawienia', zdrowie: 'baterie'};
     if (map[m]) { this._pOpen(map[m]); return; }
     this._pToast('Ten widok nie jest dostępny w Aurora Pulse');
   }
@@ -3065,6 +3099,8 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'lcl') { const o = this._hass.states[this._lE], M = (o && o.attributes.supported_color_modes) || [], mn = (o && o.attributes.min_color_temp_kelvin) || 2000, mx = (o && o.attributes.max_color_temp_kelvin) || 6500; const wh = +b.dataset.s === 0;
       if (wh) this._call('light', 'turn_on', M.includes('color_temp') ? {entity_id: this._lE, color_temp_kelvin: Math.max(mn, Math.min(mx, 4000))} : {entity_id: this._lE, rgb_color: [255, 255, 255]});   /* biel = temperatura barwowa (hs 0,0 u wielu zarowek daje blady czerwony) */
       else this._call('light', 'turn_on', {entity_id: this._lE, hs_color: [+b.dataset.h, +b.dataset.s]}); setTimeout(() => { if (this._shF === 'light') this._pSheet('light'); }, 600); return; }
+    if (a === 'cvr') { e.stopPropagation(); this._call('cover', b.dataset.s, {entity_id: b.dataset.e}); return; }
+    if (a === 'cvall') { e.stopPropagation(); this._call('cover', b.dataset.s, {entity_id: b.dataset.g.split(',')}); return; }
     if (a === 'tg') { e.stopPropagation(); this._call('homeassistant', 'toggle', {entity_id: b.dataset.e}); b.classList.toggle('on'); return; }
     if (a === 'top') { if (this._vw) { this._vst = []; this._pBack(); } this._scr.scrollTo({top: 0}); this._pOv(null); this.shadowRoot.querySelectorAll('#dock .di').forEach((x) => x.classList.toggle('on', x.dataset.a === 'top')); return; }
     if (a === 'rmenu') { if (this._ovK === 'rmenu') this._pOv(null); else this._pRoomsMenu(); return; }

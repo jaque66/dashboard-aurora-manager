@@ -19,7 +19,7 @@ BLOCKS = [('clock', 'Zegar i data', 'mdi:clock-outline'), ('weather', 'Pogoda', 
 # widoki: id -> (nazwa, ikona); dostepnosc liczona z encji w HA
 VIEWS = [('kalendarz', 'Kalendarz', 'mdi:calendar-month-outline'), ('pogoda', 'Pogoda', 'mdi:weather-partly-cloudy'), ('klimat', 'Klimat', 'mdi:thermometer'), ('powietrze', 'Powietrze', 'mdi:leaf'),
          ('baterie', 'Baterie', 'mdi:battery-heart-variant'), ('multimedia', 'Multimedia', 'mdi:play-box-outline'), ('szkola', 'Szkoła', 'mdi:school-outline'), ('radio', 'Radio', 'mdi:radio'),
-         ('tv', 'Program TV', 'mdi:television-guide'), ('ogrzewanie', 'Ogrzewanie', 'mdi:thermostat'), ('energia', 'Energia', 'mdi:lightning-bolt-circle'), ('zadania', 'Zadania', 'mdi:format-list-checks'), ('f1', 'Formuła 1', 'mdi:flag-checkered'), ('asystent', 'Asystent', 'mdi:creation'),
+         ('tv', 'Program TV', 'mdi:television-guide'), ('ogrzewanie', 'Ogrzewanie', 'mdi:thermostat'), ('bramy', 'Zasłony i bramy', 'mdi:gate'), ('energia', 'Energia', 'mdi:lightning-bolt-circle'), ('zadania', 'Zadania', 'mdi:format-list-checks'), ('f1', 'Formuła 1', 'mdi:flag-checkered'), ('asystent', 'Asystent', 'mdi:creation'),
          ('ustawienia', 'Ustawienia', 'mdi:cog-outline')]
 # moduly opcjonalne: wybierane przy tworzeniu dashboardu; wymagaja dodatkowych integracji lub aplikacji (notatka "need" pokazywana w kreatorze)
 MODULES = [
@@ -35,6 +35,9 @@ MODULES = [
     {'id': 'energia', 'name': 'Przepływ energii', 'icon': 'mdi:lightning-bolt-circle', 'views': ['energia'],
      'desc': 'Widok Energia: animowany przepływ mocy między siecią, fotowoltaiką, baterią i domem, samowystarczalność, sumy dzienne i wykresy 24 h.',
      'need': 'Wymaga czujników mocy (W lub kW): przynajmniej sieć albo produkcja PV; opcjonalnie bateria (moc i stan naładowania), zużycie domu oraz liczniki energii dziennej (kWh). Znak mocy sieci i baterii ustawiasz poniżej.'},
+    {'id': 'bramy', 'name': 'Zasłony i bramy', 'icon': 'mdi:gate', 'views': ['bramy'],
+     'desc': 'Widok zasłon, rolet, bramy garażowej i bramy wjazdowej: otwórz / zamknij / stop, pozycja, grupy „Otwórz / Zamknij wszystkie”. Zasłony i bramy przypisane do pokoju są też w jego widoku.',
+     'need': 'Wymaga encji cover (rolety, zasłony, bramy – integracje np. Somfy, Shelly, Tuya, Zigbee). Rodzaj (zasłona / garaż / brama) i pokój dobierane są z nazwy i klasy urządzenia – możesz je poprawić poniżej.'},
     {'id': 'zadania', 'name': 'Zadania', 'icon': 'mdi:format-list-checks', 'views': ['zadania'],
      'desc': 'Listy zadań dzieci z zatwierdzaniem przez rodzica.',
      'need': 'Wymaga list zadań (integracja Local To-do) o nazwach todo.zadania_<dziecko>. Bez nich widok będzie pusty.'},
@@ -129,6 +132,13 @@ def _states():
     return {s['entity_id']: s for s in dp.api('states')}
 
 
+def _cover_kind(e):
+    t = (e['id'] + ' ' + e['name']).lower()
+    if e.get('dc') == 'garage' or re.search(r'gara[zż]', t): return 'garage'
+    if e.get('dc') == 'gate' or re.search(r'bram|gate|furtk|wjazd', t): return 'gate'
+    return 'curtain'
+
+
 def catalog():
     """Obszary HA z encjami i listy kandydatow do wyboru (pogoda, czujniki, kalendarze...) oraz dostepnosc widokow."""
     inv = wizard.inventory(); st = _states()
@@ -148,8 +158,10 @@ def catalog():
          'flood': pick(lambda e: e['domain'] == 'binary_sensor' and e['dc'] == 'moisture'), 'battery': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'battery', False),
          'calendar': pick(lambda e: e['domain'] == 'calendar'), 'media': pick(lambda e: e['domain'] == 'media_player'), 'light': pick(lambda e: e['domain'] in ('light', 'switch')),
          'alarm': pick(lambda e: e['domain'] in ('select', 'input_select', 'sensor') and re.search(r'alarm', e['id'] + e['name'], re.I)), 'alarmsw': pick(lambda e: e['domain'] in ('switch', 'input_boolean') and re.search(r'alarm', e['id'] + e['name'], re.I)),
-         'todo': pick(lambda e: e['domain'] == 'todo'), 'locks': pick(lambda e: e['domain'] in ('input_boolean', 'switch') and re.search(r'blokad|lock', e['id'] + e['name'], re.I) and not re.search(r'telefon|phone|child|dzieci|guard|door|zamek', e['id'] + e['name'], re.I)), 'climate': pick(lambda e: e['domain'] == 'climate'),
+         'todo': pick(lambda e: e['domain'] == 'todo'), 'wash': pick(lambda e: e['domain'] in ('sensor', 'binary_sensor', 'select') and re.search(r'pralk|wash', e['id'] + e['name'], re.I)), 'locks': pick(lambda e: e['domain'] in ('input_boolean', 'switch') and re.search(r'blokad|lock', e['id'] + e['name'], re.I) and not re.search(r'telefon|phone|child|dzieci|guard|door|zamek', e['id'] + e['name'], re.I)), 'climate': pick(lambda e: e['domain'] == 'climate'),
          'power': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'power'), 'soc': [x for x in pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'battery') if not BAT_JUNK.search(x['id'] + ' ' + x['name'])], 'energy': pick(lambda e: e['domain'] == 'sensor' and e['dc'] == 'energy')}
+    amap = {e['id']: a['name'] for a in inv['areas'] for e in a['entities']}; aout = {a['name'] for a in inv['areas'] if wizard.OUTDOOR_RX.search(a['name'])}
+    G['covers'] = sorted(({'id': e['id'], 'name': e['name'], 'k': _cover_kind(e), 'area': '' if amap.get(e['id'], '') in aout else amap.get(e['id'], '')} for e in allv if e['domain'] == 'cover' and (st.get(e['id']) or {}).get('state') != 'unavailable'), key=lambda x: x['name'].lower())
     for b in G['battery']:
         b['state'] = (st.get(b['id']) or {}).get('state', '')
         b['junk'] = bool(BAT_JUNK.search(b['id'] + ' ' + b['name']))
@@ -160,8 +172,8 @@ def catalog():
     V = {'kalendarz': ok(G['calendar'], 'brak kalendarzy'), 'pogoda': ok(G['weather'], 'brak encji pogody'), 'klimat': ok(True), 'powietrze': ok(G['pm'] or G['purifier'], 'brak czujnika PM2.5 / oczyszczacza'),
          'baterie': ok(G['battery'], 'brak czujników baterii'), 'multimedia': ok(G['media'], 'brak odtwarzaczy'), 'szkola': ok(has('calendar.szkola_') or has('sensor.szkola_'), 'brak integracji Vulcan (kalendarze szkola_*)'),
          'radio': ok('sensor.radio_pl_now_playing' in st or 'radio_pl' in dom, 'brak integracji Radio PL'), 'tv': ok('tv_guide' in dom and tvcfg, 'brak integracji TV Guide' if 'tv_guide' not in dom else 'brak pliku www/jarvis/tv-guide-config.json (lista kanałów)'),
-         'ogrzewanie': ok(G['climate'], 'brak encji climate'), 'energia': ok(G['power'], 'brak czujników mocy'), 'zadania': ok(G['todo'], 'brak list zadań (todo)'), 'f1': ok('sensor.f1_next_race' in st or 'f1_sensor' in dom, 'brak integracji F1'), 'asystent': ok(True), 'ustawienia': ok(True)}
-    M = {'termostaty': V['ogrzewanie'], 'energia': V['energia'], 'radio': V['radio'], 'tv': V['tv'], 'zadania': V['zadania'], 'f1': V['f1'],
+         'ogrzewanie': ok(G['climate'], 'brak encji climate'), 'energia': ok(G['power'], 'brak czujników mocy'), 'zadania': ok(G['todo'], 'brak list zadań (todo)'), 'bramy': ok(G['covers'], 'brak encji cover'), 'f1': ok('sensor.f1_next_race' in st or 'f1_sensor' in dom, 'brak integracji F1'), 'asystent': ok(True), 'ustawienia': ok(True)}
+    M = {'bramy': V['bramy'], 'termostaty': V['ogrzewanie'], 'energia': V['energia'], 'radio': V['radio'], 'tv': V['tv'], 'zadania': V['zadania'], 'f1': V['f1'],
          'guard': ok('sensor.aurora_guard_' in ' '.join(st) or any(i.startswith('input_boolean.blokada_telefon_') for i in st), 'nie wykryto helperów ani czujników Aurora Guard')}
     return {'areas': areas, 'g': G, 'views': V, 'modules': M, 'cards': cards_state()}
 
@@ -185,6 +197,7 @@ def propose(area_ids):
         if wizard.OUTDOOR_RX.search(a['name']):
             cfg['out']['t'] = cfg['out']['t'] or next((e['id'] for e in a['entities'] if e['domain'] == 'sensor' and e['dc'] == 'temperature'), '')
             cfg['out']['h'] = cfg['out']['h'] or next((e['id'] for e in a['entities'] if e['domain'] == 'sensor' and e['dc'] == 'humidity'), '')
+    cfg['covers'] = [{'e': x['id'], 'n': wizard.short(x['name'], x['area'] or '') if x['k'] == 'curtain' else x['name'][:22], 'k': x['k'], 'r': x['area'] if x['k'] != 'gate' else ''} for x in g.get('covers', [])]
     cfg['bats'] = [b['id'] for b in g['battery'] if b['state'] not in ('unavailable', 'unknown', '') and not b['junk']]
     cfg['checks'] = {k: True for k in CHECKS}; cfg['ignore'] = []
     cfg.update({'door': (g['door'] or [{'id': ''}])[0]['id'], 'gas': (g['gas'] or [{'id': ''}])[0]['id'], 'floodK': (g['flood'] or [{'id': ''}])[0]['id'], 'floodL': (g['flood'][1:2] or [{'id': ''}])[0]['id'],
@@ -225,7 +238,7 @@ def _derive(cfg):
     c.setdefault('bats', []); c.setdefault('cal', []); c.setdefault('calDays', 2); c.setdefault('pipeline', ''); c.setdefault('warn', '')
     c.setdefault('wash', {'status': '', 'end': '', 'idle': [], 'phase': {}}); c.setdefault('server', {'nodes': [], 'guests': [], 'storages': []})
     c.setdefault('tab', {'bat': '', 'chg': ''}); c.setdefault('reminders', []); c.setdefault('remSlots', []); c.setdefault('remWarn', 3); c.setdefault('events', []); c.setdefault('fuel', [])
-    c.setdefault('deviceLocks', []); c.setdefault('climates', []); c.setdefault('energy', None); c.setdefault('radioPlayers', []); c.setdefault('todo', {'editors': [], 'viewers': []}); c.setdefault('f1', {'on': False}); c.setdefault('media', {'active': '', 'radio': '', 'tvs': []})
+    c.setdefault('deviceLocks', []); c.setdefault('covers', []); c.setdefault('climates', []); c.setdefault('energy', None); c.setdefault('radioPlayers', []); c.setdefault('todo', {'editors': [], 'viewers': []}); c.setdefault('f1', {'on': False}); c.setdefault('media', {'active': '', 'radio': '', 'tvs': []})
     return c
 
 
@@ -260,6 +273,7 @@ def apply_modules(d):
         cfg['climates'] = []
         for r in cfg.get('rooms') or []: r.pop('climate', None)
     if 'energia' not in on: cfg['energy'] = None
+    if 'bramy' not in on: cfg['covers'] = []
     if 'radio' not in on: cfg['radioPlayers'] = []
     for m in on:
         for v in next((x['views'] for x in MODULES if x['id'] == m), []):

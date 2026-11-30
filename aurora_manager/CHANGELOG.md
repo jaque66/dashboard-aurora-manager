@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.15.0 – 2026-11-30
+
+**PL**
+- Nowy moduł **Zasłony i bramy** (encje `cover`): widok z zasłonami/roletami, bramą garażową i bramą wjazdową („Na zewnątrz”) – otwórz / zamknij / stop, suwak pozycji, „Odsłoń / Zasłoń wszystkie”. Zasłony i bramy przypisane do pokoju pojawiają się też w widoku tego pokoju. Rodzaj i pokój dobierane są automatycznie i można je poprawić w kroku Moduły.
+- **Pralka**: w kroku Dom wskazujesz czujnik statusu (i czas zakończenia) oraz pokój, w którym stoi; status pokazuje się w widoku pokoju.
+- **Przepływ energii w pokoju** (np. kotłownia): opcja w edytorze pokoju.
+- Przy dużej liczbie świateł na tablecie lista przewija się w swoim bloku, a Puls domu zachowuje miejsce.
+- Demo: nowy dashboard „Duży dom” (8 pomieszczeń, termostaty, zasłony, bramy, kotłownia z energią i pralką, głośniki i telewizory) w układzie tabletowym i mobilnym – w całości do odtworzenia w kreatorze.
+
+**EN**
+- New **Covers & gates** module (`cover` entities): a view with curtains/blinds, the garage door and the entrance gate (“Outside”) – open / close / stop, position slider, “Open / Close all”. Covers assigned to a room also appear in that room’s view. Kind and room are picked automatically and can be corrected in the Modules step.
+- **Washing machine**: in the Home step pick the status sensor (and end time) and the room it stands in; the status shows in the room view.
+- **Energy flow in a room** (e.g. boiler room): option in the room editor.
+- With many lights on the tablet the list scrolls inside its block and the Home Pulse keeps its space.
+- Demo: a new “Big house” dashboard (8 rooms, thermostats, curtains, gates, boiler room with energy and washer, speakers and TVs) in tablet and mobile layouts – fully reproducible in the wizard.
+
 ## 3.14.1 – 2026-11-30
 
 **PL**
