@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.12.0 – 2026-11-30
+
+**PL**
+- Nowe moduły opcjonalne w kreatorze: **Termostaty** i **Przepływ energii**.
+  - **Termostaty** (encje `climate`): termostat przypisujesz do pokoju w kroku Pokoje (albo jako dodatkowy w kroku Moduły). Powstaje widok **Ogrzewanie** (temperatura, nastawa +/−, tryb pracy, tryby wstępne, wskaźnik „grzeje”) oraz karta termostatu w widoku pokoju.
+  - **Przepływ energii**: wybierasz czujniki mocy sieci, produkcji PV, baterii (moc i stan naładowania), zużycia domu (puste = wyliczane) i liczniki dzienne kWh oraz znak mocy sieci i baterii. Widok **Energia** pokazuje animowany przepływ mocy (PV, sieć, bateria, dom), samowystarczalność, sumy dzienne i wykresy 24 h.
+- W demo dostępne wymyślone termostaty i przepływ energii.
+
+**EN**
+- New optional modules in the wizard: **Thermostats** and **Energy flow**.
+  - **Thermostats** (`climate` entities): assign a thermostat to a room in the Rooms step (or as an extra one in the Modules step). It adds a **Heating** view (temperature, +/- setpoint, mode, presets, a “heating” indicator) and a thermostat card in the room view.
+  - **Energy flow**: choose the power sensors for grid, PV, battery (power and state of charge), home consumption (empty = calculated) and daily kWh counters, plus the sign of the grid and battery power. The **Energy** view shows an animated power flow (PV, grid, battery, home), self-sufficiency, daily totals and 24 h charts.
+- The demo includes made-up thermostats and energy flow.
+
 ## 3.11.2 – 2026-11-29
 
 **PL**
