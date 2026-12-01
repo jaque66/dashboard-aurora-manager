@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.18.2 – 2026-12-01
+
+**PL**
+- Układ Kafelki: z ekranu głównego usunięto karty Światła, Klimat, Multimedia i Pralka (stany nadal widać na pasku u góry i w kolumnie „Teraz”). Zostają pogoda, zasłony i bramy, energia oraz kafelki pokoi.
+- Okna widoków w układzie Kafelki otwierają się zawsze na cały ekran, z tym samym tłem co ekran główny (niebo / motyw); kafelki pod oknem są wtedy ukryte.
+
+**EN**
+- Tiles layout: the Lights, Climate, Media and Washer cards were removed from the home screen (their state is still in the top chip row and the “Now” column). Weather, curtains and gates, energy and room tiles remain.
+- In the Tiles layout view windows always open full screen with the same background as the home screen (sky / theme); the tiles under the window are hidden.
+
 ## 3.18.1 – 2026-12-01
 
 **PL**
