@@ -52,7 +52,7 @@ async function cardsBox() {
 /* ---------------- kreator ---------------- */
 const modViews = () => INFO.modules.flatMap((m) => m.views);
 const modOf = (v) => (INFO.modules.find((m) => m.views.includes(v)) || {}).id;
-const UI0 = () => ({dock: '', dockLabels: 'icons', roomCols: ''});
+const UI0 = () => ({roomCols: ''});
 const blank = () => ({id: '', name: '', path: '', theme: 'auto', scheme: '', ui: UI0(), w: 1280, h: 800, areas: [], cfg: null, blocks: {order: INFO.blocks.map((b) => b.id), hide: []}, modules: [], nav: {dock: ['lights', 'events'], tdock: ['rooms', 'klimat', 'multimedia', 'events', 'pogoda', 'powietrze'], menu: INFO.views.map((v) => v.id).filter((v) => !['ustawienia', 'asystent'].includes(v) && !modViews().includes(v))}});
 async function loadCat() { if (!CAT || !CAT.areas) CAT = await api('api/catalog'); else { try { CAT = await api('api/catalog'); } catch (e) { /* zostaw stary */ } } }
 async function startNew() { D = blank(); STEP = 'start'; $('#app').innerHTML = '<div class="card">Wczytywanie obszarów Home Assistanta…</div>'; try { await loadCat(); } catch (e) { toast('Błąd: ' + e.message); return showList(); } render(); }
@@ -215,14 +215,13 @@ function pvBlock(id, big) {
 }
 function previewPhone(vis) {
   const th = pvTheme(), dk = pvDark(th.bg), ids = vis.filter((x) => x !== 'clock' && x !== 'weather'), head = vis.filter((x) => x === 'clock' || x === 'weather');
-  const dtop = D.ui && D.ui.dock === 'top';
-  return `<div class="mock pv ${dk ? '' : 'lt'}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}">${dtop ? dockMock() : ''}<div class="pv-scr" ${dtop ? 'style="margin-top:10px"' : ''}>${head.length ? `<div class="pv-top">${head.map((x) => pvBlock(x)).join('')}</div>` : ''}${ids.map((x) => `<div class="pv-b">${pvBlock(x)}</div>`).join('')}</div>${dtop ? '' : dockMock()}</div><div class="sub" style="text-align:center;margin-top:6px">Kolejność bloków na telefonie (przewijany ekran)</div>`;
+  return `<div class="mock pv ${dk ? '' : 'lt'}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}"><div class="pv-scr">${head.length ? `<div class="pv-top">${head.map((x) => pvBlock(x)).join('')}</div>` : ''}${ids.map((x) => `<div class="pv-b">${pvBlock(x)}</div>`).join('')}</div>${dockMock()}</div><div class="sub" style="text-align:center;margin-top:6px">Kolejność bloków na telefonie (przewijany ekran)</div>`;
 }
 function previewTablet(hide) {
   const th = pvTheme(), dk = pvDark(th.bg), L = 12, W = 1280, H = 800, R = Math.max(6, Math.min(10, Math.round(H / (W / L)))), ph = Math.max(3, R - 4), lh = Math.max(1, R - 1 - ph), wh = R >= 7 ? 2 : 1, sh = Math.max(1, Math.floor((R - wh) * 3 / 5)), nh = Math.max(1, R - wh - sh);
   const T = {weather: [0, 0, 3, wh], school: [0, wh, 3, sh], now: [0, wh + sh, 3, nh], clock: [3, 0, 6, 1], pulse: [3, 1, 6, ph], lights: [3, 1 + ph, 6, lh], rooms: [9, 0, 3, R]};
   const tiles = Object.keys(T).filter((k) => !hide.includes(k)).map((k) => { const [x, y, w, h] = T[k]; return `<div class="pv-t t-${k}${k === 'rooms' && D.ui && D.ui.roomCols === '2' ? ' rc2' : ''}" style="grid-column:${x + 1}/span ${w};grid-row:${y + 1}/span ${h}">${pvBlock(k, true)}</div>`; }).join('');
-  return `<div class="mock pv tab ${dk ? '' : 'lt'}${D.ui && D.ui.dock === 'top' ? ' dtop' : ''}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}"><div class="pv-rail${D.ui && D.ui.dock === 'two' ? ' two' : ''}">${'<i></i>'.repeat(6)}<i class="o"></i></div><div class="pv-grid" style="grid-template-rows:repeat(${R},1fr)">${tiles}</div></div><div class="sub" style="text-align:center;margin-top:6px">Układ tabletu (3 kolumny, siatka automatyczna)</div>`;
+  return `<div class="mock pv tab ${dk ? '' : 'lt'}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}"><div class="pv-rail">${'<i></i>'.repeat(6)}<i class="o"></i></div><div class="pv-grid" style="grid-template-rows:repeat(${R},1fr)">${tiles}</div></div><div class="sub" style="text-align:center;margin-top:6px">Układ tabletu (3 kolumny, siatka automatyczna)</div>`;
 }
 
 /* 5. Ekran glowny */
@@ -251,16 +250,12 @@ function stepNav(el) {
   const menuAll = INFO.views.filter((v) => v.id !== 'ustawienia' && v.id !== 'asystent' && ok(v.id));
   const mo = N.menu.filter((id) => menuAll.some((v) => v.id === id));
   D.ui = Object.assign(UI0(), D.ui || {});
-  const uiChips = (key, opts) => `<div class="chips">${opts.map((o) => `<button data-ui="${key}" data-v="${o[0]}" class="${(D.ui[key] || '') === o[0] ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
-  const dockUi = `<div class="card" style="margin-bottom:12px"><h3>Położenie docka (domyślne)</h3><div class="sub" style="margin-bottom:6px">Użytkownik może je zmienić w Ustawieniach dashboardu. „2 w rzędzie” dotyczy tabletu (dwie ikony w jednej linii); na telefonie ta opcja jest traktowana jak „Na dole”.</div>${uiChips('dock', [['', 'Na dole / z lewej'], ['two', 'Tablet: z lewej, 2 w rzędzie'], ['top', 'U góry']])}
-    ${D.ui.dock === 'top' ? `<div class="sub" style="margin:8px 0 6px">Dock u góry ma tylko ikony albo tylko opisy:</div>${uiChips('dockLabels', [['icons', 'Same ikony'], ['text', 'Same opisy']])}` : ''}</div>`;
-  el.innerHTML = dockUi + `<div class="cols"><div><h3>Dock telefonu</h3><div class="sub" style="margin-bottom:8px">Dom jest zawsze pierwszy, a „Więcej” zawsze ostatnie. Wybierz do 3 skrótów pomiędzy.</div>${chips(phoneOpts, N.dock, 'dock', 3)}
+  el.innerHTML = `<div class="cols"><div><h3>Dock telefonu</h3><div class="sub" style="margin-bottom:8px">Dom jest zawsze pierwszy, a „Więcej” zawsze ostatnie. Wybierz do 3 skrótów pomiędzy.</div>${chips(phoneOpts, N.dock, 'dock', 3)}
       <div class="mock" style="margin-top:12px"><div class="sub" style="text-align:center">Kolejność</div>${dockMock()}</div>
       <div class="list" style="margin-top:8px">${N.dock.map((id, i) => `<div class="it"><b>${esc((M[id] || {name: id}).name)}</b><button class="s g" data-du="${i}">↑</button><button class="s g" data-dd="${i}">↓</button></div>`).join('')}</div></div>
     <div><h3>Pasek boczny tabletu</h3><div class="sub" style="margin-bottom:8px">Skróty po lewej stronie na tablecie (Dom, „Więcej” i Ustawienia są zawsze).</div>${chips(tabOpts, N.tdock, 'tdock', 12)}
       <div class="list" style="margin-top:8px">${N.tdock.map((id, i) => `<div class="it"><b>${esc((M[id] || {name: id}).name)}</b><button class="s g" data-tu="${i}">↑</button><button class="s g" data-td="${i}">↓</button></div>`).join('')}</div></div>
     <div><h3>Menu „Więcej”</h3><div class="sub" style="margin-bottom:8px">Widoki w menu (poza tymi, które są w docku). „Ustawienia” i „Menu HA” są zawsze na końcu.</div><div class="list">${menuAll.map((v) => `<div class="it ${mo.includes(v.id) ? '' : 'off'}"><input type="checkbox" data-mn="${v.id}" ${mo.includes(v.id) ? 'checked' : ''}><b>${esc(v.name)}</b>${inDock.has(v.id) ? '<small>w docku</small>' : inT.has(v.id) ? '<small>na pasku tabletu</small>' : ''}${mo.includes(v.id) ? `<button class="s g" data-mu="${v.id}">↑</button><button class="s g" data-md="${v.id}">↓</button>` : ''}</div>`).join('')}${INFO.views.filter((v) => !ok(v.id)).map((v) => `<div class="it off"><b>${esc(v.name)}</b><small>${esc(why(v.id))}</small></div>`).join('')}</div></div></div>`;
-  $$('[data-ui]', el).forEach((b) => b.onclick = () => { D.ui[b.dataset.ui] = b.dataset.v; stepNav(el); });
   $$('[data-nk]', el).forEach((b) => b.onclick = () => { const L = N[b.dataset.nk], id = b.dataset.id, i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else L.push(id); stepNav(el); });
   const mv = (L, i, d) => { const j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; stepNav(el); };
   $$('[data-du]', el).forEach((b) => b.onclick = () => mv(N.dock, +b.dataset.du, -1)); $$('[data-dd]', el).forEach((b) => b.onclick = () => mv(N.dock, +b.dataset.dd, 1));

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.17.1 – 2026-12-01
+
+**PL**
+- Usunięto wybór położenia docka (u góry, 2 w rzędzie) i opisów docka – kreator i Ustawienia karty znów mają stały dock.
+- Ustawienia → Wygląd → **Rozmiar interfejsu** (tablet / desktop): Normalny, Mniejszy (0,75×), Najmniejszy (0,5×). Elementy są mniejsze, a ekran nadal wypełnia całe okno – mieści się więcej kafelków (np. przy wielu pokojach i światłach).
+
+**EN**
+- Removed the dock position (top, 2 per row) and dock label options – the wizard and the card Settings have a fixed dock again.
+- Settings → Appearance → **Interface size** (tablet / desktop): Normal, Smaller (0.75×), Smallest (0.5×). Elements are smaller while the screen still fills the whole window – more tiles fit (e.g. with many rooms and lights).
+
 ## 3.17.0 – 2026-12-01
 
 **PL**
