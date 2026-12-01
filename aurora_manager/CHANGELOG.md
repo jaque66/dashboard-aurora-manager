@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.16.0 – 2026-12-01
+
+**PL**
+- Ustawienia → Wygląd → **Położenie docka**: na telefonie „Na dole” lub „U góry”; na tablecie „Z lewej”, „Z lewej, 2 w rzędzie” (szeroki dok z dwiema ikonami w linii – przydatny przy wielu skrótach) oraz „U góry” (poziomy pasek). Wybór zapamiętuje urządzenie; wszystkie okna, menu i szuflady dopasowują się do położenia docka.
+
+**EN**
+- Settings → Appearance → **Dock position**: on the phone “Bottom” or “Top”; on the tablet “Left”, “Left, 2 per row” (a wider dock with two icons per line – handy with many shortcuts) and “Top” (horizontal bar). The choice is remembered per device; windows, menus and sheets adapt to the dock position.
+
 ## 3.15.0 – 2026-11-30
 
 **PL**
