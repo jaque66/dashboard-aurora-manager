@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.17.2 – 2026-12-01
+
+**PL**
+- Wygaszacz: alarmy i ostrzeżenia są zawsze w jednej linii; gdy się nie mieszczą, **przewijają się automatycznie** (płynna pętla zamiast „+N”).
+
+**EN**
+- Screensaver: alarms and warnings stay on a single line; when they do not fit they **scroll automatically** (a smooth loop instead of “+N”).
+
 ## 3.17.1 – 2026-12-01
 
 **PL**
