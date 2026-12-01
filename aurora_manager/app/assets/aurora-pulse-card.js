@@ -1677,10 +1677,8 @@ ${MD_VARS_CSS}
 #bento, #bnav { display: none; }
 #root.bn #scroll, #root.bn #dock, #root.bn #qa, #root.bn.cl.tb #scroll { display: none !important; }
 #root.bn #bento { display: flex; flex-direction: column; position: absolute; left: var(--dkx, 0px); right: var(--dkx, 0px); top: 0; bottom: 0; padding: 30px 44px 96px; gap: 16px; overflow: hidden; z-index: 2; }
-.bn-h { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 20px; flex: none; }
-.bn-t b { display: block; font-size: 34px; font-weight: 300; letter-spacing: .5em; line-height: 1; } .bn-t small { display: block; margin-top: 10px; font-size: 12px; letter-spacing: .3em; opacity: .55; text-transform: uppercase; }
-.bn-s { display: flex; gap: 26px; align-items: center; font-size: 14px; opacity: .85; padding-bottom: 6px; } .bn-s span { display: inline-flex; align-items: center; gap: 8px; } .bn-s i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.bn-c { text-align: right; font-size: 54px; font-weight: 200; letter-spacing: .04em; line-height: 1; opacity: .75; }
+.bn-h { display: flex; justify-content: flex-end; flex: none; }
+.bn-c { text-align: right; } .bn-c b { display: block; font-size: 54px; font-weight: 200; letter-spacing: .04em; line-height: 1; opacity: .8; } .bn-c small { display: block; margin-top: 8px; font-size: 12px; letter-spacing: .3em; opacity: .55; text-transform: uppercase; }
 .bn-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; flex: none; }
 .bn-chip { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
 .bn-chip ha-icon { flex: none; --mdc-icon-size: 22px; color: var(--a); } .bn-chip.w ha-icon { color: #ffc24b; } .bn-chip.w { border-color: color-mix(in srgb, #ffc24b 45%, transparent); }
@@ -2328,18 +2326,16 @@ class AuroraPulseCard extends AuroraBase {
     const fw = (w) => w === null ? '—' : (Math.abs(w) >= 1000 ? (w / 1000).toFixed(1).replace('.', ',') + ' kW' : Math.round(Math.abs(w)) + ' W');
     const hot = (o.ch || []).filter((c) => c.sev >= 1), top = hot[0] || (o.ch || [])[0];
     /* --- naglowek --- */
-    const head = `<div class="bn-h"><div class="bn-t"><b>DOM</b><small id="bnDt"></small></div><div class="bn-s">${top ? `<span><i style="background:${top.col || '#ffc24b'}"></i>${esc(top.t)}</span>` : '<span><i style="background:#3fe0a5"></i>Wszystko w porządku</span>'}<span>${lOn ? lOn + (lOn === 1 ? ' światło włączone' : ' świateł włączonych') : 'światła zgaszone'}</span></div><div class="bn-c" id="bnTm">--:--</div></div>`;
+    const head = `<div class="bn-h"><div class="bn-c"><b id="bnTm">--:--</b><small id="bnDt"></small></div></div>`;
     /* --- chipy stanu --- */
     const chip = (ic, big, sub, act, warn) => `<button class="bn-chip${warn ? ' w' : ''}" ${act}><ha-icon icon="${ic}"></ha-icon><span><b>${esc(big)}</b><small>${esc(sub)}</small></span></button>`;
     const chips = [
-      chip(alOn ? 'mdi:alarm-light' : iss.length ? 'mdi:shield-alert-outline' : 'mdi:shield-check-outline', alOn ? 'ALARM' : iss.length ? iss.length + (iss.length === 1 ? ' uwaga' : iss.length < 5 ? ' uwagi' : ' uwag') : 'W porządku', alOn ? this._alarmSrc() : iss.length ? iss[0].text : 'dom pod kontrolą', 'data-a="status" data-k=""', alOn || iss.length > 0),
       chip('mdi:thermometer', avgT === null ? 'Klimat' : f1(avgT) + '°', climates.length ? (heating ? 'grzeje: ' + heating + ' z ' + climates.length : 'ogrzewanie: bez grzania') : 'średnia w pokojach', `data-a="go" data-go="${climates.length ? 'ogrzewanie' : 'klimat'}"`, false),
-      chip('mdi:lightbulb-outline', lOn ? lOn + ' wł.' : 'Zgaszone', lOn ? 'z ' + lAll.length + ' świateł' : 'wszystkie wyłączone', 'data-a="lights"', false),
-      chip('mdi:play-box-outline', mPl ? (st[mPl].state === 'playing' ? 'Gra' : 'Włączone') : 'Wyłączone', mPl ? String(st[mPl].attributes.friendly_name || mPl) : 'multimedia', 'data-a="go" data-go="multimedia"', false)];
+      chip('mdi:lightbulb-outline', lOn ? lOn + ' wł.' : 'Zgaszone', lOn ? 'z ' + lAll.length + ' świateł' : 'wszystkie wyłączone', 'data-a="lights"', false)];
     if (covers.length) chips.push(chip('mdi:gate', cOpen ? cOpen + ' otwarte' : 'Zamknięte', 'zasłony i bramy', 'data-a="go" data-go="bramy"', covers.some((c) => c.k !== 'curtain' && st[c.e].state !== 'closed')));
     if (enOn) { const hm = this._pW(E.home), so = this._pW(E.solar); chips.push(chip('mdi:lightning-bolt-circle', so !== null && so > 20 ? fw(so) : fw(hm), so !== null && so > 20 ? 'produkcja PV' : 'zużycie domu', 'data-a="go" data-go="energia"', false)); }
     chips.push(chip('mdi:leaf', o.air[0], o.air[2] === null ? 'jakość powietrza' : 'PM2.5 ' + Math.round(o.air[2]) + ' µg/m³', 'data-a="go" data-go="powietrze"', false));
-    const chipsH = `<div class="bn-chips">${chips.slice(0, 6).join('')}</div>`;
+    const chipsH = `<div class="bn-chips" style="grid-template-columns:repeat(${Math.min(chips.length, 6)},minmax(0,1fr))">${chips.slice(0, 6).join('')}</div>`;
     /* --- karty --- */
     const card = (cls, inner, act) => `<div class="bn-k ${cls}"${act ? ' ' + act : ''}>${inner}</div>`, pill = (t, on) => `<span class="bn-pill${on ? ' on' : ''}">${t}</span>`;
     const K = [];

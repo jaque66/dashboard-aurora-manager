@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.18.3 – 2026-12-01
+
+**PL**
+- Układ Kafelki: nagłówek uproszczony – bez napisu „DOM”, statusu i liczby świateł; zegar z datą pod spodem są po prawej, w jednej linii z prawą krawędzią pasków stanu. Z paska stanów usunięto „stan domu” (uwagi) i „multimedia”; pozostałe kafelki wypełniają całą szerokość.
+
+**EN**
+- Tiles layout: simplified header – no “HOME” title, status or light count; the clock with the date below it sits on the right, flush with the right edge of the status chips. The “home state” (alerts) and “media” chips were removed from the chip row; the remaining chips fill the full width.
+
 ## 3.18.2 – 2026-12-01
 
 **PL**
