@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.16.1 – 2026-12-01
+
+**PL**
+- Ustawienia → Wygląd → **Kafelki pokoi** (tablet): „1 w rzędzie” lub „2 w rzędzie”. Przy dwóch kolumnach kolumna pokoi jest szersza, a kafelki mają stałą wysokość – przydatne przy wielu pokojach.
+
+**EN**
+- Settings → Appearance → **Room tiles** (tablet): “1 per row” or “2 per row”. With two columns the rooms column is wider and tiles have a fixed height – useful with many rooms.
+
 ## 3.16.0 – 2026-12-01
 
 **PL**
