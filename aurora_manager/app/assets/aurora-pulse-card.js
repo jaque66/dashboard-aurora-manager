@@ -3322,7 +3322,7 @@ class AuroraPulseSaver extends AuroraSaverBase {
     this._built = true; this._sg = '';
     if (Math.min(window.innerWidth, window.innerHeight) < 500) { this._phone = true; this.shadowRoot.getElementById('sv').style.display = 'none'; setTimeout(go, 0); return; }
     this.shadowRoot.getElementById('sv').addEventListener('pointerdown', go);   /* dotkniecie = powrot do Pulse */
-    if (!this._tk) this._tk = setInterval(() => { this._svClock(); this._svDrift(); }, 5000);
+    if (!this._tk) this._tk = setInterval(() => { this._svClock(); this._svDrift(); this._svMq(); }, 5000); try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._svMq()); } catch (e) { /* ignore */ } window.addEventListener('resize', () => this._svMq());
     this._svVis = () => { const on = /\/wygaszacz\/?$/.test(location.pathname); const sv = this.shadowRoot.getElementById('sv'); if (sv) sv.style.display = on ? '' : 'none'; return on; };
     window.addEventListener('location-changed', this._svVis); window.addEventListener('popstate', this._svVis); this._svVis();
   }
@@ -3344,12 +3344,15 @@ class AuroraPulseSaver extends AuroraSaverBase {
       ${alOn ? `<div class="al"><div class="a s2 big" style="--tc:#ff5d73"><span class="ic"><ha-icon icon="mdi:alarm-light"></ha-icon></span><span><b>ALARM</b><small>${esc(this._alarmSrc())}</small></span></div></div>` : shown.length ? `<div class="al"><div class="alt">${shown.map((i) => `<div class="a s${i.sev}" style="--tc:${i.sev >= 2 ? '#ff5d73' : '#ffc24b'}"><span class="ic"><ha-icon icon="${i.icon}"></ha-icon></span><span><b>${esc(i.text)}</b>${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span></div>`).join('')}${more > 0 ? `<div class="a" style="--tc:${hs.a}"><span><b>+${more}</b></span></div>` : ''}</div></div>` : ''}</div>`;
     this._svClock(); this._svDrift(); requestAnimationFrame(() => this._svMq());
   }
-  _svMq() {   /* alarmy w jednej linii: gdy sie nie mieszcza, przewijaja sie automatycznie (ciagla petla) */
+  _svMq() {   /* alarmy w jednej linii: gdy sie nie mieszcza, przewijaja sie automatycznie (ciagla petla); sprawdzane przy kazdym odswiezeniu, takze po zaladowaniu czcionek / zmianie rozmiaru */
     const al = this.shadowRoot.querySelector('.pvw .al'), t = al && al.querySelector('.alt'); if (!t) return;
-    t.querySelectorAll('[data-dup]').forEach((x) => x.remove()); al.classList.add('mq');
-    if (t.offsetWidth <= al.clientWidth + 1) { al.classList.remove('mq'); return; }
-    const n = t.children.length; for (let i = 0; i < n; i++) { const c = t.children[i].cloneNode(true); c.setAttribute('data-dup', '1'); t.appendChild(c); }
-    t.style.setProperty('--mqd', Math.max(14, Math.round(t.offsetWidth / 2 / 55)) + 's');
+    const items = [...t.children].filter((x) => !x.hasAttribute('data-dup')), pvw = al.parentElement, cs = getComputedStyle(pvw), avail = (pvw.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * 0.92;
+    const nat = items.reduce((a, x) => a + x.offsetWidth, 0) + 12 * Math.max(0, items.length - 1), on = al.classList.contains('mq'), need = nat > avail + 1 && items.length > 1;
+    if (need === on) { if (on) t.style.setProperty('--mqd', Math.max(14, Math.round(nat / 55)) + 's'); return; }
+    t.querySelectorAll('[data-dup]').forEach((x) => x.remove());
+    if (!need) { al.classList.remove('mq'); return; }
+    al.classList.add('mq'); items.forEach((x) => { const c = x.cloneNode(true); c.setAttribute('data-dup', '1'); t.appendChild(c); });
+    t.style.setProperty('--mqd', Math.max(14, Math.round(nat / 55)) + 's');
   }
 }
 if (!customElements.get('aurora-pulse-saver-card')) customElements.define('aurora-pulse-saver-card', AuroraPulseSaver);

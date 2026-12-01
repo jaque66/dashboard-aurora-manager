@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.17.3 – 2026-12-01
+
+**PL**
+- Wygaszacz: poprawione przewijanie alarmów – długość listy jest sprawdzana na bieżąco (także po załadowaniu czcionek i zmianie rozmiaru okna), więc gdy 5 alarmów nie mieści się w linii, przewijają się zamiast zawijać do dwóch rzędów (także w motywie Material You).
+
+**EN**
+- Screensaver: fixed alarm scrolling – the list length is now checked continuously (also after fonts load and on window resize), so when 5 alarms do not fit in a line they scroll instead of wrapping into two rows (Material You theme included).
+
 ## 3.17.2 – 2026-12-01
 
 **PL**
