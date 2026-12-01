@@ -36,3 +36,6 @@ label.f{display:block;font-size:12px;color:var(--ink2);margin:10px 0 3px}label.c
 .mock.pv.tab{max-width:none;display:flex;gap:8px;aspect-ratio:16/10;padding:8px;border-radius:18px;font-size:9px}.pv-rail{flex:none;width:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0;border-radius:12px;background:var(--pcd);border:1px solid var(--pbr)}.pv-rail i{width:11px;height:11px;border-radius:50%;background:var(--pbr)}.pv-rail i.o{background:linear-gradient(135deg,var(--pa),var(--pb));width:15px;height:15px}
 .pv-grid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(12,1fr);gap:6px}.pv-t{min-width:0;min-height:0;overflow:hidden;border-radius:12px}.pv-t.t-clock{text-align:center}.pv-t.t-clock .pv-clock b{font-size:26px}.pv-t.t-weather .pv-wx{height:100%;display:flex;align-items:center;justify-content:center;gap:8px}.pv-t.t-pulse .pv-pulse{height:100%}.pv-t.t-rooms .pv-rooms{grid-template-columns:1fr}.pv-t.t-school .pv-row,.pv-t.t-now .pv-row{padding:4px 6px;margin-bottom:3px}
 .mock.pv .dk div{color:var(--pmu)}.mock.pv .dk{background:var(--pcd)}
+
+.mock.pv.tab.dtop{flex-direction:column}.mock.pv.tab.dtop .pv-rail{width:auto;height:22px;flex-direction:row;padding:0 8px}.mock.pv.tab.dtop .pv-grid{flex:1}.pv-rail.two{width:36px}
+.pv-t.rc2 .pv-rooms{grid-template-columns:1fr 1fr}

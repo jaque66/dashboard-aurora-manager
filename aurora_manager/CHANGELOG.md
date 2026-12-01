@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.17.0 – 2026-12-01
+
+**PL**
+- Kreator, krok „Ekran główny”: **sugestia 2 kafelków pokoi w rzędzie** na tablecie (domyślnie włączona od 6 pokoi). Ustawienie jest zapisywane w dashboardzie; w Ustawieniach karty nie ma już osobnego przełącznika.
+- Kreator, krok „Dock i menu”: **domyślne położenie docka** (na dole / z lewej, tablet z lewej w 2 kolumnach, u góry). Przy docku u góry wybierasz **same ikony** albo **same opisy** – ten wybór jest też w Ustawieniach karty (Wygląd → Dock u góry).
+- Podgląd w kreatorze uwzględnia dock u góry i 2 kolumny pokoi.
+
+**EN**
+- Wizard, “Home screen” step: a **suggestion of 2 room tiles per row** on the tablet (on by default from 6 rooms). It is saved with the dashboard; the card Settings no longer has a separate switch.
+- Wizard, “Dock and menu” step: **default dock position** (bottom / left, tablet left in 2 columns, top). With the dock on top you pick **icons only** or **labels only** – the same choice is in the card Settings (Appearance → Dock on top).
+- The wizard preview reflects a top dock and 2 room columns.
+
 ## 3.16.2 – 2026-12-01
 
 **PL**
