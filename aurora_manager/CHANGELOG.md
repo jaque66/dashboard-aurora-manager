@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.18.0 – 2026-12-01
+
+**PL**
+- Nowy układ ekranu głównego na tablecie: **Kafelki** (alternatywa dla klasycznego Pulse). Nagłówek (tytuł, status, zegar), pasek stanów (uwagi, klimat, światła, multimedia, bramy, energia, powietrze), siatka kart – pogoda, światła, klimat, multimedia, zasłony i bramy, energia, pralka oraz kafelek każdego pokoju – kolumna „Teraz” po prawej i dolny pasek nawigacji z opisami zamiast docka. Korzysta ze wszystkich pokoi, modułów, motywów i widoków Pulse.
+- Wybór układu: w kreatorze (krok „Ekran główny”) oraz w Ustawieniach dashboardu (Wygląd → Układ ekranu głównego). W demo („Duży dom”) przełącznik Pulse / Kafelki.
+
+**EN**
+- A new tablet home-screen layout: **Tiles** (an alternative to the classic Pulse). Header (title, status, clock), a status chip row (alerts, climate, lights, media, gates, energy, air), a grid of cards – weather, lights, climate, media, curtains and gates, energy, washer and a tile for every room – a “Now” column on the right and a bottom navigation bar with labels instead of the dock. It uses all rooms, modules, themes and views of Pulse.
+- Choose it in the wizard (“Home screen” step) or in the dashboard Settings (Appearance → Home screen layout). In the demo (“Big house”) there is a Pulse / Tiles switch.
+
 ## 3.17.3 – 2026-12-01
 
 **PL**

@@ -290,6 +290,7 @@ def dashboard_config(d):
     card = {'type': 'custom:aurora-pulse-card', 'empty': True, 'cfg': cfg, 'layout': lay, 'nav': nav}
     ui = d.get('ui') or {}   # domyslny wyglad dashboardu (uzytkownik moze go zmienic w Ustawieniach karty)
     if str(ui.get('roomCols')) == '2': card['roomCols'] = '2'
+    if ui.get('style') == 'bento': card['style'] = 'bento'
     card['theme'] = th   # zawsze zapisany: domyslny motyw dashboardu (uzytkownik moze go zmienic w Ustawieniach na swoim urzadzeniu)
     if sc: card['scheme'] = sc
     saver = {'type': 'custom:aurora-pulse-saver-card', 'empty': True, 'cfg': {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}}
@@ -448,7 +449,7 @@ def save(body):
         path = 'aurora-' + path
     msgs = ensure_cards()
     rec = {'id': rid, 'name': name, 'path': path, 'theme': th, 'scheme': body.get('scheme') or '', 'w': body.get('w') or 1280, 'h': body.get('h') or 800, 'cfg': cfg,
-           'blocks': body.get('blocks') or {}, 'nav': body.get('nav') or {}, 'ui': {k: str(v) for k, v in (body.get('ui') or {}).items() if k in ('roomCols',) and str(v) in ('', '1', '2')}, 'modules': body.get('modules') if isinstance(body.get('modules'), list) else [], 'created': (old or {}).get('created') or time.strftime('%Y-%m-%d %H:%M')}
+           'blocks': body.get('blocks') or {}, 'nav': body.get('nav') or {}, 'ui': {k: str(v) for k, v in (body.get('ui') or {}).items() if (k == 'roomCols' and str(v) in ('', '1', '2')) or (k == 'style' and str(v) in ('', 'bento'))}, 'modules': body.get('modules') if isinstance(body.get('modules'), list) else [], 'created': (old or {}).get('created') or time.strftime('%Y-%m-%d %H:%M')}
     asyncio.run(_ha_save(path, name, dashboard_config(rec), create=old is None))
     os.makedirs(DIR, exist_ok=True)
     json.dump(rec, open(_file(rid), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
