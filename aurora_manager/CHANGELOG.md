@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.16.2 – 2026-12-01
+
+**PL**
+- Widok desktop: ekran główny (dock + trzy kolumny) ma węższy, stały obszar i jest wyśrodkowany w oknie przeglądarki z równymi marginesami po bokach (wcześniej na typowych oknach rozciągał się na całą szerokość).
+
+**EN**
+- Desktop view: the home screen (dock + three columns) now uses a narrower fixed-width area centred in the browser window with equal side margins (previously it stretched to the full width on typical windows).
+
 ## 3.16.1 – 2026-12-01
 
 **PL**

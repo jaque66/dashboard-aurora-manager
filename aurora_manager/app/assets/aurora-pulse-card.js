@@ -1737,7 +1737,7 @@ ${MD_VARS_CSS}
 #root:not(.tb) .rm .lbi { right: 40px; bottom: 10px; --mdc-icon-size: 18px; } #root:not(.tb) .rm .atb { right: 9px; bottom: 9px; width: 26px; height: 26px; }
 /* ===== desktop (duzy ekran, mysz): szersze kolumny, wiekszy Puls, kursor i podswietlenia, cienkie paski przewijania ===== */
 @media (min-width: 1500px) and (min-height: 760px) {   /* desktop: caly interfejs powiekszony (zoom) i wysrodkowany; blok dock + 3 kolumny ma max ok. 1520 px (w jednostkach po powiekszeniu) */
-  #root.tb { zoom: 1.2; --dkx: max(14px, calc((100% - 1520px) / 2)); }
+  #root.tb { zoom: 1.2; --dkx: max(14px, calc((100% - 1340px) / 2)); }
   #root.tb #dock { left: var(--dkx); width: 82px; }
   #root.tb #scroll { left: calc(var(--dkx) + 96px); right: var(--dkx); grid-template-columns: 340px minmax(0, 1fr) 380px; column-gap: 24px; padding: 22px 8px 22px 8px; }
   #root.cl.tb.nat #scroll { grid-template-columns: 340px minmax(0, 1fr) 380px !important; column-gap: 24px !important; }
