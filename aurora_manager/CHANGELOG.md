@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.18.1 – 2026-12-01
+
+**PL**
+- Układ Kafelki: okna widoków (Klimat, Multimedia, Energia, pokoje…) otwierają się domyślnie jako **panel boczny** nad dolnym paskiem, więc kafelki na ekranie głównym nie znikają pod pełnoekranowym oknem. Pełny ekran nadal można włączyć w Ustawieniach (Okna widoków na pełnym ekranie).
+- Dolny pasek podświetla aktywny widok także po jego otwarciu.
+
+**EN**
+- Tiles layout: view windows (Climate, Media, Energy, rooms…) now open as a **side panel** above the bottom bar by default, so the home tiles no longer disappear under a full-screen window. Full screen can still be enabled in Settings (View windows full screen).
+- The bottom bar highlights the active view after it opens.
+
 ## 3.18.0 – 2026-12-01
 
 **PL**
