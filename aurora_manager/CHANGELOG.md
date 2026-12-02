@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.19.0 – 2026-12-02
+
+**PL**
+- **Układ Kafelki (tablet) dopracowany:** pasek stanów w jednej linii z zegarem (średnia temperatura i wilgotność, zasłony i bramy, energia, powietrze z informacją o pracy oczyszczacza, pozostałe informacje), przewijany, gdy się nie mieści, i klikalny; kolumna „Teraz” tylko z ostrzeżeniami i alarmami, a pod nią ceny paliw; kafelki pokoi otwierają widok pokoju i mają znaczniki (świeci światło, gra TV/radio, pracuje pralka); karta Szkoła (podświetlenie przy terminie do 3 dni); większy dolny pasek nawigacji (bez „Pokoje”, ze „Światłami”), menu Światła i Więcej wysuwane tuż nad paskiem; widoki na cały ekran w kilku kolumnach, ze stałym układem sekcji w pokojach; Puls domu na pełnym ekranie ze strzałką powrotu; uporządkowane Ustawienia; tylko motyw standardowy z wyborem kolorystyki.
+- **Pulse (klasyczny):** zegar i Puls domu jako osobne kafelki (tablet i telefon); w kafelku Pulsu ikony kategorii w rogach z opisami problemów, a w środku procent zdrowia domu i wstęga zmieniająca się w znak statusu.
+- **Motyw standardowy:** wszystkie kafelki, panele, okna i wygaszacz w jednym, płaskim stylu szkła (jak w układzie Kafelki), jaśniejszy dock, wysuwane panele z tłem motywu.
+- Ucięte teksty w kafelkach (tytuły, podpisy) przewijają się zamiast wielokropka; equalizer radia na końcu kafelka.
+
+**EN**
+- **Tiles layout (tablet) refined:** status bar in one line with the clock (average temperature and humidity, covers and gates, energy, air with purifier status, other info), scrolling when it does not fit and clickable; the “Now” column shows only warnings and alarms, with fuel prices below; room tiles open the room view and show indicators (light on, TV/radio playing, washer running); School card (highlight when due within 3 days); larger bottom navigation bar (no “Rooms”, with “Lights”), Lights and More menus slide out right above it; full-screen multi-column views with a fixed section layout in rooms; full-screen Home pulse with a back arrow; reorganised Settings; standard theme only, with colour schemes.
+- **Pulse (classic):** clock and Home pulse as separate tiles (tablet and phone); in the Pulse tile the category icons sit in the corners with problem labels, and the centre shows a home-health percentage and the ribbon morphing into the status sign.
+- **Standard theme:** all tiles, panels, windows and the screensaver use one flat glass style (as in the Tiles layout), a lighter dock, slide-out panels with the theme background.
+- Truncated texts in tiles (titles, captions) scroll instead of an ellipsis; the radio equaliser sits at the end of the tile.
+
 ## 3.18.3 – 2026-12-01
 
 **PL**
