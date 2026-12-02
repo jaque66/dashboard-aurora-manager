@@ -763,8 +763,9 @@ class AuroraBase extends HTMLElement {
   _skNew() {
     if (!this._hass) return 0; let seen = null; try { seen = JSON.parse(localStorage.getItem('pastel_sk_seen') || 'null'); } catch (e) { seen = null; }
     const cur = this._skSnap(); let cnt = 0, ch = false; seen = seen || {};
-    Object.keys(cur).forEach((k) => { const c = cur[k], b = seen[k]; cnt += c.u + c.j;
-      if (!b) { seen[k] = Object.assign({}, c); ch = true; return; }
+    Object.keys(cur).forEach((k) => { const c = cur[k], b = seen[k]; cnt += c.j;   /* nieprzeczytane wiadomosci: tylko przyrost od ostatniego otwarcia widoku Szkola (wiadomosc przeczytana w dashboardzie nie wisi jako nowa) */
+      if (!b) { cnt += c.u; seen[k] = Object.assign({}, c, {u: 0}); ch = true; return; }
+      if (c.u > (b.u || 0)) cnt += c.u - (b.u || 0); else if (c.u < (b.u || 0)) { b.u = c.u; ch = true; }
       ['n', 'z', 'e'].forEach((f) => { if (c[f] > b[f]) cnt += c[f] - b[f]; else if (c[f] < b[f]) { b[f] = c[f]; ch = true; } });
       if (c.g && c.g !== b.g && b.g) cnt += 1; else if (!b.g && c.g) { b.g = c.g; ch = true; } });
     if (ch) { try { localStorage.setItem('pastel_sk_seen', JSON.stringify(seen)); } catch (e) { /* ignore */ } }
