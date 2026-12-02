@@ -4,9 +4,11 @@
 
 **PL**
 - Szkoła: nieprzeczytana wiadomość z dziennika liczy się jako „nowa” tylko do pierwszego otwarcia widoku Szkoła na danym urządzeniu. Wcześniej wisiała w „Teraz” i przy Szkole, dopóki dziennik nie oznaczył jej jako przeczytanej (np. przeczytanej na innym koncie).
+- Program TV: tło listy kanałów jak w pozostałych widokach (motyw standardowy i układ Kafelki).
 
 **EN**
 - School: an unread message from the e-register counts as “new” only until the School view is first opened on that device. Previously it stayed in “Now” and on the School tile until the register marked it as read (e.g. when read on another account).
+- TV guide: the channel list background matches the other views (standard theme and Tiles layout).
 
 ## 3.19.0 – 2026-12-02
 
