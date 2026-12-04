@@ -1,5 +1,7 @@
 # Aurora Manager – dodatek do Home Assistant OS / Home Assistant add-on
 
+![status](https://img.shields.io/badge/status-stable-brightgreen) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-add--on-41BDF5) ![version](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaque66%2Fdashboard-aurora-manager%2Fmain%2Faurora_manager%2Fconfig.yaml&query=%24.version&label=version&color=0078b8)
+
 **▶ Demo online / Live demo: https://jaque66.github.io/aurora-demo/**
 
 🇵🇱 [Polski](#polski) · 🇬🇧 [English](#english) · [Changelog](aurora_manager/CHANGELOG.md)
