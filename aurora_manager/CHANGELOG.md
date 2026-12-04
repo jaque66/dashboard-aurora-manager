@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.20.0 – 2026-12-04
+
+**PL**
+- Nowy widok **Odkurzacz** (dla każdej encji `vacuum`): stan i bateria, przyciski Start/Pauza/Wznów, Stop, Do stacji, Znajdź, wybór trybu sprzątania (encja select tego samego urządzenia), sprzątanie zaznaczonych pokoi (integracja EZVIZ Robot Vacuum) oraz czas pozostały dla części eksploatacyjnych. Odkurzacz w trakcie pracy pojawia się w „Teraz”, a w układzie Kafelki ma własny kafelek ze startem/pauzą i powrotem do stacji. Widok jest w menu „Więcej” (w istniejących dashboardach z Managera po ponownym zapisie).
+
+**EN**
+- New **Vacuum** view (for every `vacuum` entity): state and battery, Start/Pause/Resume, Stop, Return to dock, Locate buttons, cleaning mode (select entity of the same device), cleaning of selected rooms (EZVIZ Robot Vacuum integration) and remaining time of consumables. A running vacuum appears in “Now”, and the Tiles layout has its own tile with start/pause and return to dock. The view is in the “More” menu (in existing Manager dashboards after re-saving).
+
 ## 3.19.1 – 2026-12-02
 
 **PL**

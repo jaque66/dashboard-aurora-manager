@@ -19,7 +19,7 @@ BLOCKS = [('clock', 'Zegar i data', 'mdi:clock-outline'), ('weather', 'Pogoda', 
 # widoki: id -> (nazwa, ikona); dostepnosc liczona z encji w HA
 VIEWS = [('kalendarz', 'Kalendarz', 'mdi:calendar-month-outline'), ('pogoda', 'Pogoda', 'mdi:weather-partly-cloudy'), ('klimat', 'Klimat', 'mdi:thermometer'), ('powietrze', 'Powietrze', 'mdi:leaf'),
          ('baterie', 'Baterie', 'mdi:battery-heart-variant'), ('multimedia', 'Multimedia', 'mdi:play-box-outline'), ('szkola', 'Szkoła', 'mdi:school-outline'), ('radio', 'Radio', 'mdi:radio'),
-         ('tv', 'Program TV', 'mdi:television-guide'), ('ogrzewanie', 'Ogrzewanie', 'mdi:thermostat'), ('bramy', 'Zasłony i bramy', 'mdi:gate'), ('energia', 'Energia', 'mdi:lightning-bolt-circle'), ('zadania', 'Zadania', 'mdi:format-list-checks'), ('f1', 'Formuła 1', 'mdi:flag-checkered'), ('asystent', 'Asystent', 'mdi:creation'),
+         ('tv', 'Program TV', 'mdi:television-guide'), ('ogrzewanie', 'Ogrzewanie', 'mdi:thermostat'), ('bramy', 'Zasłony i bramy', 'mdi:gate'), ('odkurzacz', 'Odkurzacz', 'mdi:robot-vacuum'), ('energia', 'Energia', 'mdi:lightning-bolt-circle'), ('zadania', 'Zadania', 'mdi:format-list-checks'), ('f1', 'Formuła 1', 'mdi:flag-checkered'), ('asystent', 'Asystent', 'mdi:creation'),
          ('ustawienia', 'Ustawienia', 'mdi:cog-outline')]
 # moduly opcjonalne: wybierane przy tworzeniu dashboardu; wymagaja dodatkowych integracji lub aplikacji (notatka "need" pokazywana w kreatorze)
 MODULES = [
@@ -172,7 +172,7 @@ def catalog():
     V = {'kalendarz': ok(G['calendar'], 'brak kalendarzy'), 'pogoda': ok(G['weather'], 'brak encji pogody'), 'klimat': ok(True), 'powietrze': ok(G['pm'] or G['purifier'], 'brak czujnika PM2.5 / oczyszczacza'),
          'baterie': ok(G['battery'], 'brak czujników baterii'), 'multimedia': ok(G['media'], 'brak odtwarzaczy'), 'szkola': ok(has('calendar.szkola_') or has('sensor.szkola_'), 'brak integracji Vulcan (kalendarze szkola_*)'),
          'radio': ok('sensor.radio_pl_now_playing' in st or 'radio_pl' in dom, 'brak integracji Radio PL'), 'tv': ok('tv_guide' in dom and tvcfg, 'brak integracji TV Guide' if 'tv_guide' not in dom else 'brak pliku www/jarvis/tv-guide-config.json (lista kanałów)'),
-         'ogrzewanie': ok(G['climate'], 'brak encji climate'), 'energia': ok(G['power'], 'brak czujników mocy'), 'zadania': ok(G['todo'], 'brak list zadań (todo)'), 'bramy': ok(G['covers'], 'brak encji cover'), 'f1': ok('sensor.f1_next_race' in st or 'f1_sensor' in dom, 'brak integracji F1'), 'asystent': ok(True), 'ustawienia': ok(True)}
+         'ogrzewanie': ok(G['climate'], 'brak encji climate'), 'energia': ok(G['power'], 'brak czujników mocy'), 'zadania': ok(G['todo'], 'brak list zadań (todo)'), 'bramy': ok(G['covers'], 'brak encji cover'), 'odkurzacz': ok(any(i.startswith('vacuum.') for i in st), 'brak odkurzacza (encji vacuum)'), 'f1': ok('sensor.f1_next_race' in st or 'f1_sensor' in dom, 'brak integracji F1'), 'asystent': ok(True), 'ustawienia': ok(True)}
     M = {'bramy': V['bramy'], 'termostaty': V['ogrzewanie'], 'energia': V['energia'], 'radio': V['radio'], 'tv': V['tv'], 'zadania': V['zadania'], 'f1': V['f1'],
          'guard': ok('sensor.aurora_guard_' in ' '.join(st) or any(i.startswith('input_boolean.blokada_telefon_') for i in st), 'nie wykryto helperów ani czujników Aurora Guard')}
     return {'areas': areas, 'g': G, 'views': V, 'modules': M, 'cards': cards_state()}
