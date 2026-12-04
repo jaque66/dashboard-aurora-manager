@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.21.0 – 2026-12-04
+
+**PL**
+- **Moduł Odkurzacz** w kreatorze (krok Moduły): wybór odkurzaczy do widoku; bez modułu widok i kafelek odkurzacza się nie pokazują.
+- Widok Odkurzacz pokazuje **mapę domu**, gdy integracja ją udostępnia (encja image / camera z mapą tego samego urządzenia, np. Xiaomi Cloud Map Extractor, Roborock); bez mapy sekcja jest ukryta.
+
+**EN**
+- **Vacuum module** in the wizard (Modules step): choose the vacuums for the view; without the module the vacuum view and tile are hidden.
+- The Vacuum view shows the **house map** when the integration provides one (an image / camera entity with the map of the same device, e.g. Xiaomi Cloud Map Extractor, Roborock); without a map the section is hidden.
+
 ## 3.20.0 – 2026-12-04
 
 **PL**
