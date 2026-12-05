@@ -3,10 +3,10 @@
 ## 3.21.5 – 2026-12-05
 
 **PL**
-- Widok Odkurzacz: podgląd z kamery robota – obraz na żywo w karcie, gdy integracja udostępnia strumień (odświeżanie widoku nie przerywa obrazu, przycisk pełnego ekranu); bez strumienia zdjęcie odświeżane co 30 s tylko przy otwartym widoku.
+- Widok Odkurzacz: podgląd z kamery robota włączany przyciskiem „Włącz podgląd” – obraz na żywo w karcie, gdy integracja udostępnia strumień (odświeżanie widoku go nie przerywa, przycisk pełnego ekranu), w przeciwnym razie zdjęcie co 30 s. Podgląd wyłącza się przyciskiem, po wyjściu z widoku i sam po 5 min; bez włączenia karta nie łączy się z kamerą.
 
 **EN**
-- Vacuum view: robot camera preview – live video in the card when the integration provides a stream (view refreshes do not interrupt it, full-screen button); without a stream a snapshot refreshed every 30 s only while the view is open.
+- Vacuum view: robot camera preview started with a “Start preview” button – live video in the card when the integration provides a stream (view refreshes do not interrupt it, full-screen button), otherwise a snapshot every 30 s. It stops with a button, when leaving the view and by itself after 5 min; until started the card does not connect to the camera.
 
 ## 3.21.4 – 2026-12-05
 
