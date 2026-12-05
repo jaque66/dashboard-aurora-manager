@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.21.2 – 2026-12-05
+
+**PL**
+- Widok Odkurzacz: moc ssania, ilość wody i liczba przejść (gdy integracja je udostępnia, np. EZVIZ Robot Vacuum 0.2); opis błędu robota z przetłumaczonego atrybutu `error`.
+
+**EN**
+- Vacuum view: suction power, water level and number of passes (when the integration provides them, e.g. EZVIZ Robot Vacuum 0.2); robot error text from the translated `error` attribute.
+
 ## 3.21.1 – 2026-12-05
 
 **PL**
