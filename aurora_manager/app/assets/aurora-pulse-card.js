@@ -1825,7 +1825,7 @@ ${MD_VARS_CSS}
 #root.stdk.vwo:not(.bn):not(.vside) #scroll { opacity: 0; pointer-events: none; transition: opacity .2s; } #root.stdk:not(.bn) #scroll { transition: opacity .25s; }
 #root.stdk.tb.vside:not(.bn) #vw { background: linear-gradient(170deg, rgba(14,24,52,.5), rgba(8,14,34,.66)) !important; -webkit-backdrop-filter: blur(26px) saturate(1.3) !important; backdrop-filter: blur(26px) saturate(1.3) !important; }
 /* Program TV: tlo jak w pozostalych widokach (motyw standardowy i Kafelki) */
-#root.stdk tv-guide, #root.bn tv-guide { --card-background-color: transparent; --ha-card-background: transparent; --secondary-background-color: rgba(255,255,255,.055); --divider-color: rgba(255,255,255,.08); --primary-color: var(--a); --ha-card-box-shadow: none; --ha-card-border-width: 0; }
+#root.stdk tv-guide, #root.bn tv-guide { --tvg-toast-bg: rgba(20,28,48,.96); --tvg-toast-fg: #eef2ff; --tvg-toast-bd: rgba(255,255,255,.16); --tvg-toast-sh: 0 10px 30px rgba(0,0,0,.45); --card-background-color: transparent; --ha-card-background: transparent; --secondary-background-color: rgba(255,255,255,.055); --divider-color: rgba(255,255,255,.08); --primary-color: var(--a); --ha-card-box-shadow: none; --ha-card-border-width: 0; }
 /* odkurzacz */
 .vmap img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: rgba(0,0,0,.15); }
 .vacc .vhd { display: flex; align-items: center; gap: 14px; } .vacc .vhd > div { flex: 1; min-width: 0; } .vacc .vhd b { display: block; font-size: 18px; } .vacc .vhd small { display: block; font-size: 13px; margin-top: 2px; }
@@ -2754,6 +2754,9 @@ class AuroraPulseCard extends AuroraBase {
         if (!customElements.get('tv-guide')) { vb.innerHTML = '<div class="empty">Karta „Program TV” nie jest dostępna (integracja tv_guide)</div>'; return; }
         vb.innerHTML = '<div class="tabs" id="tvg" style="margin:0 -18px 8px;padding:0 18px"></div><div id="tvhost" style="margin:0 -18px -18px"></div>'; const host = vb.querySelector('#tvhost');
         const el = document.createElement('tv-guide'); this._tvEl = el; host.appendChild(el);
+        /* dymek (toast) karty bierze kolory z tla karty, ktore w motywie standardowym jest przezroczyste -> wlasne kolory przez zmienne --tvg-toast-* (toast jest w shadow root samego tv-guide) */
+        const tfix = () => { const r = el.shadowRoot; if (!r || r.__tvt) return; const st = document.createElement('style'); st.textContent = '.toast{background:var(--tvg-toast-bg,var(--primary-text-color))!important;color:var(--tvg-toast-fg,var(--card-background-color))!important;border:1px solid var(--tvg-toast-bd,transparent);box-shadow:var(--tvg-toast-sh,none)}'; r.appendChild(st); r.__tvt = 1; };
+        [0, 400, 1500].forEach((t) => setTimeout(tfix, t));
         (this._tvCfg ? Promise.resolve(this._tvCfg) : (this._config && this._config.tv ? Promise.resolve(this._config.tv) : fetch('/local/jarvis/tv-guide-config.json?_=' + Date.now()).then((r) => r.json()))).then((c) => { this._tvCfg = c; this._pTvApply(); }).catch(() => { host.innerHTML = '<div class="empty">Brak konfiguracji Programu TV</div>'; });
       } else { this._tvEl.hass = this._hass; }
       return;

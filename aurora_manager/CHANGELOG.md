@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.21.3 – 2026-12-05
+
+**PL**
+- Program TV: dymek po wybraniu programu był biały z białym napisem w motywie standardowym i układzie Kafelki – teraz jest ciemny i czytelny.
+
+**EN**
+- TV guide: the message after picking a programme was white text on white in the standard theme and the Tiles layout – it is now dark and readable.
+
 ## 3.21.2 – 2026-12-05
 
 **PL**
