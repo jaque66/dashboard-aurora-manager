@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.21.5 – 2026-12-05
+
+**PL**
+- Widok Odkurzacz: podgląd z kamery robota (zdjęcie odświeżane co 30 s tylko przy otwartym widoku, przycisk „Na żywo”, gdy integracja udostępnia strumień).
+
+**EN**
+- Vacuum view: robot camera preview (snapshot refreshed every 30 s only while the view is open, “Live” button when the integration provides a stream).
+
 ## 3.21.4 – 2026-12-05
 
 **PL**

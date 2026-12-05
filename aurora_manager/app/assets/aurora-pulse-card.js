@@ -565,6 +565,7 @@ class AuroraBase extends HTMLElement {
   _n(e) { const v = parseFloat(this._s(e)); return isNaN(v) ? null : v; }
   _name(e) { const o = this._hass.states[e]; return ((o && o.attributes.friendly_name) || e).replace(/\s*(Bateria|battery)\s*$/i, ''); }
   _call(d, s, data) { this._hass.callService(d, s, data); }
+  _more(e) { this.dispatchEvent(new CustomEvent('hass-more-info', {detail: {entityId: e}, bubbles: true, composed: true})); }
   _scNews(v) {
     if (v !== 'dziennik') this._logPrev = null;   // po wyjsciu z Historii kolejne wejscie znow porownuje z ostatnia wizyta
     const st = (e) => this._hass.states[e] || {}, sig = {};
@@ -1837,6 +1838,7 @@ ${MD_VARS_CSS}
 #vw .trp { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--tc, #8f78e0); --mdc-icon-size: 22px; } #vw .trp.on { box-shadow: 0 0 0 3px rgba(5,9,18,.9), 0 0 0 5px var(--tc, #8f78e0); }
 #vw .trb { flex: 1; min-width: 0; } #vw .trh { display: flex; align-items: baseline; gap: 8px; font-weight: 700; } #vw .trh small { opacity: .65; font-weight: 500; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #vw .trh em { margin-left: auto; font-style: normal; font-size: 12px; opacity: .6; flex: none; }
 #vw .trx { font-size: 13px; opacity: .85; margin-top: 3px; line-height: 1.35; }
+.vcam img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: rgba(0,0,0,.25); } .vcm { display: flex; align-items: center; gap: 10px; margin-top: 8px; } .vcm small { flex: 1; opacity: .6; font-size: 12px; } .vcm .vbt { flex: none; padding: 8px 14px; }
 .vmap img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: rgba(0,0,0,.15); }
 .vacc .vhd { display: flex; align-items: center; gap: 14px; } .vacc .vhd > div { flex: 1; min-width: 0; } .vacc .vhd b { display: block; font-size: 18px; } .vacc .vhd small { display: block; font-size: 13px; margin-top: 2px; }
 .vacc .vic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--vc) 18%, rgba(255,255,255,.04)); border: 1.5px solid color-mix(in srgb, var(--vc) 55%, transparent); color: var(--vc); } .vacc .vic ha-icon { --mdc-icon-size: 30px; }
@@ -2776,7 +2778,7 @@ class AuroraPulseCard extends AuroraBase {
     if (k === 'skform') { if (!vb.querySelector('#skf')) { vb.innerHTML = '<div id="skf"></div>'; this._pSkFR(); } return; }
     let h = '';
     try { h = this['_vw_' + k](this._vw.a); } catch (e) { h = '<div class="empty">Nie udało się wczytać widoku: ' + esc(e.message || e) + '</div>'; }
-    if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; if (k === 'f1') this._radBind(vb); }
+    if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; if (k === 'f1') this._radBind(vb); if (k === 'odkurzacz') vb.querySelectorAll('.vcam img').forEach((im) => { let n = 0; im.onerror = () => { if (++n > 3) return; setTimeout(() => { im.src = im.src.replace(/([?&])r=\d+/, '$1').replace(/[?&]$/, '') + (im.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 6000); }; }); }   /* zdjecie z chmury moze nie zdazyc za pierwszym razem - ponow */
     if (h.indexOf('Wczytuję') >= 0 && !this._ldT) { this._ldT = setTimeout(() => { this._ldT = null; if (this._vw) this._pVRender(); }, 1500); }   /* wykresy / prognoza doladowuja sie asynchronicznie */
   }
   _pSpark(pts, color, dec, unit) {
@@ -3274,9 +3276,14 @@ class AuroraPulseCard extends AuroraBase {
       const passes = no ? `<div class="vc gl"><h4>Liczba przejść</h4><div class="thm">${(() => { const a2 = no.attributes, mn = +a2.min || 1, mx = Math.min(+a2.max || 3, mn + 5), out = []; for (let i = mn; i <= mx; i++) out.push(`<button class="${Math.round(parseFloat(no.state)) === i ? 'on' : ''}" data-a="vnum" data-e="${esc(num)}" data-v="${i}">${i}×</button>`); return out.join(''); })()}</div></div>` : '';
       const cons = v.rel.filter((k) => /^sensor\./.test(k) && st[k].attributes.device_class !== 'battery' && /^(h|godz)/i.test(String(st[k].attributes.unit_of_measurement || '')));
       const mapE = (PC.vacuumMaps && PC.vacuumMaps[e]) || v.rel.find((k) => /^image\./.test(k) && /map|mapa/i.test(k + ' ' + (st[k].attributes.friendly_name || ''))) || v.rel.find((k) => /^camera\./.test(k) && /map|mapa/i.test(k + ' ' + (st[k].attributes.friendly_name || ''))) || v.rel.find((k) => /^image\./.test(k)), mo = mapE && st[mapE], mPic = mo && mo.state !== 'unavailable' && mo.attributes.entity_picture;   /* mapa domu z integracji (encja image / camera tego samego urzadzenia); bez mapy sekcja sie nie pokazuje */
+      /* kamera robota (encja camera tego urzadzenia, nie mapa): zdjecie odswiezane co 30 s tylko przy otwartym widoku; na zywo - okno HA (strumien), gdy integracja go udostepnia */
+      const camE = v.rel.find((k) => /^camera\./.test(k) && k !== mapE && st[k].state !== 'unavailable'), co = camE && st[camE], camLive = !!co && ((co.attributes.supported_features || 0) & 2);
+      const camPic = co && co.attributes.entity_picture ? co.attributes.entity_picture + (co.attributes.entity_picture.indexOf('?') >= 0 ? '&' : '?') + 't=' + Math.floor(Date.now() / 30000) : '';
+      const camH = camPic ? `<div class="vc gl vcam"><h4>Kamera</h4><img src="${esc(this._hass.hassUrl ? this._hass.hassUrl(camPic) : camPic)}" alt="Kamera odkurzacza"><div class="vcm"><small>${camLive ? 'zdjęcie odświeżane co 30 s' : 'zdjęcie odświeżane co 30 s · podgląd na żywo po zapisaniu klucza kamery w opcjach integracji'}</small>${camLive ? `<button class="vbt on" data-a="vcaml" data-e="${esc(camE)}"><ha-icon icon="mdi:video"></ha-icon><span>Na żywo</span></button>` : ''}</div></div>` : '';
       const rooms = a.rooms && typeof a.rooms === 'object' ? Object.keys(a.rooms).map((id) => [id, a.rooms[id]]) : [], selR = new Set(((this._vacSel || {})[e]) || []);
       return `<div class="vc gl vacc"><div class="vhd"><span class="vic" style="--vc:${col}"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><div><b>${esc(a.friendly_name || e)}</b><small style="color:${col}">${esc(v.st)}${v.task ? ' · ' + esc(v.task) : ''}</small></div>${v.bat !== null ? `<span class="vbat"><ha-icon icon="${a.charging ? 'mdi:battery-charging' : 'mdi:battery'}"></ha-icon>${v.bat}%</span>` : ''}</div>
         <div class="vbts">${run ? btn('pause', 'mdi:pause', 'Pauza', true) : btn('start', 'mdi:play', pau ? 'Wznów' : 'Start', false)}${btn('stop', 'mdi:stop', 'Stop', false)}${btn('return_to_base', 'mdi:home-import-outline', 'Do stacji', o.state === 'returning')}${btn('locate', 'mdi:map-marker-radius-outline', 'Znajdź', false)}</div></div>
+        ${camH}
         ${mPic ? `<div class="vc gl vmap"><h4>Mapa</h4><img src="${esc(this._hass.hassUrl ? this._hass.hassUrl(mPic) : mPic)}" alt="Mapa domu" loading="lazy"></div>` : ''}
         ${opts.length ? `<div class="vc gl"><h4>Tryb sprzątania</h4><div class="thm">${opts.map((x) => `<button class="${so.state === x ? 'on' : ''}" data-a="vmode" data-e="${esc(sel)}" data-v="${esc(x)}">${esc(fmt(x))}</button>`).join('')}</div></div>` : ''}
         ${chips(selFan, 'Moc ssania')}${chips(selWat, 'Ilość wody')}${passes}
@@ -3427,6 +3434,7 @@ class AuroraPulseCard extends AuroraBase {
       else this._call('light', 'turn_on', {entity_id: this._lE, hs_color: [+b.dataset.h, +b.dataset.s]}); setTimeout(() => { if (this._shF === 'light') this._pSheet('light'); }, 600); return; }
     if (a === 'vac') { e.stopPropagation(); this._call('vacuum', b.dataset.s, {entity_id: b.dataset.e}); this._pToast({start: 'Odkurzacz rusza', pause: 'Pauza', stop: 'Zatrzymano', return_to_base: 'Odkurzacz wraca do stacji', locate: 'Odkurzacz daje sygnał'}[b.dataset.s] || 'Wysłano'); return; }
     if (a === 'vmode') { e.stopPropagation(); this._call('select', 'select_option', {entity_id: b.dataset.e, option: b.dataset.v}); return; }
+    if (a === 'vcaml') { e.stopPropagation(); this._more(b.dataset.e); return; }
     if (a === 'vnum') { e.stopPropagation(); this._call('number', 'set_value', {entity_id: b.dataset.e, value: +b.dataset.v}); return; }
     if (a === 'vroom') { e.stopPropagation(); this._vacSel = this._vacSel || {}; const k = b.dataset.e, s0 = new Set(this._vacSel[k] || []), r = b.dataset.r; if (s0.has(r)) s0.delete(r); else s0.add(r); this._vacSel[k] = [...s0]; this._pVRender(true); return; }
     if (a === 'vrooms') { e.stopPropagation(); const k = b.dataset.e, ids = ((this._vacSel || {})[k] || []).map((x) => +x); if (!ids.length) { this._pToast('Zaznacz pokoje'); return; } this._call('ezviz_vacuum', 'clean_rooms', {entity_id: k, rooms: ids}); this._vacSel[k] = []; this._pToast('Sprzątanie wybranych pokoi'); this._pVRender(true); return; }
