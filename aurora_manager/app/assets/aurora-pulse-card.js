@@ -1838,6 +1838,7 @@ ${MD_VARS_CSS}
 #vw .trp { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--tc, #8f78e0); --mdc-icon-size: 22px; } #vw .trp.on { box-shadow: 0 0 0 3px rgba(5,9,18,.9), 0 0 0 5px var(--tc, #8f78e0); }
 #vw .trb { flex: 1; min-width: 0; } #vw .trh { display: flex; align-items: baseline; gap: 8px; font-weight: 700; } #vw .trh small { opacity: .65; font-weight: 500; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #vw .trh em { margin-left: auto; font-style: normal; font-size: 12px; opacity: .6; flex: none; }
 #vw .trx { font-size: 13px; opacity: .85; margin-top: 3px; line-height: 1.35; }
+#vch { border-radius: 14px; overflow: hidden; background: rgba(0,0,0,.25); min-height: 120px; } #vch > * { --ha-card-background: transparent; --ha-card-border-width: 0; --ha-card-box-shadow: none; --ha-card-border-radius: 14px; display: block; } .vch { display: flex; align-items: center; gap: 10px; } .vch h4 { flex: 1; } .vch .vbt { flex: none; padding: 6px 10px; }
 .vcam img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: rgba(0,0,0,.25); } .vcm { display: flex; align-items: center; gap: 10px; margin-top: 8px; } .vcm small { flex: 1; opacity: .6; font-size: 12px; } .vcm .vbt { flex: none; padding: 8px 14px; }
 .vmap img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: rgba(0,0,0,.15); }
 .vacc .vhd { display: flex; align-items: center; gap: 14px; } .vacc .vhd > div { flex: 1; min-width: 0; } .vacc .vhd b { display: block; font-size: 18px; } .vacc .vhd small { display: block; font-size: 13px; margin-top: 2px; }
@@ -2778,8 +2779,27 @@ class AuroraPulseCard extends AuroraBase {
     if (k === 'skform') { if (!vb.querySelector('#skf')) { vb.innerHTML = '<div id="skf"></div>'; this._pSkFR(); } return; }
     let h = '';
     try { h = this['_vw_' + k](this._vw.a); } catch (e) { h = '<div class="empty">Nie udało się wczytać widoku: ' + esc(e.message || e) + '</div>'; }
+    const vm = k === 'odkurzacz' && /<!--VCAM:([^>]+)-->/.exec(h);
+    if (vm) { this._pVacLive(vb, h, vm[1], force); return; }
     if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; if (k === 'f1') this._radBind(vb); if (k === 'odkurzacz') vb.querySelectorAll('.vcam img').forEach((im) => { let n = 0; im.onerror = () => { if (++n > 3) return; setTimeout(() => { im.src = im.src.replace(/([?&])r=\d+/, '$1').replace(/[?&]$/, '') + (im.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 6000); }; }); }   /* zdjecie z chmury moze nie zdazyc za pierwszym razem - ponow */
     if (h.indexOf('Wczytuję') >= 0 && !this._ldT) { this._ldT = setTimeout(() => { this._ldT = null; if (this._vw) this._pVRender(); }, 1500); }   /* wykresy / prognoza doladowuja sie asynchronicznie */
+  }
+  /* podglad na zywo z kamery odkurzacza w karcie: karta HA picture-entity (camera_view: live) w stalej ramce - odswiezanie reszty widoku nie zrywa strumienia */
+  _pVacLive(vb, h, cam, force) {
+    const i = h.indexOf('<!--VCAM:'), j = h.indexOf('-->', i) + 3, h1 = h.slice(0, i), h2 = h.slice(j);
+    if (!vb.querySelector('#vcw')) {
+      vb.innerHTML = `<div id="vb1" style="display:contents"></div><div class="vc gl vcam" id="vcw"><div class="vch"><h4>Kamera · na żywo</h4><button class="vbt" data-a="vcaml" data-e="${esc(cam)}" aria-label="Pełny ekran"><ha-icon icon="mdi:fullscreen"></ha-icon></button></div><div id="vch"></div></div><div id="vb2" style="display:contents"></div>`;
+      this._pg.vb1 = this._pg.vb2 = null; force = true;
+    }
+    const b1 = vb.querySelector('#vb1'), b2 = vb.querySelector('#vb2'), host = vb.querySelector('#vch');
+    if (force || this._pg.vb1 !== h1) { this._pg.vb1 = h1; b1.innerHTML = h1; }
+    if (force || this._pg.vb2 !== h2) { this._pg.vb2 = h2; b2.innerHTML = h2; }
+    this._pg.vb = h;
+    if (this._vcamEl && this._vcamE === cam) { if (!host.contains(this._vcamEl)) host.appendChild(this._vcamEl); this._vcamEl.hass = this._hass; return; }
+    this._vcamE = cam; this._vcamEl = null; host.innerHTML = '<div class="empty">Łączenie z kamerą…</div>';
+    window.loadCardHelpers().then((H) => H.createCardElement({type: 'picture-entity', entity: cam, camera_view: 'live', show_name: false, show_state: false, tap_action: {action: 'none'}, hold_action: {action: 'none'}})).then((el) => {
+      if (this._vcamE !== cam) return; this._vcamEl = el; el.hass = this._hass; const hs = this.shadowRoot.getElementById('vch'); if (hs) { hs.innerHTML = ''; hs.appendChild(el); }
+    }).catch(() => { const hs = this.shadowRoot.getElementById('vch'); if (hs) hs.innerHTML = '<div class="empty">Nie udało się uruchomić podglądu</div>'; });
   }
   _pSpark(pts, color, dec, unit) {
     if (!pts || pts.length < 2) return '<div class="empty">Wczytuję wykres…</div>';
@@ -3279,7 +3299,7 @@ class AuroraPulseCard extends AuroraBase {
       /* kamera robota (encja camera tego urzadzenia, nie mapa): zdjecie odswiezane co 30 s tylko przy otwartym widoku; na zywo - okno HA (strumien), gdy integracja go udostepnia */
       const camE = v.rel.find((k) => /^camera\./.test(k) && k !== mapE && st[k].state !== 'unavailable'), co = camE && st[camE], camLive = !!co && ((co.attributes.supported_features || 0) & 2);
       const camPic = co && co.attributes.entity_picture ? co.attributes.entity_picture + (co.attributes.entity_picture.indexOf('?') >= 0 ? '&' : '?') + 't=' + Math.floor(Date.now() / 30000) : '';
-      const camH = camPic ? `<div class="vc gl vcam"><h4>Kamera</h4><img src="${esc(this._hass.hassUrl ? this._hass.hassUrl(camPic) : camPic)}" alt="Kamera odkurzacza"><div class="vcm"><small>${camLive ? 'zdjęcie odświeżane co 30 s' : 'zdjęcie odświeżane co 30 s · podgląd na żywo po zapisaniu klucza kamery w opcjach integracji'}</small>${camLive ? `<button class="vbt on" data-a="vcaml" data-e="${esc(camE)}"><ha-icon icon="mdi:video"></ha-icon><span>Na żywo</span></button>` : ''}</div></div>` : '';
+      const camH = camLive && window.loadCardHelpers ? `<!--VCAM:${camE}-->` : camPic ? `<div class="vc gl vcam"><h4>Kamera</h4><img src="${esc(this._hass.hassUrl ? this._hass.hassUrl(camPic) : camPic)}" alt="Kamera odkurzacza"><div class="vcm"><small>${camLive ? 'zdjęcie odświeżane co 30 s' : 'zdjęcie odświeżane co 30 s · podgląd na żywo po zapisaniu klucza kamery w opcjach integracji'}</small>${camLive ? `<button class="vbt on" data-a="vcaml" data-e="${esc(camE)}"><ha-icon icon="mdi:video"></ha-icon><span>Na żywo</span></button>` : ''}</div></div>` : '';
       const rooms = a.rooms && typeof a.rooms === 'object' ? Object.keys(a.rooms).map((id) => [id, a.rooms[id]]) : [], selR = new Set(((this._vacSel || {})[e]) || []);
       return `<div class="vc gl vacc"><div class="vhd"><span class="vic" style="--vc:${col}"><ha-icon icon="mdi:robot-vacuum"></ha-icon></span><div><b>${esc(a.friendly_name || e)}</b><small style="color:${col}">${esc(v.st)}${v.task ? ' · ' + esc(v.task) : ''}</small></div>${v.bat !== null ? `<span class="vbat"><ha-icon icon="${a.charging ? 'mdi:battery-charging' : 'mdi:battery'}"></ha-icon>${v.bat}%</span>` : ''}</div>
         <div class="vbts">${run ? btn('pause', 'mdi:pause', 'Pauza', true) : btn('start', 'mdi:play', pau ? 'Wznów' : 'Start', false)}${btn('stop', 'mdi:stop', 'Stop', false)}${btn('return_to_base', 'mdi:home-import-outline', 'Do stacji', o.state === 'returning')}${btn('locate', 'mdi:map-marker-radius-outline', 'Znajdź', false)}</div></div>

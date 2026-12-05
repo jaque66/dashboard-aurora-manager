@@ -3,10 +3,10 @@
 ## 3.21.5 – 2026-12-05
 
 **PL**
-- Widok Odkurzacz: podgląd z kamery robota (zdjęcie odświeżane co 30 s tylko przy otwartym widoku, przycisk „Na żywo”, gdy integracja udostępnia strumień).
+- Widok Odkurzacz: podgląd z kamery robota – obraz na żywo w karcie, gdy integracja udostępnia strumień (odświeżanie widoku nie przerywa obrazu, przycisk pełnego ekranu); bez strumienia zdjęcie odświeżane co 30 s tylko przy otwartym widoku.
 
 **EN**
-- Vacuum view: robot camera preview (snapshot refreshed every 30 s only while the view is open, “Live” button when the integration provides a stream).
+- Vacuum view: robot camera preview – live video in the card when the integration provides a stream (view refreshes do not interrupt it, full-screen button); without a stream a snapshot refreshed every 30 s only while the view is open.
 
 ## 3.21.4 – 2026-12-05
 
