@@ -810,6 +810,12 @@ class AuroraBase extends HTMLElement {
   }
   _replayOn() { const r = this._s('sensor.f1_replay_status'); return r === 'playing' || r === 'paused'; }
   _f1Active() { return ['live', 'suspended', 'break'].includes(this._s('sensor.f1_session_status')) || this._replayOn(); }
+  _radBind(root) {
+    if (!root) return; const sync = () => root.querySelectorAll('.trp').forEach((b) => { const on = b.dataset.src === this._radId; b.classList.toggle('on', on); const i = b.querySelector('ha-icon'); if (i) i.setAttribute('icon', on ? 'mdi:stop' : 'mdi:play'); });
+    if (!this._rad) { this._rad = new Audio(); this._rad.preload = 'none'; const end = () => { this._radId = null; const r = this.shadowRoot; if (r) r.querySelectorAll('.trp').forEach((b) => { b.classList.remove('on'); const i = b.querySelector('ha-icon'); if (i) i.setAttribute('icon', 'mdi:play'); }); }; this._rad.addEventListener('ended', end); this._rad.addEventListener('error', end); }
+    root.querySelectorAll('.trp').forEach((b) => { b.onclick = () => { const src = b.dataset.src; if (this._radId === src) { this._rad.pause(); this._radId = null; sync(); return; }
+      this._radId = src; this._rad.src = src; const pr = this._rad.play(); if (pr && pr.catch) pr.catch(() => { this._radId = null; sync(); }); sync(); }; });
+  }
   _askLiveUpdate() {   // stan satelity na zywo, bez przebudowy widoku (przebudowe blokuje fokus w formularzu, a mikrofon lezy w formularzu)
     const R = this.shadowRoot, cs = R.getElementById('chst'); if (!cs) return;
     const st = this._s(this._sat()); const busy = st === 'listening' || st === 'processing' || st === 'responding';
@@ -1827,6 +1833,10 @@ ${MD_VARS_CSS}
 /* Program TV: tlo jak w pozostalych widokach (motyw standardowy i Kafelki) */
 #root.stdk tv-guide, #root.bn tv-guide { --tvg-toast-bg: rgba(20,28,48,.96); --tvg-toast-fg: #eef2ff; --tvg-toast-bd: rgba(255,255,255,.16); --tvg-toast-sh: 0 10px 30px rgba(0,0,0,.45); --card-background-color: transparent; --ha-card-background: transparent; --secondary-background-color: rgba(255,255,255,.055); --divider-color: rgba(255,255,255,.08); --primary-color: var(--a); --ha-card-box-shadow: none; --ha-card-border-width: 0; }
 /* odkurzacz */
+#vw .trr { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); } #vw .trr:last-child { border: 0; }
+#vw .trp { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--tc, #8f78e0); --mdc-icon-size: 22px; } #vw .trp.on { box-shadow: 0 0 0 3px rgba(5,9,18,.9), 0 0 0 5px var(--tc, #8f78e0); }
+#vw .trb { flex: 1; min-width: 0; } #vw .trh { display: flex; align-items: baseline; gap: 8px; font-weight: 700; } #vw .trh small { opacity: .65; font-weight: 500; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #vw .trh em { margin-left: auto; font-style: normal; font-size: 12px; opacity: .6; flex: none; }
+#vw .trx { font-size: 13px; opacity: .85; margin-top: 3px; line-height: 1.35; }
 .vmap img { display: block; width: 100%; max-height: 420px; object-fit: contain; border-radius: 14px; background: rgba(0,0,0,.15); }
 .vacc .vhd { display: flex; align-items: center; gap: 14px; } .vacc .vhd > div { flex: 1; min-width: 0; } .vacc .vhd b { display: block; font-size: 18px; } .vacc .vhd small { display: block; font-size: 13px; margin-top: 2px; }
 .vacc .vic { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--vc) 18%, rgba(255,255,255,.04)); border: 1.5px solid color-mix(in srgb, var(--vc) 55%, transparent); color: var(--vc); } .vacc .vic ha-icon { --mdc-icon-size: 30px; }
@@ -2400,7 +2410,8 @@ class AuroraPulseCard extends AuroraBase {
     /* teraz */
     const ch = [], nw = this._nowItems();
     this._pVacs().forEach((e) => { const o = this._hass.states[e], v = this._pVacInfo(e); if (['cleaning', 'returning', 'error', 'paused'].includes(o.state)) ch.push({ic: 'mdi:robot-vacuum', t: String(o.attributes.friendly_name || 'Odkurzacz') + ' · ' + v.st, sub: (v.bat !== null ? 'bateria ' + v.bat + '%' : '') + (v.task ? ' · ' + v.task : ''), col: o.state === 'error' ? '#ff5d73' : '#67e8f9', go: 'odkurzacz'}); });
-    nw.forEach((x) => ch.push({ic: x.ic, t: x.t, sub: x.sub, col: x.eq ? '#3fe0a5' : x.ic.indexOf('door') >= 0 ? '#ffb340' : A, eq: x.eq, go: x.go, act: x.act}));
+    const doorIss = iss.some((i) => i.cat === 'DRZWI' && i.sev >= 1);   /* otwarte drzwi sa juz alarmem (zolty/czerwony) - bez drugiego, zwyklego wpisu */
+    nw.filter((x) => !(doorIss && x.ic === 'mdi:door-open')).forEach((x) => ch.push({ic: x.ic, t: x.t, sub: x.sub, col: x.eq ? '#3fe0a5' : x.ic.indexOf('door') >= 0 ? '#ffb340' : A, eq: x.eq, go: x.go, act: x.act}));
     const d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()), nx = (this._events || []).filter((e) => PC.cal.includes(e.cal) && e.s >= d0)[0];
     if (nx) { const dd = Math.round((new Date(nx.s.getFullYear(), nx.s.getMonth(), nx.s.getDate()) - d0) / 86400000), hm = nx.ad ? 'cały dzień' : String(nx.s.getHours()).padStart(2, '0') + ':' + String(nx.s.getMinutes()).padStart(2, '0'); ch.push({ic: 'mdi:calendar-star', t: nx.t, sub: (dd === 0 ? 'Dziś' : dd === 1 ? 'Jutro' : DAYS[nx.s.getDay()]) + ' · ' + hm, col: B, go: 'kalendarz'}); }
     this._pTdLists().filter((l) => !l.gen).forEach((l) => { const o = parseInt(this._s(l.e), 10) || 0; if (o > 0) ch.push({ic: 'mdi:format-list-checks', t: 'Zadania ' + l.n + ': ' + o + ' do zrobienia', sub: 'dotknij, aby odhaczyć', col: '#67e8f9', go: 'zadania'}); });
@@ -2765,7 +2776,7 @@ class AuroraPulseCard extends AuroraBase {
     if (k === 'skform') { if (!vb.querySelector('#skf')) { vb.innerHTML = '<div id="skf"></div>'; this._pSkFR(); } return; }
     let h = '';
     try { h = this['_vw_' + k](this._vw.a); } catch (e) { h = '<div class="empty">Nie udało się wczytać widoku: ' + esc(e.message || e) + '</div>'; }
-    if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; }
+    if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; if (k === 'f1') this._radBind(vb); }
     if (h.indexOf('Wczytuję') >= 0 && !this._ldT) { this._ldT = setTimeout(() => { this._ldT = null; if (this._vw) this._pVRender(); }, 1500); }   /* wykresy / prognoza doladowuja sie asynchronicznie */
   }
   _pSpark(pts, color, dec, unit) {
@@ -3354,7 +3365,10 @@ class AuroraPulseCard extends AuroraBase {
     const flc = fl && fl.time ? `<div class="vc gl"><h4>Najszybsze okrążenie</h4><div style="display:flex;align-items:center;gap:10px"><span style="width:6px;align-self:stretch;border-radius:3px;background:${esc(fl.team_color || '#c77dff')}"></span><div style="flex:1"><b style="font-size:16px">${esc(fl.name || fl.tla)}</b><small style="display:block;opacity:.7">${esc(fl.team || '')} · okr. ${esc(fl.lap)}</small></div><b style="font-size:20px;color:#c77dff">${esc(fl.time)}</b></div></div>` : '';
     const msg = ok(rc.message) ? `<div class="vc gl"><h4>Komunikat dyrekcji wyścigu</h4><div style="font-size:14px;line-height:1.4">${esc(rc.message)}</div>${inv.under_investigation && inv.under_investigation.length ? `<small style="display:block;margin-top:8px;color:#ffc24b">Pod obserwacją: ${inv.under_investigation.length}</small>` : ''}${inv.penalties && inv.penalties.length ? `<small style="display:block;margin-top:4px;color:#ff8a9a">Kary: ${inv.penalties.length}</small>` : ''}</div>` : '';
     const wx = tw.air_temperature !== undefined ? `<div class="vc gl"><h4>Pogoda na torze</h4><div class="kv"><div><b>${fm(tw.track_temperature, 1)}°</b><small>tor</small></div><div><b>${fm(tw.air_temperature, 1)}°</b><small>powietrze</small></div><div><b>${fm(tw.humidity, 0)}%</b><small>wilgotność</small></div><div><b>${tw.rainfall > 0 ? '🌧 ' + fm(tw.rainfall, 1) : '0'}</b><small>deszcz mm</small></div></div></div>` : '';
-    const radio = ok(V('sensor.f1_team_radio')) && rad.driver_name ? `<div class="vc gl"><h4>Ostatnie radio zespołu</h4><div style="display:flex;align-items:center;gap:10px"><ha-icon icon="mdi:radio-handheld" style="color:${esc(rad.team_color || 'var(--a)')}"></ha-icon><div><b>${esc(rad.driver_name)}</b><small style="display:block;opacity:.7">${esc(rad.team_name || '')}</small></div></div></div>` : '';
+    /* radio zespolow: ostatnie komunikaty z odtwarzaniem (jeden Audio karty - _radBind; odswiezanie widoku nie przerywa nagrania) */
+    const TRH = (Array.isArray(rad.history) ? rad.history : (rad.clip_url ? [rad] : [])).filter((x) => x && x.clip_url).slice(0, 12);
+    const trT = (u) => { const d = new Date(u); return isNaN(d) ? '' : d.toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit', second: '2-digit'}); };
+    const radio = TRH.length ? `<div class="vc gl"><h4>Radio zespołów · ${TRH.length}</h4>${TRH.map((x) => { const pl = this._radId === x.clip_url; return `<div class="trr"><button type="button" class="trp${pl ? ' on' : ''}" data-src="${esc(x.clip_url)}" style="--tc:${esc(x.team_color || '#8f78e0')}" aria-label="Odtwórz"><ha-icon icon="${pl ? 'mdi:stop' : 'mdi:play'}"></ha-icon></button><div class="trb"><div class="trh">${esc(x.driver_tla || x.racing_number || '')}<small>${esc(x.driver_name || '')}${x.team_name ? ' · ' + esc(x.team_name) : ''}</small><em>${esc(trT(x.utc))}</em></div>${ok(x.transcription_text) ? `<div class="trx">${esc(x.transcription_text)}</div>` : ''}</div></div>`; }).join('')}</div>` : '';
     return hdr + `<div class="vc gl"><h4>Klasyfikacja na żywo · ${D.length}</h4>${rows || '<div class="empty">Brak danych o pozycjach</div>'}</div>` + flc + msg + wx + radio;
   }
   _vw_f1() {

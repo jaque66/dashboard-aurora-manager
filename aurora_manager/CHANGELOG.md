@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.21.4 – 2026-12-05
+
+**PL**
+- Formuła 1 (Na żywo): lista ostatnich komunikatów radia zespołów z odtwarzaniem (kierowca, zespół, godzina, transkrypcja, gdy jest).
+- Teraz: otwarte drzwi wejściowe pokazują się raz – jako alarm (żółty / czerwony), bez drugiego, zwykłego wpisu.
+
+**EN**
+- Formula 1 (Live): list of the latest team radio messages with playback (driver, team, time, transcription when available).
+- Now: open front door appears once – as an alert (yellow / red), without a second plain entry.
+
 ## 3.21.3 – 2026-12-05
 
 **PL**
