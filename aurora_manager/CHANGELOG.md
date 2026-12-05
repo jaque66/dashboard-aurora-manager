@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.21.1 – 2026-12-05
+
+**PL**
+- Aurora Guard: w sekcji „Czas, limity i bezpieczeństwo” widać godzinę ostatniej synchronizacji czasu użycia z telefonem dziecka (w wierszu dziecka i pod wyborem dnia). Gdy raport jest starszy niż ok. 75 min, godzina jest wyróżniona na żółto.
+
+**EN**
+- Aurora Guard: the “Time, limits and safety” section shows when the child's phone last synced its usage time (in the child row and under the day picker). If the report is older than about 75 min, the time is highlighted in yellow.
+
 ## 3.21.0 – 2026-12-04
 
 **PL**
