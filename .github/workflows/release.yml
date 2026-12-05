@@ -1,0 +1,27 @@
+name: Release
+# Wydanie na GitHubie dla kazdej nowej wersji dodatku (version w aurora_manager/config.yaml):
+# opis z odpowiedniej sekcji CHANGELOG.md + paczka zip z dodatkiem (licznik pobran).
+on:
+  push:
+    branches: [main]
+    paths: [aurora_manager/config.yaml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP '^version:\s*"?\K[0-9][^"\s]*' aurora_manager/config.yaml)
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "Wydanie v$VER juz istnieje"; exit 0; fi
+          # sekcja CHANGELOG dla tej wersji (od naglowka "## VER" do nastepnego "## ")
+          awk -v v="$VER" '/^## /{p = (index($0, "## " v " ") == 1 || $0 == "## " v)} p' aurora_manager/CHANGELOG.md | tail -n +2 > notes.md
+          [ -s notes.md ] || echo "Aurora Manager $VER" > notes.md
+          printf '\n---\nInstalacja / install: Home Assistant → Add-ons → Add-on store → ⋮ → Repositories → `https://github.com/%s`\n' "$GITHUB_REPOSITORY" >> notes.md
+          zip -qr "aurora-manager-$VER.zip" aurora_manager -x '*/__pycache__/*' '*.pyc'
+          gh release create "v$VER" "aurora-manager-$VER.zip" --title "Aurora Manager $VER" --notes-file notes.md --latest
