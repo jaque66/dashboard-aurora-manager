@@ -1950,6 +1950,14 @@ ${MD_VARS_CSS}
 #root.cl #lc { display: contents !important; }
 /* tryb edycji ukladu (Aurora 4) */
 #root.ed #dock, #root.ed .tbs, #root.ed #orbw { display: none !important; }
+.edf.sel { border-color: #ffc861 !important; box-shadow: 0 0 0 2px #ffc861, 0 0 24px rgba(255,200,97,.35); }
+/* uklad kafelkowy: pokoje i swiatla jako osobne kafelki siatki */
+#root.tiles #b-rooms, #root.tiles #rooms, #root.tiles #b-lights, #root.tiles #lts { display: contents !important; }
+#root.tiles #secr, #root.tiles #secl { display: none !important; }
+#root.tiles #rooms > .rm, #root.tiles #lts > .lp { min-width: 0; min-height: 0 !important; height: auto !important; max-height: none; width: auto !important; max-width: none !important; margin: 0 !important; flex: none !important; overflow: hidden; }
+.rm .rxs { position: relative; display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; font-size: 12px; opacity: .82; } .rm .rxs span { white-space: nowrap; }
+#root.o-nodt #hero .date { display: none !important; } #root.o-nohl #hero .hello { display: none !important; }
+#root.o-not .wxo > b { display: none !important; } #root.o-noh .wxo .hm { display: none !important; } #root.o-nod .wxo > small { display: none !important; }
 /* tryb edycji: tresc dashboardu nieklikalna - dzialaja tylko ramki blokow, pasek edycji i lista; przewijanie zostaje */
 #root.ed *, #root.ved *, #root.bed * { pointer-events: none !important; }
 #root.ed #scroll, #root.ved #vw .vb, #root.bed #scroll, #root.bed #bento { pointer-events: auto !important; }
@@ -2009,7 +2017,7 @@ ${MD_VARS_CSS}
 #root.cl.tb .lyb > .sec { padding: 0; margin: 0 0 8px; }
 #root.cl.tb .lyb .chips, #root.cl.tb .lyb .rooms, #root.cl.tb .lyb .lts { flex: 1; min-height: 0; max-height: none; padding: 0 !important; overflow-y: auto; }
 #root.cl.tb .lyb .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); align-content: start; gap: 10px; flex-direction: row; } #root.cl.tb .lyb .rooms .rm { width: auto; max-width: none; }
-#root.cl.tb .lyb .lts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; } #root.cl.tb .lyb .lts .lp { grid-column: auto !important; grid-row: auto !important; }
+#root.cl.tb .lyb .lts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; } #root.cl.tb:not(.tiles) .lyb .lts .lp { grid-column: auto !important; grid-row: auto !important; }
 #root.cl .lyb > * { order: 0 !important; }
 .chip.hot.in { opacity: 1 !important; transform: none !important; }   /* ostrzegawcze kafelki bez animacji wejscia - wczesniej czekaly na jej koniec */
 #root.cl.tb .lyb .chips { flex-direction: column; overflow-x: hidden; scroll-snap-type: none; gap: 8px; } #root.cl.tb .lyb .chips .chip { width: 100%; max-width: none; flex: none; }
@@ -2170,7 +2178,7 @@ class AuroraPulseCard extends AuroraBase {
     /* uklad z konfiguracji (kreator Aurora Manager): config.layout = {tablet: {cols, rows, blocks: {id: {x, y, w, h}}, hide: []}, phone: {order: [], hide: []}} */
     const L = this._pLay(), sr = this.shadowRoot, root = sr && sr.getElementById('root'); if (!root) return;
     const nat = !!(L && this._tb && L.tablet && L.tablet.native);   /* tablet: uklad natywny (3 kolumny: pogoda/szkola/teraz | zegar/puls/swiatla | pokoje) z ukrywaniem blokow; telefon i uklad wlasny: siatka/kolejnosc */
-    root.classList.toggle('cl', !!L); root.classList.toggle('nat', nat); if (!L) return; const R = (id) => sr.getElementById(id), scr = R('scroll'); if (!scr) return;
+    root.classList.toggle('cl', !!L); root.classList.toggle('nat', nat); root.classList.toggle('tiles', this._pTiles(L)); if (!L) return; const R = (id) => sr.getElementById(id), scr = R('scroll'); if (!scr) return;
     if (!this._lyDom) {
       const mk = (id, els) => { const w = document.createElement('div'); w.id = id; w.className = 'lyb'; scr.appendChild(w); els.forEach((e) => e && w.appendChild(e)); return w; };
       const lc = R('lc'); ['wxt', 'schl'].forEach((i) => { const e = R(i); if (e) scr.appendChild(e); }); if (lc) lc.style.display = 'contents';
@@ -2182,7 +2190,8 @@ class AuroraPulseCard extends AuroraBase {
       scr.style.setProperty('--cols', cols); scr.style.setProperty('--rows', rows);
       if (nat) { const P = {hero: [2, '1'], pulse: [2, '2'], 'b-lights': [2, '3'], 'b-left': [1, '1 / span 3'], 'b-rooms': [3, '1 / span 3']}; Object.keys(P).forEach((id) => { const el = R(id); if (!el) return; el.style.gridColumn = String(P[id][0]); el.style.gridRow = P[id][1]; });
         all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.order = ''; if (k === 'weather' || k === 'school' || k === 'now') { el.style.gridColumn = ''; el.style.gridRow = ''; } if (hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); }); const lf = R('b-left'); if (lf) lf.style.setProperty('display', ['weather', 'school', 'now'].every((k) => hide.indexOf(k) >= 0) ? 'none' : 'flex', 'important'); }
-      else { const lf = R('b-left'); if (lf) lf.style.removeProperty('display'); all.forEach((k) => { const el = R(map[k]); if (!el) return; const b = B[k], off = hide.indexOf(k) >= 0 || !b; el.style.order = ''; if (off) { el.style.setProperty('display', 'none', 'important'); return; } el.style.removeProperty('display'); el.style.gridColumn = (b.x + 1) + ' / span ' + b.w; el.style.gridRow = (b.y + 1) + ' / span ' + b.h; }); }
+      else { const lf = R('b-left'); if (lf) lf.style.removeProperty('display'); const TM = !!T.tiles; all.forEach((k) => { const el = R(map[k]); if (!el) return; if (TM && (k === 'rooms' || k === 'lights')) { el.style.removeProperty('display'); el.style.gridColumn = ''; el.style.gridRow = ''; return; } const b = B[k], off = hide.indexOf(k) >= 0 || !b; el.style.order = ''; if (off) { el.style.setProperty('display', 'none', 'important'); return; } el.style.removeProperty('display'); el.style.gridColumn = (b.x + 1) + ' / span ' + b.w; el.style.gridRow = (b.y + 1) + ' / span ' + b.h; });
+        if (TM) scr.querySelectorAll('#rooms > .rm[data-r], #lts > .lp[data-lk]').forEach((el) => { const k = el.dataset.lk || 'room:' + el.dataset.r, b = B[k]; if (!b || hide.indexOf(k) >= 0) { el.style.setProperty('display', 'none', 'important'); return; } el.style.removeProperty('display'); el.style.gridColumn = (b.x + 1) + ' / span ' + b.w; el.style.gridRow = (b.y + 1) + ' / span ' + b.h; }); }
     } else {
       root.classList.toggle('phl', !!L.phone && (L.phone.hide || []).indexOf('lights') < 0);
       const P = L.phone || {}, ord = P.order && P.order.length ? P.order : all, hide = P.hide || [], SZ = P.size || null; root.classList.toggle('pgrid', !!SZ);   /* telefon: siatka 2 kolumn, gdy uklad ma rozmiary kafelkow */
@@ -2200,14 +2209,16 @@ class AuroraPulseCard extends AuroraBase {
     const w = window.innerWidth; if (w < 900) return 'phone'; return window.matchMedia && window.matchMedia('(pointer: fine)').matches && w >= 1100 ? 'desktop' : 'tablet'; }
   _pLay() {
     const L0 = this._config && this._config.layout, base = L0 && typeof L0 === 'object' ? L0 : (L0 ? {force: L0} : null), E = this._ed, ov = this._lyOv;
-    if (E) { const o = Object.assign({}, base || {}); if (E.dev === 'phone') o.phone = {order: E.order, hide: E.hide, size: E.size}; else o.tablet = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide}; return o; }
+    if (E) { const o = Object.assign({}, base || {}); if (E.dev === 'phone') o.phone = {order: E.order, hide: E.hide, size: E.size}; else o.tablet = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide, tiles: !!E.tiles}; return o; }
     if (!ov || typeof ov !== 'object') return L0;
     /* zapisany uklad dotyczy tylko urzadzen, dla ktorych istnieje (np. sam komputer) - inne zostaja przy ukladzie z kreatora / klasycznym */
     const dev = this._pDev(), F = base && base.force, tb = F === 'tablet' || (F !== 'phone' && dev !== 'phone'), t = tb ? ((dev === 'desktop' && ov.desktop) || ov.tablet) : null, ph = tb ? null : ov.phone;
     if (!t && !ph) return L0; const o = Object.assign({}, base || {}); if (t) o.tablet = t; if (ph) o.phone = ph; return o;
   }
   _pLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
-  _pLim(k) { const n = ((((this._lyOv || {}).lim || {})[this._pDev()]) || {})[k]; return n > 0 ? n : 0; }   /* liczba powiadomien w sekcji (Szkola / Teraz) na tym urzadzeniu; 0 = domyslnie */
+  _pLim(k) { const E = this._ed, src = E && E.lim ? E.lim : (this._lyOv || {}).lim, n = (((src || {})[E ? E.dev : this._pDev()]) || {})[k]; return n > 0 ? n : 0; }
+  _pOpt() { const E = this._ed; if (E && E.opt) return E.opt; const ov = this._lyOv; if (ov && ov.opt && typeof ov.opt === 'object') return ov.opt; const L0 = this._config && this._config.layout; return (L0 && typeof L0 === 'object' && L0.opt) || {}; }   /* ustawienia kafelkow (zegar, pogoda, pokoje, swiatla) - wspolne dla wszystkich ekranow */
+  _pTiles(L) { const t = L && L.tablet; return !!(this._tb && t && typeof t === 'object' && !t.native && t.tiles && t.blocks); }   /* uklad kafelkowy: kazdy pokoj i kazde swiatlo to osobny kafelek na siatce */   /* liczba powiadomien w sekcji (Szkola / Teraz) na tym urzadzeniu; 0 = domyslnie */
   _pLySub() {
     const c = this._hass && this._hass.connection; if (this._lySub || !c || !c.subscribeMessage) return; this._lySub = 1;
     try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); if (!this._bed && this._pg) { this._pg.bento = null; if (this._hass) this._pRender(); } }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
@@ -2227,28 +2238,60 @@ class AuroraPulseCard extends AuroraBase {
       const T = cur && cur.tablet && !cur.tablet.native && cur.tablet.blocks ? cur.tablet : null; let B, rows = R, hide = T ? (T.hide || []).slice() : ((cur && cur.tablet && cur.tablet.hide) || []).slice();
       if (T) { const kx = 24 / (T.cols || 24), ky = R / (T.rows || R); B = {}; Object.keys(T.blocks).forEach((k) => { const b = T.blocks[k]; B[k] = {x: Math.round(b.x * kx), y: Math.round(b.y * ky), w: Math.max(2, Math.round(b.w * kx)), h: Math.max(2, Math.round(b.h * ky))}; }); }
       else B = this._pEdDef(rows);
-      ids.forEach((k) => { if (!B[k]) { B[k] = this._pEdDef(rows)[k]; if (hide.indexOf(k) < 0) hide.push(k); } });
-      this._ed = {dev, cols: 24, rows, blocks: B, hide, hist: []};
+      const tiles = !!(T && T.tiles), base = tiles ? ['clock', 'weather', 'school', 'now', 'pulse'] : ids;
+      base.forEach((k) => { if (!B[k]) { B[k] = this._pEdDef(rows)[k]; if (hide.indexOf(k) < 0) hide.push(k); } });
+      this._ed = {dev, cols: 24, rows, blocks: B, hide, hist: [], tiles: true};
+      if (!tiles) { const t = this._pEdTiles(B, hide); this._ed.blocks = t.B; this._ed.hide = t.H; this._ed.opt0 = t.O; this._ed.conv = true; }   /* uklad sekcji -> kafelki (pokoje i swiatla osobno) */
+      else this._roomsL().forEach((r) => { const k = 'room:' + r.id; if (!B[k]) { B[k] = {x: 0, y: 0, w: 6, h: 2}; hide.push(k); } });   /* nowy pokoj: ukryty, do pokazania */
     }
-    this._ed.orig = JSON.stringify([this._ed.blocks, this._ed.order, this._ed.hide, this._ed.size]);
-    this.shadowRoot.getElementById('root').classList.add('ed'); this._pTb(); this._pEdDraw();
+    this._ed.opt = JSON.parse(JSON.stringify(this._pOptSaved())); if (this._ed.opt0) { Object.assign(this._ed.opt, this._ed.opt0); delete this._ed.opt0; } this._ed.lim = JSON.parse(JSON.stringify((this._lyOv || {}).lim || {}));
+    this._ed.orig = this._ed.conv ? '' : this._pEdKey();   /* przejscie z sekcji na kafelki mozna od razu zapisac */
+    this.shadowRoot.getElementById('root').classList.add('ed'); this._pTb(); this._pRender(); this._pApplyLayout(); this._pEdDraw();
   }
-  _pEdSnap() { const E = this._ed; E.hist.push(JSON.stringify([E.blocks, E.order, E.hide, E.size])); if (E.hist.length > 50) E.hist.shift(); }
-  _pEdClose() { const sr = this.shadowRoot; this._ed = null; sr.querySelectorAll('.edf, #edgrid, #edbar, #edph').forEach((x) => x.remove()); if (typeof this._edOnDraw === 'function') this._edOnDraw(); sr.getElementById('root').classList.remove('ed'); this._pTb(); }
+  _pEdKey() { const E = this._ed; return JSON.stringify([E.blocks, E.order, E.hide, E.size, E.opt, E.lim]); }
+  _pEdSnap() { const E = this._ed; E.hist.push(this._pEdKey()); if (E.hist.length > 50) E.hist.shift(); }
+  _pOptSaved() { const E = this._ed; this._ed = null; const o = this._pOpt(); this._ed = E; return o || {}; }
+  _pEdNm(k) { const NM = {clock: 'Zegar', weather: 'Pogoda', school: 'Szkoła', now: 'Teraz', pulse: 'Puls domu', lights: 'Światła', rooms: 'Pokoje'}; if (NM[k]) return NM[k];
+    if (/^room:/.test(k)) { const r = this._roomsL().find((x) => 'room:' + x.id === k); return r ? r.name : ''; }
+    if (/^light:/.test(k)) { const E = this._ed, o = ((E && E.opt) || this._pOpt())[k] || {}, st = o.e && this._hass && this._hass.states[o.e]; return o.n || (st ? String(st.attributes.friendly_name || o.e) : 'Światło'); } return ''; }
+  _pEdArea(r, n, mw, mh) {   /* podzial prostokata na n kafelkow (kolumny dobrane tak, by kafelek mial co najmniej mw x mh) */
+    let c = 1; const maxc = Math.max(1, Math.floor(r.w / mw)); while (c < maxc && Math.floor(r.h / Math.ceil(n / c)) < mh) c++;
+    const ww = Math.floor(r.w / c), hh = Math.max(mh, Math.floor(r.h / Math.max(1, Math.ceil(n / c)))), cap = c * Math.max(1, Math.floor(r.h / hh));
+    return Array.from({length: Math.min(n, cap)}, (x, i) => ({x: r.x + (i % c) * ww, y: r.y + Math.floor(i / c) * hh, w: ww, h: hh}));
+  }
+  _pEdTiles(B, hide) {   /* uklad sekcji -> uklad kafelkowy: pole Pokoje dzielone na kafelki pokoi, pole Swiatla na kafelki swiatel */
+    const out = {}, H = hide.filter((k) => k !== 'rooms' && k !== 'lights'), O = {}; ['clock', 'weather', 'school', 'now', 'pulse'].forEach((k) => { if (B[k]) out[k] = Object.assign({}, B[k]); });
+    const rooms = this._roomsL(), rb = B.rooms && hide.indexOf('rooms') < 0 ? B.rooms : null, ra = rb ? this._pEdArea(rb, rooms.length, 3, 2) : [];
+    rooms.forEach((r, i) => { const k = 'room:' + r.id; if (ra[i]) out[k] = ra[i]; else { out[k] = {x: 0, y: 0, w: 6, h: 2}; H.push(k); } });
+    const lb = B.lights && hide.indexOf('lights') < 0 ? B.lights : null;
+    if (lb) { const LP = this._pLP || [], c = Math.max(1, Math.floor(lb.w / 4)), ww = Math.floor(lb.w / c), cap = c * Math.max(1, Math.floor(lb.h / 2));
+      LP.slice(0, cap).forEach((x, i) => { const k = 'light:' + (i + 1); out[k] = {x: lb.x + (i % c) * ww, y: lb.y + Math.floor(i / c) * 2, w: ww, h: 2}; O[k] = {e: x[0]}; }); }
+    return {B: out, H, O};
+  }
+  _pEdSpot(k, w, h) { const E = this._ed; for (let hh = h; hh >= 2; hh--) for (let ww = w; ww >= 2; ww--) for (let y = 0; y + hh <= E.rows; y++) for (let x = 0; x + ww <= E.cols; x++) if (this._pEdFits(k, x, y, ww, hh)) return {x, y, w: ww, h: hh}; return null; }
+  /* API dla Aurora Managera (panel ustawien wybranego kafelka) */
+  _pEdSel(k) { const E = this._ed; if (!E) return; E.sel = k || null; this._pEdDraw(); }
+  _pEdOptSet(k, patch) { const E = this._ed; if (!E) return; this._pEdSnap(); const o = Object.assign({}, E.opt[k] || {}, patch); Object.keys(o).forEach((x) => { if (o[x] === undefined || o[x] === null || (Array.isArray(o[x]) && !o[x].length && x !== 'show')) delete o[x]; }); if (Object.keys(o).length) E.opt[k] = o; else delete E.opt[k]; this._pRender(); this._pApplyLayout(); this._pEdDraw(); }
+  _pEdLimSet(k, n) { const E = this._ed; if (!E) return; this._pEdSnap(); const d = Object.assign({}, E.lim[E.dev] || {}); if (n > 0) d[k] = n; else delete d[k]; if (Object.keys(d).length) E.lim[E.dev] = d; else delete E.lim[E.dev]; this._pRender(); this._pEdDraw(); }
+  _pEdAddLight(e) { const E = this._ed; if (!E || !E.tiles) return false; let n = 1; while (E.blocks['light:' + n]) n++; const k = 'light:' + n, sp = this._pEdSpot(k, 4, 2); if (!sp) { this._pToast('Brak miejsca – zmniejsz inne kafelki'); return false; }
+    this._pEdSnap(); E.blocks[k] = sp; E.opt[k] = {e}; E.sel = k; this._pRender(); this._pApplyLayout(); this._pEdDraw(); return true; }
+  _pEdShow(k) { const b = document.createElement('button'); b.dataset.ed = 'show'; b.dataset.k = k; this._pEdAct({target: b}); }
+  _pEdClose() { const sr = this.shadowRoot; this._ed = null; sr.querySelectorAll('.edf, #edgrid, #edbar, #edph').forEach((x) => x.remove()); if (typeof this._edOnDraw === 'function') this._edOnDraw(); sr.getElementById('root').classList.remove('ed'); this._pTb(); if (this._hass) this._pRender(); }
   _pEdSave(clear) {
     const E = this._ed; if (!E) return; const k = E.dev === 'phone' ? 'phone' : E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2});
-    if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide, size: E.size} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
+    if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide, size: E.size} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide, tiles: !!E.tiles};
+    if (!clear) { if (E.opt && Object.keys(E.opt).length) v.opt = E.opt; else delete v.opt; if (E.lim && Object.keys(E.lim).length) v.lim = E.lim; else delete v.lim; }
     if (v.phone && v.phone.size) { Object.keys(v.phone.size).forEach((k) => { const z = v.phone.size[k]; if (!z || (z.w !== 1 && !z.h)) delete v.phone.size[k]; }); if (!Object.keys(v.phone.size).length) delete v.phone.size; }
-    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pEdClose(); this._pToast(clear ? 'Przywrócono układ klasyczny' : 'Układ zapisany – widać go na wszystkich ekranach'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
   _pEdDraw() {
     const E = this._ed, sr = this.shadowRoot; if (!E) return; const NM = {clock: 'Zegar', weather: 'Pogoda', school: 'Szkoła', now: 'Teraz', pulse: 'Puls domu', lights: 'Światła', rooms: 'Pokoje'}, DV = {tablet: 'tablet', desktop: 'komputer', phone: 'telefon'};
     sr.querySelectorAll('.edf, #edgrid, #edbar, #edph').forEach((x) => x.remove()); const root = sr.getElementById('root'), sc = sr.getElementById('scroll');
-    const hid = Object.keys(NM).filter((k) => E.hide.indexOf(k) >= 0), dirty = JSON.stringify([E.blocks, E.order, E.hide]) !== E.orig;
+    const hid = (E.dev === 'phone' ? Object.keys(NM) : Object.keys(E.blocks)).filter((k) => E.hide.indexOf(k) >= 0 && this._pEdNm(k)), dirty = this._pEdKey() !== E.orig;
     const bar = document.createElement('div'); bar.id = 'edbar';
-    bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:pencil-ruler"></ha-icon><b>Układ · ${DV[E.dev]}</b><small>${E.dev === 'phone' ? 'kolejność i widoczność bloków' : 'przeciągnij blok, rozmiar zmienisz narożnikiem'}</small></div>${hid.length ? `<div class="edh">${hid.map((k) => `<button data-ed="show" data-k="${k}"><ha-icon icon="mdi:plus"></ha-icon>${NM[k]}</button>`).join('')}</div>` : ''}<div class="edb"><button data-ed="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button>${E.dev === 'phone' ? '' : '<button data-ed="def"><ha-icon icon="mdi:view-grid-outline"></ha-icon>Siatka domyślna</button>'}<button data-ed="classic"><ha-icon icon="mdi:backup-restore"></ha-icon>Klasyczny</button><button data-ed="cancel">Anuluj</button><button class="pri" data-ed="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
+    bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:pencil-ruler"></ha-icon><b>Układ · ${DV[E.dev]}</b><small>${E.dev === 'phone' ? 'kolejność i widoczność bloków' : 'przeciągnij blok, rozmiar zmienisz narożnikiem'}</small></div>${hid.length ? `<div class="edh">${hid.map((k) => `<button data-ed="show" data-k="${esc(k)}"><ha-icon icon="mdi:plus"></ha-icon>${esc(this._pEdNm(k))}</button>`).join('')}</div>` : ''}<div class="edb"><button data-ed="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button>${E.dev === 'phone' ? '' : '<button data-ed="def"><ha-icon icon="mdi:view-grid-outline"></ha-icon>Siatka domyślna</button>'}<button data-ed="classic"><ha-icon icon="mdi:backup-restore"></ha-icon>Klasyczny</button><button data-ed="cancel">Anuluj</button><button class="pri" data-ed="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
     root.appendChild(bar); bar.onclick = (ev) => this._pEdAct(ev);
     if (E.dev === 'phone') {
       this._pEdPhFrames(NM); if (this._edExt) { if (typeof this._edOnDraw === 'function') this._edOnDraw(); return; }   /* Manager pokazuje liste kolejnosci w swoim panelu */
@@ -2257,15 +2300,16 @@ class AuroraPulseCard extends AuroraBase {
       root.appendChild(ph); ph.onclick = (ev) => this._pEdAct(ev); return;
     }
     const g = document.createElement('div'); g.id = 'edgrid'; g.style.gridColumn = '1 / span ' + E.cols; g.style.gridRow = '1 / span ' + E.rows; g.style.setProperty('--ec', E.cols); g.style.setProperty('--er', E.rows); g.innerHTML = '<i></i>'.repeat(E.cols * E.rows); sc.appendChild(g);
-    Object.keys(E.blocks).forEach((k) => { if (E.hide.indexOf(k) >= 0 || !NM[k]) return; const b = E.blocks[k], f = document.createElement('div'); f.className = 'edf'; f.dataset.k = k;
+    Object.keys(E.blocks).forEach((k) => { const nm = this._pEdNm(k); if (E.hide.indexOf(k) >= 0 || !nm) return; const b = E.blocks[k], f = document.createElement('div'); f.className = 'edf' + (E.sel === k ? ' sel' : ''); f.dataset.k = k;
       f.style.gridColumn = (b.x + 1) + ' / span ' + b.w; f.style.gridRow = (b.y + 1) + ' / span ' + b.h;
-      f.innerHTML = `<span class="edn">${NM[k]}<small>${b.w}×${b.h}</small></span><button class="edx" data-ed="hide" data-k="${k}" aria-label="Ukryj"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button><i class="edz" aria-label="Zmień rozmiar"></i>`;
+      f.innerHTML = `<span class="edn">${esc(nm)}<small>${b.w}×${b.h}</small></span><button class="edx" data-ed="hide" data-k="${esc(k)}" aria-label="${/^light:/.test(k) ? 'Usuń' : 'Ukryj'}"><ha-icon icon="${/^light:/.test(k) ? 'mdi:close' : 'mdi:eye-off-outline'}"></ha-icon></button><i class="edz" aria-label="Zmień rozmiar"></i>`;
       sc.appendChild(f); f.addEventListener('pointerdown', (ev) => this._pEdDown(ev, k)); f.querySelector('.edx').onclick = (ev) => { ev.stopPropagation(); this._pEdAct(ev); }; });
+    if (typeof this._edOnDraw === 'function') this._edOnDraw();
   }
   _pEdPhFrames(NM) {   /* telefon: ramka na kazdym kafelku - narozkiem zmieniasz szerokosc (cala / polowa) i wysokosc, przeciagniecie zmienia kolejnosc */
     const E = this._ed, sr = this.shadowRoot, R = (id) => sr.getElementById(id), map = {clock: 'hero', school: 'schl', now: 'b-now', pulse: 'pulse', rooms: 'b-rooms', lights: 'b-lights'};
     sr.getElementById('root').classList.add('pgrid'); this._pApplyLayout();
-    Object.keys(map).forEach((k) => { const el = R(map[k]); if (!el || E.hide.indexOf(k) >= 0) return; const z = E.size[k] || {}, f = document.createElement('div'); f.className = 'edf edpf'; f.dataset.k = k;
+    Object.keys(map).forEach((k) => { const el = R(map[k]); if (!el || E.hide.indexOf(k) >= 0) return; const z = E.size[k] || {}, f = document.createElement('div'); f.className = 'edf edpf' + (E.sel === k ? ' sel' : ''); f.dataset.k = k;
       f.innerHTML = `<span class="edn">${NM[k]}<small>${z.w === 1 ? '½' : 'cała'}${z.h ? ' · ' + z.h + ' px' : ''}</small></span><button class="edx" data-ed="hide" data-k="${k}" aria-label="Ukryj"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button><i class="edz"></i>`;
       el.appendChild(f); f.querySelector('.edx').onclick = (ev) => { ev.stopPropagation(); this._pEdAct(ev); };
       f.addEventListener('pointerdown', (ev) => {
@@ -2278,7 +2322,7 @@ class AuroraPulseCard extends AuroraBase {
             const vis = E.order.filter((x) => x !== k && x !== 'weather' && E.hide.indexOf(x) < 0 && R(map[x])); let at = vis.length;
             for (let i = 0; i < vis.length; i++) { const rr = R(map[vis[i]]).getBoundingClientRect(); if (e.clientY < rr.top + rr.height / 2 || (e.clientY < rr.bottom && e.clientX < rr.left + rr.width / 2)) { at = i; break; } }
             const rest = E.order.filter((x) => x !== k), anchor = vis[at]; rest.splice(anchor ? rest.indexOf(anchor) : rest.length, 0, k); E.order = rest; }
-          if (moved) { this._pApplyLayout(); this._pEdDraw(); } };
+          if (moved) { this._pApplyLayout(); this._pEdDraw(); } else this._pEdSel(k); };
         f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
       }); });
   }
@@ -2292,7 +2336,7 @@ class AuroraPulseCard extends AuroraBase {
     const mv = (e) => { const dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / rh), b = E.blocks[k];
       const n = rz ? {x: b0.x, y: b0.y, w: Math.max(2, b0.w + dx), h: Math.max(2, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h};
       if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && this._pEdFits(k, n.x, n.y, n.w, n.h)) { if (!moved) { E.blocks[k] = b0; this._pEdSnap(); moved = true; } E.blocks[k] = n; f.style.gridColumn = (n.x + 1) + ' / span ' + n.w; f.style.gridRow = (n.y + 1) + ' / span ' + n.h; const sm = f.querySelector('.edn small'); if (sm) sm.textContent = n.w + '×' + n.h; this._pApplyLayout(); } };
-    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) this._pEdDraw(); };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) this._pEdDraw(); else this._pEdSel(k); };   /* klikniecie = wybor kafelka (ustawienia w Managerze) */
     f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
   }
   _pEdAct(ev) {
@@ -2300,9 +2344,10 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'cancel') { this._pEdClose(); return; }
     if (a === 'save') { this._pEdSave(false); return; }
     if (a === 'classic') { if (!this._edCf) { this._edCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._edCf = 0; if (this._ed) this._pEdDraw(); }, 3000); return; } this._edCf = 0; this._pEdSave(true); return; }
-    if (a === 'undo') { const h = E.hist.pop(); if (h) { const x = JSON.parse(h); E.blocks = x[0]; if (x[1]) E.order = x[1]; E.hide = x[2]; if (x[3]) E.size = x[3]; } }
+    if (a === 'undo') { const h = E.hist.pop(); if (h) { const x = JSON.parse(h); E.blocks = x[0]; if (x[1]) E.order = x[1]; E.hide = x[2]; if (x[3]) E.size = x[3]; if (x[4]) E.opt = x[4]; if (x[5]) E.lim = x[5]; } this._pRender(); }
     else { this._pEdSnap();
-      if (a === 'def') { E.blocks = this._pEdDef(E.rows); E.hide = []; }
+      if (a === 'def') { E.blocks = this._pEdDef(E.rows); E.hide = []; if (E.tiles) { const t = this._pEdTiles(E.blocks, E.hide); E.blocks = t.B; E.hide = t.H; Object.keys(E.opt).forEach((x) => { if (/^light:/.test(x)) delete E.opt[x]; }); Object.assign(E.opt, t.O); } this._pRender(); }
+      else if (a === 'hide' && /^light:/.test(k)) { delete E.blocks[k]; delete E.opt[k]; if (E.sel === k) E.sel = null; this._pRender(); }   /* kafelek swiatla: usuniecie */
       else if (a === 'hide' || (a === 'eye' && E.hide.indexOf(k) < 0)) E.hide.push(k);
       else if (a === 'eye') E.hide = E.hide.filter((x) => x !== k);
       else if (a === 'pw') { const z = Object.assign({}, E.size[k] || {}); z.w = z.w === 1 ? 2 : 1; E.size[k] = z; }   /* telefon: cala szerokosc <-> polowa */
@@ -2315,6 +2360,12 @@ class AuroraPulseCard extends AuroraBase {
   /* swobodny uklad: zawartosc bloku skaluje sie (CSS zoom), by zmiescic sie w jego polu.
      Pokoje / zegar / pogoda / szkola: calosc musi sie zmiescic; Teraz i swiatla to listy przewijane - skala tylko, gdy blok jest za waski na kafelek.
      Liczone tylko przy zmianie rozmiaru bloku lub liczby elementow (slaby tablet). */
+  _pLtTiles(LP, TB, tpos, OPT) {   /* uklad kafelkowy: kafelki swiatel z wybrana encja */
+    return Object.keys(TB).filter((k) => /^light:/.test(k)).map((k) => { const o = OPT[k] || {}, e = o.e, st = e && this._hass.states[e], lx = e ? LP.find((x) => x[0] === e) : null;
+      if (!st) return `<div class="lp" data-lk="${esc(k)}" style="${tpos(k)}"><ha-icon icon="mdi:lightbulb-question-outline"></ha-icon><span><b>${e ? 'Brak encji' : 'Wybierz światło'}</b><small>${esc(e || 'w Aurora Managerze')}</small></span></div>`;
+      const nm = o.n || (lx ? lx[1] : String(st.attributes.friendly_name || e)), ic = (lx && lx[2]) || st.attributes.icon || (/^switch\./.test(e) ? 'mdi:power-socket-eu' : 'mdi:lightbulb-outline'), rn = lx ? lx[3] : '', bp = this._pBp(e);
+      return `<button class="lp${st.state === 'on' ? ' on' : ''}" style="${tpos(k)}" data-a="tg" data-e="${esc(e)}" data-lk="${esc(k)}"><ha-icon icon="${ic}"></ha-icon><span><b>${esc(nm)}</b>${(rn || bp) ? `<small>${bp ? `<em class="bp">${bp}</em>` : ''}${rn && bp ? ' · ' : ''}${esc(rn)}</small>` : ''}</span></button>`; }).join('');
+  }
   _pFitOff() { const sr = this.shadowRoot; if (!sr || !this._fitK) return; ['hero', 'wxt', 'schl', 'b-rooms', 'b-now', 'b-lights'].forEach((id) => { const el = sr.getElementById(id); if (el) el.style.zoom = ''; }); this._fitK = null; }
   _pFit(force) {
     const sr = this.shadowRoot, rt = sr && sr.getElementById('root'); if (!rt || !this._tb || !rt.classList.contains('cl') || rt.classList.contains('nat')) return;
@@ -2329,6 +2380,15 @@ class AuroraPulseCard extends AuroraBase {
       el.style.zoom = '1'; if (fits()) return; let lo = .35, hi = 1;
       for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; el.style.zoom = String(m); if (fits()) lo = m; else hi = m; }
       el.style.zoom = String(Math.floor(lo * 100) / 100);
+    });
+    if (rt.classList.contains('tiles')) sr.querySelectorAll('#rooms > .rm, #lts > .lp').forEach((el) => {   /* uklad kafelkowy: kazdy kafelek pokoju / swiatla skaluje zawartosc do swojego pola */
+      if (el.style.display === 'none') return; const id = 't:' + (el.dataset.lk || el.dataset.r), br = el.getBoundingClientRect(), key = Math.round(br.width) + 'x' + Math.round(br.height) + ':' + el.innerHTML.length, c = K[id];
+      if (!force && c && c.key === key) { if (el.style.zoom !== c.z) el.style.zoom = c.z; return; }
+      el.style.zoom = '1'; const cw = el.clientWidth, ch = el.clientHeight; if (!cw || !ch) return; const cs = getComputedStyle(el), kids = [...el.children].filter((x) => getComputedStyle(x).position !== 'absolute');
+      const pv = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0), ph = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0), row = cs.flexDirection === 'row' || cs.display === 'grid';
+      const nh = row ? Math.max(0, ...kids.map((x) => x.scrollHeight)) + pv : kids.reduce((a, x) => a + x.scrollHeight, 0) + (parseFloat(cs.rowGap) || 0) * Math.max(0, kids.length - 1) + pv;
+      const nw = row ? kids.reduce((a, x) => a + x.scrollWidth, 0) + (parseFloat(cs.columnGap) || 0) * Math.max(0, kids.length - 1) + ph : Math.max(0, ...kids.map((x) => x.scrollWidth)) + ph;
+      const z = String(Math.floor(Math.max(.4, Math.min(1, cw / Math.max(nw, 1), ch / Math.max(nh, 1))) * 100) / 100); el.style.zoom = z; K[id] = {key, z};
     });
   }
   /* ===== Aurora 4: swobodny uklad pozostalych widokow =====
@@ -2425,7 +2485,7 @@ class AuroraPulseCard extends AuroraBase {
     const ent = Object.assign({}, v.views[key] || {}); if (clear) delete ent[dk]; else ent[dk] = dk === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
     if (Object.keys(ent).length) v.views[key] = ent; else delete v.views[key]; if (!Object.keys(v.views).length) delete v.views;
     if (E.a && !E.own && !clear && v.views && v.views[E.k + ':' + E.a] && v.views[E.k + ':' + E.a][dk]) { const o = Object.assign({}, v.views[E.k + ':' + E.a]); delete o[dk]; if (Object.keys(o).length) v.views[E.k + ':' + E.a] = o; else delete v.views[E.k + ':' + E.a]; }   /* wspolny uklad pokoi: usuwamy wlasny uklad tego pokoju */
-    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pVEdClose(); this._pToast(clear ? 'Przywrócono domyślny układ widoku' : 'Układ widoku zapisany'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2477,7 +2537,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'save' || a === 'def') {
       if (a === 'def' && !this._bedCf) { this._bedCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._bedCf = 0; if (this._bed) this._pBnEdDraw(); }, 3000); return; } this._bedCf = 0;
       const v = Object.assign({}, this._lyOv || {}, {v: 2}), bt = Object.assign({}, v.bento || {}); if (a === 'def') delete bt[E.dev]; else bt[E.dev] = {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
-      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
+      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt'].some((x) => v[x]) ? v : null;
       this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pBnEdClose(); this._pToast(a === 'def' ? 'Przywrócono domyślne Kafelki' : 'Układ Kafelek zapisany'); }).catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
       return;
     }
@@ -2730,6 +2790,7 @@ class AuroraPulseCard extends AuroraBase {
     const fcH = ((this._fc || {}).h || []).filter((x) => new Date(x.datetime).getTime() >= Date.now() - 1800000).slice(0, 5), whr = fcH.length ? '<div class="wxh">' + fcH.map((x) => { const t = new Date(x.datetime), c = WX[x.condition] || ['mdi:weather-cloudy', '']; return `<span><small>${String(t.getHours()).padStart(2, '0')}:00</small><ha-icon icon="${c[0]}"></ha-icon><b>${Math.round(+x.temperature)}°</b></span>`; }).join('') + '</div>' : '';
     const xmc = this._pXm() ? (() => { const n = new Date(), y = n.getMonth() === 11 && n.getDate() > 26 || n.getMonth() === 0 ? n.getFullYear() + (n.getMonth() === 0 ? 0 : 1) : n.getFullYear(), w = new Date(y, 11, 24), dd = Math.ceil((w - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); return `<div class="xmc">🎄 ${n.getMonth() === 11 && n.getDate() >= 24 && n.getDate() <= 26 ? 'Wesołych Świąt!' : dd > 0 && dd < 330 ? 'do Wigilii: ' + dd + (dd === 1 ? ' dzień' : ' dni') : 'Wesołych Świąt!'}</div>`; })() : '';
     const wxTile = `<button class="wxo gl in" style="--i:1" data-a="go" data-go="pogoda"><div class="wfx">${this._pWfx || ''}</div><ha-icon icon="${wx[0]}"></ha-icon><b>${ot === null ? '—' : ot.toFixed(1).replace('.', ',') + '°'}</b><small>${esc(wx[1])}</small>${oh === null ? '' : `<span class="hm">💧 ${Math.round(oh)}%</span>`}</button>`;
+    { const O = this._pOpt(), oc = O.clock || {}, ow = O.weather || {}; rt.classList.toggle('o-nodt', oc.date === false); rt.classList.toggle('o-nohl', oc.hello === false); rt.classList.toggle('o-not', ow.t === false); rt.classList.toggle('o-noh', ow.h === false); rt.classList.toggle('o-nod', ow.d === false); }
     this._pSet('hero', `<div class="in gl hcl" style="--i:0"><div class="hello">${hello}</div><div class="time" id="tm">--:--</div><div class="date" id="dt"></div>${xmc}</div>${wxTile}`);
     if (this._tb) this._pSet('wxt', wxTile);
     this._pSchool();
@@ -2785,13 +2846,16 @@ class AuroraPulseCard extends AuroraBase {
     const nLim = this._pLim('now'), MX = nLim || (this._tb ? 99 : (window.__pMX || 2)), mo = this._pMore && this._pMore.chips, chHi = nLim ? [] : ch.filter((c) => c.sev >= 1), chv = mo ? ch : (chHi.length > MX ? chHi : ch.slice(0, MX));   /* wlasny limit z Managera: dokladnie tyle, reszta pod 'Pokaz jeszcze' */   /* wiecej niz MX komunikatow o wadze sredniej/waznej: wszystkie one, niskie ukryte; w przeciwnym razie limit MX */
     this._pSet('chips', ch.length ? chv.map((c, i) => `<button class="chip gl in${c.hot ? ' hot' : ''}" style="--i:${i + 6};--cc:${c.col}" data-a="go" data-go="${esc(c.act === 'air' ? 'powietrze' : (c.go || 'status'))}"${c.k ? ` data-k="${esc(c.k)}"` : ''}><span class="ci"><ha-icon icon="${c.ic}"></ha-icon></span><span>${c.eq ? `<b class="eqb"><span class="tx">${esc(c.t)}</span><span class="eqv"><i></i><i></i><i></i></span></b>` : `<b>${esc(c.t)}</b>`}<small>${esc(c.sub || '')}</small></span></button>`).join('') + (ch.length > (chHi.length > MX ? chHi.length : MX) ? `<button class="mre${nLim ? ' lim' : ''}" data-a="more" data-w="chips"><span>${mo ? 'Zwiń' : 'Pokaż jeszcze ' + (ch.length - (chHi.length > MX ? chHi.length : MX))}</span><ha-icon icon="${mo ? 'mdi:chevron-up' : 'mdi:chevron-down'}"></ha-icon></button>` : '') : `<div class="chip gl in" style="--i:6;--cc:${A}"><span class="ci"><ha-icon icon="mdi:weather-night"></ha-icon></span><span><b>Spokojnie</b><small>Nic się teraz nie dzieje</small></span></div>`);
     /* pokoje */
-    this._pSet('rooms', rooms.map((r, i) => { const p = this._pal(r.c), col = p[1], t = r.t ? this._n(r.t) : null, h = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, on = r.occ && this._s(r.occ) === 'on';
+    const OPT = this._pOpt(), LL = this._pLay(), TM = this._pTiles(LL), TB = TM ? LL.tablet.blocks : {}, TH = TM ? (LL.tablet.hide || []) : [];
+    const tpos = (k) => { const b = TB[k]; return !b || TH.indexOf(k) >= 0 ? 'display:none !important' : 'grid-column:' + (b.x + 1) + ' / span ' + b.w + ';grid-row:' + (b.y + 1) + ' / span ' + b.h; };
+    const fmtE = (e) => { const st = this._hass.states[e]; if (!st) return '—'; try { if (this._hass.formatEntityState) return this._hass.formatEntityState(st); } catch (x) { /* ignore */ } const u = st.attributes.unit_of_measurement, n = parseFloat(st.state); return (isNaN(n) ? st.state : (Math.round(n * 10) / 10).toString().replace('.', ',')) + (u ? ' ' + u : ''); };
+    this._pSet('rooms', rooms.map((r, i) => { const ro = OPT['room:' + r.id] || {}, sh = (x) => !ro.show || ro.show.indexOf(x) >= 0, p = this._pal(r.c), col = p[1], t = r.t && sh('t') ? this._n(r.t) : null, h = r.h && sh('h') ? this._n(r.h) : null, lx = r.lux && sh('lux') ? this._n(r.lux) : null, on = r.occ && this._s(r.occ) === 'on';
       const dv = (r.dev || []).filter((x) => !(x[3] && x[3].room) && /^(light|switch)\./.test(x[0]) && !/hdmi/i.test(x[1] + ' ' + x[0])).slice(0, 4);
       const lamp = (r.dev || []).filter((x) => !(x[3] && x[3].room) && !/hdmi/i.test(x[1] + ' ' + x[0]) && /^(light|switch)\./.test(x[0]) && this._s(x[0]) === 'on'), lb = lamp.length ? `<ha-icon class="lbi" icon="mdi:lightbulb-on" title="Świeci: ${esc(lamp.map((x) => x[1]).join(', '))}"></ha-icon>` : '';
       const au = r.auto ? this._s(r.auto) : '', at = r.auto && au !== 'unavailable' ? `<button class="atb${au === 'on' ? ' on' : ''}" data-a="aut" data-e="${esc(r.auto)}" aria-label="Automatyczne gaszenie"><ha-icon icon="${au === 'on' ? 'mdi:timer-outline' : 'mdi:timer-off-outline'}"></ha-icon></button>` : '';
-      const big = t !== null ? `<b>${t.toFixed(1).replace('.', ',')}<em>°C</em></b>` : lx !== null ? `<b><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${Math.round(lx)}<em> lx</em></b>` : '<b>—</b>';   /* pokoj bez termometru (np. przedpokoj) pokazuje czujnik swiatla */
-      return `<div class="rm gl in${on || lamp.length ? ' act' : ''}${on ? ' po' : ''}${r.occ ? '' : ' nomk'}" style="--i:${i + 8};--rc:${col}" data-a="room" data-r="${esc(r.id)}">${roomArt(r)}<div class="rh">${r.occ ? '<span class="mk"><i></i></span>' : ''}<span class="rn">${esc(r.name)}</span>${lb}${at}</div>
-        <div class="rv">${big}${h === null ? '' : `<span>${Math.round(h)}<em> %</em></span>`}${t !== null && lx !== null && h === null ? `<span style="color:#ffd36b">${Math.round(lx)}<em> lx</em></span>` : ''}</div>
+      const big = t !== null ? `<b>${t.toFixed(1).replace('.', ',')}<em>°C</em></b>` : lx !== null ? `<b><ha-icon icon="mdi:white-balance-sunny"></ha-icon>${Math.round(lx)}<em> lx</em></b>` : (sh('t') || sh('lux') ? '<b>—</b>' : '');   /* pokoj bez termometru (np. przedpokoj) pokazuje czujnik swiatla */
+      return `<div class="rm gl in${on || lamp.length ? ' act' : ''}${on ? ' po' : ''}${r.occ && sh('occ') ? '' : ' nomk'}" style="--i:${i + 8};--rc:${col}${TM ? ';' + tpos('room:' + r.id) : ''}" data-a="room" data-r="${esc(r.id)}">${sh('art') ? roomArt(r) : ''}<div class="rh">${r.occ && sh('occ') ? '<span class="mk"><i></i></span>' : ''}<span class="rn">${esc(ro.n || r.name)}</span>${sh('light') ? lb : ''}${sh('auto') ? at : ''}</div>
+        <div class="rv">${big}${h === null ? '' : `<span>${Math.round(h)}<em> %</em></span>`}${t !== null && lx !== null && h === null ? `<span style="color:#ffd36b">${Math.round(lx)}<em> lx</em></span>` : ''}</div>${(ro.ext || []).length ? `<div class="rxs">${ro.ext.filter((e) => this._hass.states[e]).map((e) => `<span title="${esc(String(this._hass.states[e].attributes.friendly_name || e))}">${esc(fmtE(e))}</span>`).join('')}</div>` : ''}
         </div>`; }).join(''));
     /* swiatla: wszystkie wlaczniki w jednym miejscu (dlugie przytrzymanie = jasnosc / kolor) */
     const seen = new Set(), LP = []; (PC.rooms || []).forEach((r) => (r.dev || []).forEach((x) => { if (/^(light|switch)\./.test(x[0]) && !(x[3] && x[3].room) && !/hdmi/i.test(x[1] + ' ' + x[0]) && !seen.has(x[0]) && this._hass.states[x[0]]) { seen.add(x[0]); LP.push([x[0], x[1], /(piec|blat)/.test(x[0]) ? 'mdi:led-strip-variant' : x[2], r.name]); } }));
@@ -2802,7 +2866,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._tb) { const G = {}; LP.forEach((x) => { (G[x[3] || x[0]] = G[x[3] || x[0]] || []).push(x); }); const gs = Object.keys(G), mu = gs.filter((k) => G[k].length > 1), sg = gs.filter((k) => G[k].length === 1), cs = mu.length ? Math.max(1, Math.floor(6 / mu.length)) : 6;
       mu.forEach((k, gi) => G[k].forEach((x, i) => { lpPos[x[0]] = `grid-column:${gi * cs + 1} / span ${cs};grid-row:${i + 1}`; }));
       const rw = mu.length ? 3 : 1, ss = sg.length ? Math.max(1, Math.floor(6 / sg.length)) : 6; sg.forEach((k, gi) => { lpPos[G[k][0][0]] = `grid-column:${gi * ss + 1} / span ${ss};grid-row:${rw}`; }); }
-    this._pSet('lts', LP.map((x) => `<button class="lp${this._s(x[0]) === 'on' ? ' on' : ''}" ${lpPos[x[0]] ? `style="${lpPos[x[0]]}" ` : ''}data-a="tg" data-e="${esc(x[0])}"><ha-icon icon="${x[2] || 'mdi:lightbulb-outline'}"></ha-icon><span><b>${esc(x[1])}</b>${(x[3] || this._pBp(x[0])) ? `<small>${this._pBp(x[0]) ? `<em class="bp">${this._pBp(x[0])}</em>` : ''}${x[3] && this._pBp(x[0]) ? ' · ' : ''}${esc(x[3] || '')}</small>` : ''}</span></button>`).join(''));
+    this._pSet('lts', TM ? this._pLtTiles(LP, TB, tpos, OPT) : LP.map((x) => `<button class="lp${this._s(x[0]) === 'on' ? ' on' : ''}" ${lpPos[x[0]] ? `style="${lpPos[x[0]]}" ` : ''}data-a="tg" data-e="${esc(x[0])}"><ha-icon icon="${x[2] || 'mdi:lightbulb-outline'}"></ha-icon><span><b>${esc(x[1])}</b>${(x[3] || this._pBp(x[0])) ? `<small>${this._pBp(x[0]) ? `<em class="bp">${this._pBp(x[0])}</em>` : ''}${x[3] && this._pBp(x[0]) ? ' · ' : ''}${esc(x[3] || '')}</small>` : ''}</span></button>`).join(''));
     /* szybkie akcje */
     const pur = PC.purifier, purOn = pur && this._s(pur) === 'on', mu = this._mute(), muOn = mu && this._s(mu) === 'on', T = this._mplTargets();
     this._pSet('qa', `<button class="qb gl in${lOn ? ' on' : ''}" style="--i:10;--qc:#ffc24b" data-a="lightsoff"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon><span><b>Zgaś światła</b><small>${lOn ? lOn + ' włączone' : 'wszystko zgaszone'}</small></span></button>
@@ -4136,7 +4200,7 @@ class AuroraPulseSaver extends AuroraSaverBase {
     if (a === 'save' || a === 'def') {
       if (a === 'def' && !this._svCf) { this._svCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._svCf = 0; if (this._sed) this._svEdDraw(); }, 3000); return; } this._svCf = 0;
       const v = Object.assign({}, this._lyOv || {}, {v: 2}), sv = Object.assign({}, v.saver || {}); if (a === 'def') delete sv[E.dev]; else sv[E.dev] = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
-      if (Object.keys(sv).length) v.saver = sv; else delete v.saver; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
+      if (Object.keys(sv).length) v.saver = sv; else delete v.saver; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt'].some((x) => v[x]) ? v : null;
       this._hass.callWS({type: 'frontend/set_system_data', key: auroraLyKey(), value: val}).then(() => { this._lyOv = val; this._svEdClose(); this._svToast(a === 'def' ? 'Przywrócono domyślny wygaszacz' : 'Układ wygaszacza zapisany'); }).catch((e) => this._svToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
       return;
     }

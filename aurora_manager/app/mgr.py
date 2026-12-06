@@ -733,13 +733,15 @@ def layout_set(path, value):
                     raise ValueError('nieprawidłowa siatka')
                 blocks = {}
                 for k, b in (t.get('blocks') or {}).items():
-                    if k not in dict((x[0], 1) for x in BLOCKS):
+                    if k not in dict((x[0], 1) for x in BLOCKS) and not (t.get('tiles') and re.match(r'^(room|light):[A-Za-z0-9_.-]{1,60}$', str(k))):
                         continue
                     x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
                     if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > rows:
                         raise ValueError('blok %s poza siatką' % k)
                     blocks[k] = {'x': x, 'y': y, 'w': w, 'h': h}
                 out[dev] = {'native': False, 'cols': cols, 'rows': rows, 'blocks': blocks, 'hide': [h for h in (t.get('hide') or []) if h in blocks or h in dict((x[0], 1) for x in BLOCKS)]}
+                if t.get('tiles'):
+                    out[dev]['tiles'] = True   # uklad kafelkowy: pokoje i swiatla jako osobne kafelki
         p = value.get('phone')
         if isinstance(p, dict):
             ids = [x[0] for x in BLOCKS]
@@ -832,7 +834,30 @@ def layout_set(path, value):
                         lo[dev] = e
             if lo:
                 out['lim'] = lo
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim')) else None
+        O = value.get('opt')
+        if isinstance(O, dict):   # ustawienia kafelkow: zegar (data, powitanie), pogoda (t, h, opis), pokoj (show, ext, n), swiatlo (e, n)
+            oo = {}
+            ent = re.compile(r'^[a-z_]+\.[A-Za-z0-9_]{1,120}$')
+            for k, o in list(O.items())[:300]:
+                if not isinstance(o, dict) or not re.match(r'^(clock|weather|school|now|pulse|(room|light):[A-Za-z0-9_.-]{1,60})$', str(k)):
+                    continue
+                e = {}
+                for b in ('date', 'hello', 't', 'h', 'd'):
+                    if o.get(b) is False:
+                        e[b] = False
+                if isinstance(o.get('show'), list):
+                    e['show'] = [x for x in o['show'] if x in ('t', 'h', 'lux', 'occ', 'light', 'auto', 'art')]
+                if isinstance(o.get('ext'), list):
+                    e['ext'] = [x for x in o['ext'] if isinstance(x, str) and ent.match(x)][:6]
+                if isinstance(o.get('e'), str) and ent.match(o['e']):
+                    e['e'] = o['e']
+                if isinstance(o.get('n'), str) and o['n'].strip():
+                    e['n'] = o['n'].strip()[:40]
+                if e:
+                    oo[k] = e
+            if oo:
+                out['opt'] = oo
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 

@@ -557,18 +557,18 @@ async function adoptDash(path) {
 function layLive() {
   const app = $('#app'); LIVE = null; canvasDraw();
   app.innerHTML = `<div class="ph2"><h2 class="pt">Układ · ${esc(CUR.name)}</h2><div class="segs">${Object.keys(DEVS).map((d) => `<button class="seg${d === DEV ? ' on' : ''}" data-ldv="${d}">${DEVS[d][0]}</button>`).join('')}</div></div>
-    <div class="sub">Edytujesz bezpośrednio w podglądzie na żywo: przeciągnij blok, narożnikiem zmienisz rozmiar, oko ukrywa blok. Pasek edycji jest też na dole podglądu. Zapis widać od razu na wszystkich ekranach.</div>
+    <div class="sub">Edytujesz w podglądzie na żywo: każdy pokój i każde światło to osobny kafelek. Przeciągnij kafelek, narożnikiem zmienisz rozmiar, <b>kliknij kafelek</b>, by wybrać, co na nim widać. Zapis (dolny pasek) widać od razu na wszystkich ekranach.</div>
     <h3 class="lbl">Widok do ułożenia</h3><select id="lyview"><option value="home">Ekran główny</option></select>
     <div class="sub" style="margin-top:6px">Pokój możesz ułożyć wspólnie dla wszystkich pokoi albo osobno („Tylko: …” na pasku edycji). Bez zapisanego układu widok wygląda jak dotąd.</div>
-    <div id="phlist"></div><div id="limbox"></div>
-    <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button><button class="g" id="lyschem">${ic('view-grid-outline')}Siatka schematyczna</button></div>`;
-  lyViews(); limPanel();
+    <div id="tilebox"></div><div id="phlist"></div>
+    <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button></div>`;
+  lyViews();
   $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
-  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => { svPanel(); edOpenSoon(); }; $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
+  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => { svPanel(); edOpenSoon(); }; 
   barDraw();
 }
 function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; }
-  c._edExt = DEV === 'phone'; c._edOnDraw = phList; const rt = c.shadowRoot.getElementById('root'); if (rt) rt.classList.toggle('edext', c._edExt);   /* telefon: lista kolejnosci w panelu Managera, nie w podgladzie */
+  c._edExt = DEV === 'phone'; c._edOnDraw = () => { phList(); tilePanel(); }; const rt = c.shadowRoot.getElementById('root'); if (rt) rt.classList.toggle('edext', c._edExt);   /* telefon: lista kolejnosci w panelu Managera, nie w podgladzie */
   const sv = ($('#lyview') || {}).value || 'home', f = $('#canvas iframe'), onSv = (() => { try { return /\/wygaszacz\/?$/.test(f.contentWindow.location.pathname); } catch (e) { return false; } })();
   if (sv === 'saver') return svOpenSoon(f, onSv);
   if (onSv) { PVC = null; f.contentWindow.location.replace('/' + CUR.path + '/home?device=' + DEV); return setTimeout(() => edOpenSoon(), 2500); }
@@ -618,19 +618,47 @@ function phList() {
   $$('[data-pa]', box).forEach((b) => b.onclick = () => { const x = document.createElement('button'); x.setAttribute(at, b.dataset.pa); x.dataset.k = b.dataset.k; if (main) c._pEdAct({target: x}); else c._pVEdAct({target: x}); setTimeout(phList, 50); });
 }
 
-/* ile powiadomien pokazac w sekcjach Szkola i Teraz (osobno tablet / komputer / telefon); reszta chowa sie pod "Pokaz jeszcze" */
-async function limPanel() {
-  const box = $('#limbox'); if (!box || !CUR) return; let v = null; try { v = (await api('api/layout?path=' + encodeURIComponent(CUR.path))).value; } catch (e) { return; }
-  const L = ((v || {}).lim || {})[DEV] || {}, DEF = {school: DEV === 'phone' ? 2 : 3, now: DEV === 'phone' ? 2 : 0}, NM = {school: 'Szkoła', now: 'Teraz'};
-  const opt = (k) => `<option value="0">Domyślnie (${DEF[k] ? DEF[k] : 'wszystkie'})</option>` + Array.from({length: 12}, (x, i) => i + 1).map((n) => `<option value="${n}"${L[k] === n ? ' selected' : ''}>${n}</option>`).join('');
-  box.innerHTML = `<h3 class="lbl">Liczba powiadomień · ${esc(DEVS[DEV][0].toLowerCase())}</h3><div class="sub" style="margin-bottom:6px">Ile pozycji widać w sekcji; pozostałe są ukryte pod „Pokaż jeszcze”. Zmiana zapisuje się od razu.</div>
-    <div class="card">${['school', 'now'].map((k) => `<div class="row" style="justify-content:space-between;margin:4px 0"><b>${NM[k]}</b><select data-lim="${k}" style="width:auto;min-width:170px">${opt(k)}</select></div>`).join('')}</div>`;
-  $$('[data-lim]', box).forEach((sel) => sel.onchange = async () => {
-    try {
-      const cur = (await api('api/layout?path=' + encodeURIComponent(CUR.path))).value || {v: 2}, lim = cur.lim || {}, d = Object.assign({}, lim[DEV] || {}), n = +sel.value;
-      if (n) d[sel.dataset.lim] = n; else d[sel.dataset.lim] = 0;
-      const dd = {}; Object.keys(d).forEach((x) => { if (d[x]) dd[x] = d[x]; }); lim[DEV] = dd; cur.lim = lim;
-      await api('api/layout', {body: {path: CUR.path, value: cur}}); toast('Zapisano – ekrany już to pokazują.');
-    } catch (e) { toast('Błąd: ' + e.message); }
-  });
+/* ustawienia wybranego kafelka (klikniecie kafelka w podgladzie) + dodawanie kafelkow swiatel i ukrytych kafelkow */
+function tilePanel() {
+  const box = $('#tilebox'), c = pvCard(); if (!box) return; const E = c && c._ed; if (!E) { box.innerHTML = ''; return; }
+  const h = c._hass, k = E.sel, O = (E.opt || {})[k] || {}, phone = E.dev === 'phone', dv = DEVS[DEV][0].toLowerCase();
+  const cb = (f, lbl, on) => `<label class="c"><input type="checkbox" data-tf="${f}"${on ? ' checked' : ''}>${esc(lbl)}</label>`;
+  let body = '';
+  if (!k) body = `<div class="sub">Kliknij kafelek w podglądzie, by zmienić jego ustawienia.</div>`;
+  else if (k === 'clock') body = cb('date', 'Data pod zegarem', O.date !== false) + cb('hello', 'Powitanie (Dzień dobry…)', O.hello !== false);
+  else if (k === 'weather') body = cb('t', 'Temperatura', O.t !== false) + cb('h', 'Wilgotność', O.h !== false) + cb('d', 'Opis pogody', O.d !== false);
+  else if (k === 'school' || k === 'now') { const n = (((E.lim || {})[E.dev]) || {})[k] || 0, def = k === 'school' ? (phone ? 2 : 3) : (phone ? 2 : 0);
+    body = `<label class="f">Liczba widocznych powiadomień · ${esc(dv)}</label><select data-tl="${k}"><option value="0">Domyślnie (${def || 'wszystkie'})</option>${Array.from({length: 12}, (x, i) => i + 1).map((v) => `<option value="${v}"${n === v ? ' selected' : ''}>${v}</option>`).join('')}</select><div class="sub" style="margin-top:6px">Pozostałe chowają się pod „Pokaż jeszcze”. Liczbę ustawiasz osobno dla tabletu, komputera i telefonu.</div>`; }
+  else if (k === 'pulse') body = '<div class="sub">Puls domu nie ma dodatkowych ustawień – zmieniasz jego położenie i rozmiar.</div>';
+  else if (/^room:/.test(k)) {
+    const r = c._roomsL().find((x) => 'room:' + x.id === k) || {}, sh = O.show || ['t', 'h', 'lux', 'occ', 'light', 'auto', 'art'], F = [['t', 'Temperatura', r.t], ['h', 'Wilgotność', r.h], ['lux', 'Jasność (lx)', r.lux], ['occ', 'Obecność (kropka)', r.occ], ['light', 'Ikona włączonego światła', 1], ['auto', 'Przycisk auto-gaszenia', r.auto], ['art', 'Grafika pokoju', 1]];
+    const areaOf = (e) => { const en = h.entities && h.entities[e]; if (!en) return null; return en.area_id || (en.device_id && h.devices && h.devices[en.device_id] ? h.devices[en.device_id].area_id : null); };
+    const area = [r.t, r.h, r.occ, r.lux].concat((r.dev || []).map((x) => x[0])).filter(Boolean).map(areaOf).find(Boolean), an = area && h.areas && h.areas[area] ? h.areas[area].name : '';
+    const ext = O.ext || [], cand = area ? Object.keys(h.entities || {}).filter((e) => areaOf(e) === area && /^(sensor|binary_sensor|climate|cover|fan|media_player|light|switch|lock|vacuum)\./.test(e) && !h.entities[e].entity_category && !h.entities[e].hidden && h.states[e]).sort((a, b) => String(h.states[a].attributes.friendly_name || a).localeCompare(String(h.states[b].attributes.friendly_name || b), 'pl')) : [];
+    body = `<label class="f">Nazwa na kafelku</label><input type="text" data-tn value="${esc(O.n || '')}" placeholder="${esc(r.name || '')}">
+      <label class="f">Co widać na kafelku</label>${F.filter((f) => f[2]).map((f) => cb('s:' + f[0], f[1], sh.indexOf(f[0]) >= 0)).join('')}
+      <label class="f">Dodatkowe wartości z obszaru ${an ? '„' + esc(an) + '”' : ''} (do 6)</label>${cand.length ? `<div style="max-height:220px;overflow:auto">${cand.map((e) => `<label class="c"><input type="checkbox" data-te="${esc(e)}"${ext.indexOf(e) >= 0 ? ' checked' : ''}>${esc(String(h.states[e].attributes.friendly_name || e))}<small>${esc(c._pBp ? '' : '')}${esc(h.formatEntityState ? h.formatEntityState(h.states[e]) : h.states[e].state)}</small></label>`).join('')}</div>` : '<div class="sub">Nie znaleziono obszaru Home Assistant dla czujników tego pokoju.</div>'}
+      ${phone ? '' : `<div class="row" style="margin-top:8px"><button class="g s" data-tact="hide">${ic('eye-off-outline')}Ukryj kafelek</button></div>`}`;
+  } else if (/^light:/.test(k)) {
+    const ents = Object.keys(h.states).filter((e) => /^(light|switch)\./.test(e)).sort((a, b) => String(h.states[a].attributes.friendly_name || a).localeCompare(String(h.states[b].attributes.friendly_name || b), 'pl'));
+    body = `<label class="f">Sterowana encja</label><select data-tle>${O.e ? '' : '<option value="">— wybierz —</option>'}${ents.map((e) => `<option value="${esc(e)}"${O.e === e ? ' selected' : ''}>${esc(String(h.states[e].attributes.friendly_name || e))} · ${esc(e)}</option>`).join('')}</select>
+      <label class="f">Nazwa na kafelku</label><input type="text" data-tn value="${esc(O.n || '')}" placeholder="nazwa z encji">
+      <div class="row" style="margin-top:8px"><button class="g s" data-tact="hide">${ic('delete-outline')}Usuń kafelek</button></div>`;
+  }
+  const hid = phone ? [] : Object.keys(E.blocks || {}).filter((x) => E.hide.indexOf(x) >= 0 && c._pEdNm(x));
+  const lents = phone ? [] : Object.keys(h.states).filter((e) => /^(light|switch)\./.test(e)).sort((a, b) => String(h.states[a].attributes.friendly_name || a).localeCompare(String(h.states[b].attributes.friendly_name || b), 'pl'));
+  box.innerHTML = `<h3 class="lbl">${k ? 'Kafelek · ' + esc(c._pEdNm(k)) : 'Kafelek'}</h3><div class="card">${body}</div>
+    ${phone || !E.tiles ? '' : `<h3 class="lbl">Dodaj kafelek</h3><div class="card"><label class="f">Światło (włącznik)</label><div class="row"><select id="taddl" style="flex:1;min-width:0">${lents.map((e) => `<option value="${esc(e)}">${esc(String(h.states[e].attributes.friendly_name || e))}</option>`).join('')}</select><button class="s" id="taddb">${ic('plus')}Dodaj</button></div>
+      ${hid.length ? `<label class="f">Ukryte kafelki</label><div class="row" style="flex-wrap:wrap;gap:6px">${hid.map((x) => `<button class="g s" data-tshow="${esc(x)}">${ic('plus')}${esc(c._pEdNm(x))}</button>`).join('')}</div>` : ''}</div>`}`;
+  const set = (patch) => { c._pEdOptSet(k, patch); };
+  $$('[data-tf]', box).forEach((x) => x.onchange = () => { const f = x.dataset.tf;
+    if (f.startsWith('s:')) { const cur = (((c._ed.opt || {})[k] || {}).show || ['t', 'h', 'lux', 'occ', 'light', 'auto', 'art']).filter((v) => v !== f.slice(2)); if (x.checked) cur.push(f.slice(2)); set({show: cur.length === 7 ? undefined : cur}); }
+    else set({[f]: x.checked ? undefined : false}); });
+  $$('[data-te]', box).forEach((x) => x.onchange = () => { const cur = ((((c._ed.opt || {})[k] || {}).ext) || []).filter((v) => v !== x.dataset.te); if (x.checked) { if (cur.length >= 6) { x.checked = false; toast('Najwyżej 6 dodatkowych wartości'); return; } cur.push(x.dataset.te); } set({ext: cur}); });
+  const tn = $('[data-tn]', box); if (tn) tn.onchange = () => set({n: tn.value.trim() || undefined});
+  const tle = $('[data-tle]', box); if (tle) tle.onchange = () => set({e: tle.value || undefined});
+  const tl = $('[data-tl]', box); if (tl) tl.onchange = () => c._pEdLimSet(k, +tl.value);
+  const th = $('[data-tact="hide"]', box); if (th) th.onclick = () => { const b = document.createElement('button'); b.dataset.ed = 'hide'; b.dataset.k = k; c._pEdAct({target: b}); c._pEdSel(null); };
+  const ab = $('#taddb', box); if (ab) ab.onclick = () => c._pEdAddLight($('#taddl').value);
+  $$('[data-tshow]', box).forEach((x) => x.onclick = () => c._pEdShow(x.dataset.tshow));
 }
