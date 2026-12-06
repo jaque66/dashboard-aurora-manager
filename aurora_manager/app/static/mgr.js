@@ -560,6 +560,7 @@ function layLive() {
     <div class="sub">Edytujesz bezpośrednio w podglądzie na żywo: przeciągnij blok, narożnikiem zmienisz rozmiar, oko ukrywa blok. Pasek edycji jest też na dole podglądu. Zapis widać od razu na wszystkich ekranach.</div>
     <h3 class="lbl">Widok do ułożenia</h3><select id="lyview"><option value="home">Ekran główny</option></select>
     <div class="sub" style="margin-top:6px">Pokój możesz ułożyć wspólnie dla wszystkich pokoi albo osobno („Tylko: …” na pasku edycji). Bez zapisanego układu widok wygląda jak dotąd.</div>
+    <div id="phlist"></div>
     <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button><button class="g" id="lyschem">${ic('view-grid-outline')}Siatka schematyczna</button></div>`;
   lyViews();
   $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
@@ -567,6 +568,7 @@ function layLive() {
   barDraw();
 }
 function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; }
+  c._edExt = DEV === 'phone'; c._edOnDraw = phList; const rt = c.shadowRoot.getElementById('root'); if (rt) rt.classList.toggle('edext', c._edExt);   /* telefon: lista kolejnosci w panelu Managera, nie w podgladzie */
   const sv = ($('#lyview') || {}).value || 'home', f = $('#canvas iframe'), onSv = (() => { try { return /\/wygaszacz\/?$/.test(f.contentWindow.location.pathname); } catch (e) { return false; } })();
   if (sv === 'saver') return svOpenSoon(f, onSv);
   if (onSv) { PVC = null; f.contentWindow.location.replace('/' + CUR.path + '/home?device=' + DEV); return setTimeout(() => edOpenSoon(), 2500); }
@@ -601,4 +603,17 @@ function svOpenSoon(f, onSv, n) {
   if (!f) return; if (!onSv) { PVC = null; try { f.contentWindow.location.replace('/' + CUR.path + '/wygaszacz?device=' + (DEV === 'phone' ? 'tablet' : DEV)); } catch (e) { /* ignore */ } return setTimeout(() => svOpenSoon(f, true, 0), 2500); }
   const s = pvSaver(); if (!s || !s._hass || !s._built) { if ((n || 0) < 30) setTimeout(() => svOpenSoon(f, true, (n || 0) + 1), 600); else barStatus('Brak wygaszacza w tym dashboardzie'); return; }
   if (!s._sed) s._svEdOpen(); barStatus('Edycja wygaszacza w podglądzie');
+}
+
+/* telefon: kolejnosc, widocznosc i rozmiar kafelkow w panelu (podglad pokazuje ramki do przeciagania i zmiany rozmiaru) */
+function phList() {
+  const box = $('#phlist'), c = pvCard(); if (!box) return; const E = c && (c._ed || c._ved); if (!c || !E || E.dev !== 'phone') { box.innerHTML = ''; return; }
+  const main = !!c._ed, ids = main ? E.order.filter((k) => LY_NM[k] && k !== 'weather') : E.order, nm = (k) => main ? LY_NM[k] : ((E.names || {})[k] || k), at = main ? 'data-ed' : 'data-ved';
+  box.innerHTML = `<h3 class="lbl">Kafelki na telefonie</h3><div class="sub" style="margin-bottom:6px">${main ? 'W podglądzie: przeciągnij kafelek, by zmienić kolejność; narożnikiem ustawisz szerokość (cała / ½) i wysokość.' : 'Kolejność i widoczność bloków widoku na telefonie.'}</div>
+    <div class="card lyp">${ids.map((k, i) => { const z = (E.size || {})[k] || {}, off = E.hide.indexOf(k) >= 0; return `<div class="lyr${off ? ' off' : ''}"><b>${esc(nm(k))}${main && (z.w === 1 || z.h) ? `<small style="opacity:.6;font-weight:500"> · ${z.w === 1 ? '½' : 'cała'}${z.h ? ' · ' + z.h + ' px' : ''}</small>` : ''}</b>
+      <button class="s g" data-pa="up" data-k="${esc(k)}"${i ? '' : ' disabled'} title="W górę">↑</button><button class="s g" data-pa="down" data-k="${esc(k)}"${i < ids.length - 1 ? '' : ' disabled'} title="W dół">↓</button>
+      ${main ? `<button class="s g" data-pa="pw" data-k="${esc(k)}" title="Szerokość: cała / połowa">${z.w === 1 ? '½' : '1'}</button>${z.h ? `<button class="s g" data-pa="ph0" data-k="${esc(k)}" title="Wysokość automatyczna">auto</button>` : ''}` : ''}
+      <button class="s g" data-pa="eye" data-k="${esc(k)}">${off ? 'Pokaż' : 'Ukryj'}</button></div>`; }).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="g s" data-pa="${main ? 'classic' : 'def'}">${ic('backup-restore')}${main ? 'Klasyczny układ telefonu' : 'Domyślny'}</button><button class="g s" data-pa="cancel">Anuluj edycję</button><span class="sub">Zapisz i Cofnij – na dolnym pasku.</span></div>`;
+  $$('[data-pa]', box).forEach((b) => b.onclick = () => { const x = document.createElement('button'); x.setAttribute(at, b.dataset.pa); x.dataset.k = b.dataset.k; if (main) c._pEdAct({target: x}); else c._pVEdAct({target: x}); setTimeout(phList, 50); });
 }

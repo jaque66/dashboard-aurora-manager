@@ -744,6 +744,14 @@ def layout_set(path, value):
         if isinstance(p, dict):
             ids = [x[0] for x in BLOCKS]
             out['phone'] = {'order': [k for k in (p.get('order') or []) if k in ids], 'hide': [k for k in (p.get('hide') or []) if k in ids]}
+            sz = {}
+            for k, z in (p.get('size') or {}).items():   # rozmiar kafelka na telefonie: w 1 = pol szerokosci, h = stala wysokosc w px
+                if k in ids and isinstance(z, dict):
+                    e = {}
+                    if z.get('w') == 1: e['w'] = 1
+                    if z.get('h'): e['h'] = max(40, min(2000, int(z['h'])))
+                    if e: sz[k] = e
+            if sz: out['phone']['size'] = sz
         V = value.get('views')
         if isinstance(V, dict):   # uklady pozostalych widokow (klucz: widok lub widok:id), bloki o dowolnych nazwach, wiersze bez limitu ekranu
             vo = {}

@@ -4,7 +4,7 @@
 
 **PL**
 - **Swobodny układ ekranu głównego** (etap 1 edytora dashboardów): bloki Aurory (zegar, pogoda, szkoła, Teraz, puls domu, światła, pokoje) przeciągasz w dowolne miejsce siatki 24 kolumn i zmieniasz im rozmiar narożnikiem; przyciąganie do siatki, bloki nie nachodzą na siebie, ukrywanie i przywracanie bloków, cofanie, „Siatka domyślna” i powrót do układu klasycznego.
-- **Osobne układy dla tabletu, komputera i telefonu** (na telefonie kolejność i widoczność bloków).
+- **Osobne układy dla tabletu, komputera i telefonu**. Na telefonie: kolejność, widoczność i **rozmiar kafelków** – cała szerokość albo połowa (dwa kafelki obok siebie) oraz stała wysokość; w podglądzie przeciągasz kafelek (kolejność) i narożnikiem zmieniasz rozmiar, a lista kafelków jest w panelu Managera (nie zasłania podglądu).
 - **Edycja w dwóch miejscach**: w samym dashboardzie (Ustawienia → Edytuj układ ekranu głównego, na komputerze klawisz E; tylko administrator) oraz w Managerze (przycisk „Układ” przy dashboardzie).
 - **Zmiany na żywo**: układ zapisuje się w Home Assistant, a wszystkie otwarte ekrany przestawiają się w ciągu sekundy, bez przeładowania.
 - **Zawartość bloków dopasowuje się do ich rozmiaru**: pokoje, zegar, pogoda i szkoła skalują się tak, by zmieścić się w całości (szerszy blok pokoi = kilka kolumn kafelków); listy Teraz i Światła dalej się przewijają, a zmniejszają tylko w bardzo wąskim bloku.
@@ -24,7 +24,7 @@
 
 **EN**
 - **Free layout of the main screen** (stage 1 of the dashboard editor): drag Aurora blocks (clock, weather, school, Now, house pulse, lights, rooms) anywhere on a 24-column grid and resize them by the corner; snapping, no overlaps, hide/restore blocks, undo, “Default grid” and back to the classic layout.
-- **Separate layouts for tablet, desktop and phone** (on phones: order and visibility of blocks).
+- **Separate layouts for tablet, desktop and phone**. On phones: order, visibility and **tile size** – full width or half (two tiles side by side) and a fixed height; in the preview drag a tile (order) and resize it by the corner, with the tile list in the Manager panel (it no longer covers the preview).
 - **Edit in two places**: in the dashboard itself (Settings → Edit main screen layout, key E on a desktop; admins only) and in the Manager (“Layout” button next to a dashboard).
 - **Live changes**: the layout is stored in Home Assistant and every open screen rearranges within a second, without reloading.
 - **Block contents adapt to the block size**: rooms, clock, weather and school scale to fit completely (a wider rooms block = several columns of tiles); the Now and Lights lists still scroll and only shrink in a very narrow block.
