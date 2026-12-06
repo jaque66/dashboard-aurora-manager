@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.21.6 – 2026-12-06
+
+**PL**
+- Program TV: okno szczegółów kanału i programu (na telefonie na cały ekran) miało półprzezroczyste tło w motywie standardowym i układzie Kafelki – teraz ma pełne, ciemne tło i jest czytelne.
+
+**EN**
+- TV guide: the channel and programme details window (full screen on phones) had a semi-transparent background in the standard theme and the Tiles layout – it now has a solid dark background and is readable.
+
 ## 3.21.5 – 2026-12-05
 
 **PL**
