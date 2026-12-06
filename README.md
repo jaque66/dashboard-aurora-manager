@@ -4,6 +4,10 @@
 
 **▶ Demo online / Live demo: https://jaque66.github.io/aurora-demo/**
 
+[![Aurora Pulse – ekran główny (tablet, motyw standardowy) / main screen (tablet, standard theme)](screenshots/aurora-pulse-standard.jpg)](https://jaque66.github.io/aurora-demo/)
+
+<sub>Aurora Pulse – ekran główny na tablecie, motyw standardowy (dane z demo „Duży dom”) · main screen on a tablet, standard theme (demo “Big house” data)</sub>
+
 🇵🇱 [Polski](#polski) · 🇬🇧 [English](#english) · [Changelog](aurora_manager/CHANGELOG.md)
 
 ---
