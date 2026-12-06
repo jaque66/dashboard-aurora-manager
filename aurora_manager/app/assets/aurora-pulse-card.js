@@ -2224,7 +2224,7 @@ class AuroraPulseCard extends AuroraBase {
   _pEdSave(clear) {
     const E = this._ed; if (!E) return; const k = E.dev === 'phone' ? 'phone' : E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2});
     if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
-    const val = ['tablet', 'desktop', 'phone', 'views', 'bento'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pEdClose(); this._pToast(clear ? 'Przywrócono układ klasyczny' : 'Układ zapisany – widać go na wszystkich ekranach'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2386,7 +2386,7 @@ class AuroraPulseCard extends AuroraBase {
     const ent = Object.assign({}, v.views[key] || {}); if (clear) delete ent[dk]; else ent[dk] = dk === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
     if (Object.keys(ent).length) v.views[key] = ent; else delete v.views[key]; if (!Object.keys(v.views).length) delete v.views;
     if (E.a && !E.own && !clear && v.views && v.views[E.k + ':' + E.a] && v.views[E.k + ':' + E.a][dk]) { const o = Object.assign({}, v.views[E.k + ':' + E.a]); delete o[dk]; if (Object.keys(o).length) v.views[E.k + ':' + E.a] = o; else delete v.views[E.k + ':' + E.a]; }   /* wspolny uklad pokoi: usuwamy wlasny uklad tego pokoju */
-    const val = ['tablet', 'desktop', 'phone', 'views', 'bento'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pVEdClose(); this._pToast(clear ? 'Przywrócono domyślny układ widoku' : 'Układ widoku zapisany'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2438,7 +2438,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'save' || a === 'def') {
       if (a === 'def' && !this._bedCf) { this._bedCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._bedCf = 0; if (this._bed) this._pBnEdDraw(); }, 3000); return; } this._bedCf = 0;
       const v = Object.assign({}, this._lyOv || {}, {v: 2}), bt = Object.assign({}, v.bento || {}); if (a === 'def') delete bt[E.dev]; else bt[E.dev] = {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
-      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento'].some((x) => v[x]) ? v : null;
+      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
       this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pBnEdClose(); this._pToast(a === 'def' ? 'Przywrócono domyślne Kafelki' : 'Układ Kafelek zapisany'); }).catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
       return;
     }
@@ -4008,36 +4008,133 @@ ${MD_VARS_CSS}
 .sv.th-material .pvw .t .ic ha-icon, .sv.th-material .pvw .a .ic ha-icon { color: var(--md-onsc) !important; }
 .sv.th-material .pvw .a .ic ha-icon { color: var(--md-onpc) !important; }
 `;
+/* Aurora 4: uklad (system_data aurora_layout:<dashboard>) i rodzaj urzadzenia - wspolne dla karty i wygaszacza */
+function auroraLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
+function auroraDev() { let q = ''; try { q = new URLSearchParams(location.search).get('device') || ''; } catch (e) { /* ignore */ } if (['tablet', 'desktop', 'phone'].indexOf(q) >= 0) return q; const w = window.innerWidth; if (w < 900) return 'phone'; return window.matchMedia && window.matchMedia('(pointer: fine)').matches && w >= 1100 ? 'desktop' : 'tablet'; }
+function auroraLySub(card, cb) {
+  const c = card._hass && card._hass.connection; if (card._lySub || !c || !c.subscribeMessage) return; card._lySub = 1;
+  try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(card._lyOv || null)) return; card._lyOv = v; cb(); }, {type: 'frontend/subscribe_system_data', key: auroraLyKey()}).then((u) => { card._lyUn = u; }).catch(() => { card._lySub = 0; }); } catch (e) { card._lySub = 0; }
+}
+const SV_ED_CSS = `
+.pvw.svfree { display: grid; grid-template-columns: repeat(var(--vc, 24), minmax(0, 1fr)); grid-template-rows: repeat(var(--vr, 15), minmax(0, 1fr)); gap: 10px; padding: 3vh 3vw; align-items: stretch; justify-items: stretch; }
+.svfree > .svb { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.svfree > .svb > .tl, .svfree > .svb > .al { margin-top: 0; } .svfree > .svb[data-sb="alarms"] { contain: paint; justify-content: center; } .svfree > .svb[data-sb="alarms"] .al { max-width: 100%; } .svfree > .svb .al.mq { width: 100%; } .svfree > .svb .dt { margin-top: 4px; }
+.svfree > .svb.ph::before { content: attr(data-ph); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; opacity: .45; border: 1px dashed rgba(255,255,255,.3); border-radius: 18px; padding: 16px 22px; }
+.sv.sed .pvw { transform: none !important; transition: none !important; }
+.edf { position: relative; z-index: 50; border: 2px solid rgba(103,232,249,.75); border-radius: 20px; background: rgba(8,14,28,.32); touch-action: none; cursor: grab; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px; font-family: Roboto, 'Segoe UI', sans-serif; }
+.edf.drag { cursor: grabbing; border-color: #ffc24b; }
+.edn { font-weight: 700; font-size: 14px; background: rgba(8,14,28,.82); padding: 6px 10px; border-radius: 10px; color: #eaf2ff; } .edn small { margin-left: 8px; opacity: .6; font-weight: 500; }
+.edx { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(8,14,28,.82); color: #eaf2ff; border: 0; cursor: pointer; --mdc-icon-size: 18px; }
+.edz { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; cursor: nwse-resize; border-right: 4px solid #67e8f9; border-bottom: 4px solid #67e8f9; border-radius: 0 0 14px 0; }
+#edbar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 22px; background: linear-gradient(160deg, rgba(20,28,48,.96), rgba(10,14,28,.97)); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 40px rgba(0,0,0,.5); color: #eaf2ff; font-family: Roboto, 'Segoe UI', sans-serif; }
+#edbar .edt { display: flex; align-items: center; gap: 8px; } #edbar .edt small { opacity: .6; font-size: 12px; } #edbar .edh, #edbar .edb { display: flex; flex-wrap: wrap; gap: 6px; }
+#edbar button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: inherit; font: inherit; font-size: 13px; cursor: pointer; --mdc-icon-size: 18px; }
+#edbar button:disabled { opacity: .35; } #edbar button.pri { background: #67e8f9; color: #07131f; font-weight: 700; border: 0; } #edbar .edh button { border-style: dashed; }
+#svtoast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 2147483001; padding: 10px 16px; border-radius: 14px; background: rgba(14,20,38,.95); color: #eaf2ff; font: 14px Roboto, sans-serif; opacity: 0; transition: opacity .3s; pointer-events: none; } #svtoast.on { opacity: 1; }
+`;
 class AuroraPulseSaver extends AuroraSaverBase {
   _pHs() { let k = ''; try { k = localStorage.getItem('hud_scheme') || ''; } catch (e) { k = ''; } k = k || (this._config && this._config.scheme) || ''; return HUD_SCH.find((x) => x.id === k) || hudSch(); }
   setConfig(cfg) {
     const HOME = '/' + location.pathname.split('/')[1] + '/home', go = () => { try { history.replaceState(null, '', HOME); window.dispatchEvent(new CustomEvent('location-changed', {detail: {replace: true}})); } catch (e) { /* ignore */ } };
     this._config = Object.assign({aurora: true}, cfg || {}); this._wasAur = true;
-    this.shadowRoot.innerHTML = `<div id="sty">${this._svStyles()}<style>${SAVER_CSS}</style></div><div class="sv" id="sv"></div>`;
+    this.shadowRoot.innerHTML = `<div id="sty">${this._svStyles()}<style>${SAVER_CSS}${SV_ED_CSS}</style></div><div class="sv" id="sv"></div><div id="svtoast"></div>`;
     this._built = true; this._sg = '';
     if (Math.min(window.innerWidth, window.innerHeight) < 500) { this._phone = true; this.shadowRoot.getElementById('sv').style.display = 'none'; setTimeout(go, 0); return; }
-    this.shadowRoot.getElementById('sv').addEventListener('pointerdown', go);   /* dotkniecie = powrot do Pulse */
+    this.shadowRoot.getElementById('sv').addEventListener('pointerdown', () => { if (!this._sed) go(); });   /* dotkniecie = powrot do Pulse (nie w trybie edycji ukladu) */
+    if (!this._svKey) { this._svKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._sed || !this._svVis || !this._svVis()) return; if (auroraDev() !== 'desktop') return; this._svEdOpen(); }; window.addEventListener('keydown', this._svKey); }
     if (!this._tk) this._tk = setInterval(() => { this._svClock(); this._svDrift(); this._svMq(); }, 5000); try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._svMq()); } catch (e) { /* ignore */ } window.addEventListener('resize', () => this._svMq());
     this._svVis = () => { const on = /\/wygaszacz\/?$/.test(location.pathname); const sv = this.shadowRoot.getElementById('sv'); if (sv) sv.style.display = on ? '' : 'none'; return on; };
     window.addEventListener('location-changed', this._svVis); window.addEventListener('popstate', this._svVis); this._svVis();
   }
-  _svDrift() { const w = this.shadowRoot.querySelector('.pvw'); if (!w) return; const a = Date.now() / 60000; w.style.transform = `translate(${(Math.sin(a / 3) * 2.2).toFixed(2)}vw, ${(Math.cos(a / 4) * 2.4).toFixed(2)}vh)`; }
+  /* ===== Aurora 4: uklad wygaszacza (zapis saver: {tablet, desktop}); siatka 24 kolumn x wiersze dopasowane do ekranu ===== */
+  _svLay() { if (this._sed) return {cols: this._sed.cols, rows: this._sed.rows, blocks: this._sed.blocks, hide: this._sed.hide}; const S = this._lyOv && this._lyOv.saver; if (!S) return null; const d = auroraDev(); return (d === 'desktop' && S.desktop) || S.tablet || null; }
+  _svFit() {   /* zawartosc bloku skaluje sie do jego pola (zegar w malym polu itd.) */
+    this.shadowRoot.querySelectorAll('.svfree > .svb:not([data-sb="alarms"])').forEach((el) => { const fits = () => el.scrollHeight <= el.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2; el.style.zoom = '1'; if (fits()) return; let lo = .2, hi = 1; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; el.style.zoom = String(m); if (fits()) lo = m; else hi = m; } el.style.zoom = String(Math.floor(lo * 100) / 100); });
+  }
+  _svToast(t) { const e = this.shadowRoot.getElementById('svtoast'); if (!e) return; e.textContent = t; e.classList.add('on'); clearTimeout(this._svTT); this._svTT = setTimeout(() => e.classList.remove('on'), 2400); }
+  _svEdOpen() {
+    if (!this._hass || !(this._hass.user || {}).is_admin) { this._svToast('Układ może zmieniać tylko administrator'); return; }
+    const sv = this.shadowRoot.getElementById('sv'); if (!sv) return; const dev = auroraDev() === 'desktop' ? 'desktop' : 'tablet', W = sv.clientWidth || window.innerWidth, H = sv.clientHeight || window.innerHeight, R = Math.max(16, Math.min(48, 2 * Math.round(24 * H / Math.max(W, 1))));   /* wiersze ok. 2x gestsze niz kolumny - dokladniejsze dopasowanie */
+    const S = this._lyOv && this._lyOv.saver, cur = S && ((dev === 'desktop' && S.desktop) || S.tablet), bl = {};
+    if (cur && cur.blocks) { const ky = R / (cur.rows || R); Object.keys(cur.blocks).forEach((id) => { const b = cur.blocks[id]; bl[id] = {x: b.x, y: Math.round(b.y * ky), w: b.w, h: Math.max(1, Math.round(b.h * ky))}; }); }
+    else {   /* pomiar obecnego wygladu -> siatka */
+      const br = sv.getBoundingClientRect(), cp = br.width / 24, rp = br.height / R, pv = sv.querySelector('.pvw'), tiles = pv ? pv.querySelectorAll('.tl > .t') : [];
+      const meas = (id, els) => { const R2 = els.filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width); if (!R2.length) return; const l = Math.min(...R2.map((r) => r.left)), t = Math.min(...R2.map((r) => r.top)), r = Math.max(...R2.map((r) => r.right)), b = Math.max(...R2.map((r) => r.bottom)); const x = Math.max(0, Math.min(23, Math.floor((l - br.left) / cp))), y = Math.max(0, Math.min(R - 1, Math.floor((t - br.top) / rp))); bl[id] = {x, y, w: Math.max(1, Math.min(24 - x, Math.ceil((r - br.left) / cp) - x)), h: Math.max(1, Math.min(R - y, Math.ceil((b - br.top) / rp) - y))}; };   /* krawedzie na zewnatrz - element nie mniejszy niz oryginal */
+      if (pv) { meas('hello', [pv.querySelector('.hello')]); meas('clock', [pv.querySelector('.tm'), pv.querySelector('.dt')]); meas('temp', [tiles[0]]); meas('weather', [tiles[1]]); meas('hum', [tiles[2]]); meas('alarms', [pv.querySelector('.al')]); }
+      const k2 = R / 15, dflt = {hello: [6, 1, 12, 1], clock: [3, 2, 18, 5], temp: [2, 8, 6, 2], weather: [9, 8, 6, 2], hum: [16, 8, 6, 2], alarms: [2, 12, 20, 2]};
+      Object.keys(dflt).forEach((id) => { if (!bl[id]) { const d = dflt[id], h = Math.max(1, Math.round(d[3] * k2)); bl[id] = {x: d[0], y: Math.min(Math.round(d[1] * k2), R - h), w: d[2], h}; } });
+      /* zaokraglenie na zewnatrz daje nakladanie o 1 kratke: skracamy blok od strony sasiada (po rowno w poziomie lub w pionie), dopiero potem przesuwamy w dol */
+      const ids = Object.keys(bl).sort((i, j) => bl[i].y - bl[j].y || bl[i].x - bl[j].x), put = [], ov = (b, o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h;
+      ids.forEach((id) => { const b = bl[id]; put.forEach((o) => { if (!ov(b, o)) return; const dx = o.x + o.w - b.x, dy = o.y + o.h - b.y; if (b.x > o.x && dx > 0 && dx < b.w && (dy >= b.h || dx <= dy)) { b.x += dx; b.w -= dx; } else if (dy > 0 && dy < b.h) { b.y += dy; b.h -= dy; } });
+        let g = 0; while (put.some((o) => ov(b, o)) && g++ < 60) { if (b.y + b.h < R) b.y++; else break; } put.push(b); });
+    }
+    this._sed = {dev, cols: 24, rows: R, blocks: bl, hide: ((cur && cur.hide) || []).slice(), hist: []}; this._sed.orig = JSON.stringify([bl, this._sed.hide]);
+    this._sg = ''; this.hass = this._hass;
+  }
+  _svName(id) { return ({hello: 'Powitanie', clock: 'Zegar i data', temp: 'Temperatura', weather: 'Pogoda', hum: 'Wilgotność', alarms: 'Alarmy'})[id] || id; }
+  _svFits(id, x, y, w, h) { const E = this._sed; if (x < 0 || y < 0 || x + w > E.cols || y + h > E.rows) return false; return !Object.keys(E.blocks).some((j) => { if (j === id || E.hide.indexOf(j) >= 0) return false; const b = E.blocks[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
+  _svEdDraw() {
+    const E = this._sed, sr = this.shadowRoot, box = sr.querySelector('.pvw.svfree'); if (!E || !box) return; sr.querySelectorAll('.edf, #edbar').forEach((x) => x.remove());
+    const DV = {tablet: 'tablet', desktop: 'komputer'}, dirty = JSON.stringify([E.blocks, E.hide]) !== E.orig, hid = (this._svItems || []).filter((id) => E.hide.indexOf(id) >= 0);
+    const bar = document.createElement('div'); bar.id = 'edbar';
+    bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:pencil-ruler"></ha-icon><b>Wygaszacz · ${DV[E.dev]}</b><small>przeciągnij element, rozmiar narożnikiem</small></div>${hid.length ? `<div class="edh">${hid.map((id) => `<button data-sed="show" data-k="${id}"><ha-icon icon="mdi:plus"></ha-icon>${this._svName(id)}</button>`).join('')}</div>` : ''}<div class="edb"><button data-sed="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button><button data-sed="def"><ha-icon icon="mdi:backup-restore"></ha-icon>Domyślny</button><button data-sed="cancel">Anuluj</button><button class="pri" data-sed="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
+    sr.appendChild(bar); bar.onclick = (ev) => this._svEdAct(ev);
+    (this._svItems || []).forEach((id) => { if (E.hide.indexOf(id) >= 0 || !E.blocks[id]) return; const p = E.blocks[id], f = document.createElement('div'); f.className = 'edf'; f.dataset.k = id; f.style.gridColumn = (p.x + 1) + ' / span ' + p.w; f.style.gridRow = (p.y + 1) + ' / span ' + p.h;
+      f.innerHTML = `<span class="edn">${this._svName(id)}<small>${p.w}×${p.h}</small></span><button class="edx" data-sed="hide" data-k="${id}" aria-label="Ukryj"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button><i class="edz"></i>`;
+      box.appendChild(f); f.addEventListener('pointerdown', (ev) => this._svEdDown(ev, id, box)); f.querySelector('.edx').onclick = (ev) => { ev.stopPropagation(); this._svEdAct(ev); }; });
+  }
+  _svEdDown(ev, id, box) {
+    if (ev.target.closest('.edx')) return; ev.preventDefault(); ev.stopPropagation(); const E = this._sed, cs = getComputedStyle(box), r = box.getBoundingClientRect(), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, g = parseFloat(cs.columnGap) || 10;
+    const cp = (r.width - pl - pr + g) / E.cols, rp = (r.height - pt - pb + g) / E.rows, b0 = Object.assign({}, E.blocks[id]), rz = !!ev.target.closest('.edz'), x0 = ev.clientX, y0 = ev.clientY, f = ev.currentTarget, el = box.querySelector('[data-sb="' + id + '"]'); let moved = false; try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } f.classList.add('drag');
+    const mv = (e) => { const dx = Math.round((e.clientX - x0) / cp), dy = Math.round((e.clientY - y0) / rp), b = E.blocks[id], n = rz ? {x: b0.x, y: b0.y, w: Math.max(1, b0.w + dx), h: Math.max(1, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h};
+      if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && this._svFits(id, n.x, n.y, n.w, n.h)) { if (!moved) { E.blocks[id] = b0; E.hist.push(JSON.stringify([E.blocks, E.hide])); moved = true; } E.blocks[id] = n; const gc = (n.x + 1) + ' / span ' + n.w, gr = (n.y + 1) + ' / span ' + n.h; f.style.gridColumn = gc; f.style.gridRow = gr; if (el) { el.style.gridColumn = gc; el.style.gridRow = gr; } const sm = f.querySelector('.edn small'); if (sm) sm.textContent = n.w + '×' + n.h; } };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) { this._sg = ''; this.hass = this._hass; } };
+    f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  }
+  _svEdClose() { this._sed = null; this.shadowRoot.querySelectorAll('.edf, #edbar').forEach((x) => x.remove()); this._sg = ''; if (this._hass) this.hass = this._hass; }
+  _svEdAct(ev) {
+    ev.stopPropagation(); const b = ev.target.closest('[data-sed]'); if (!b || b.disabled) return; const E = this._sed, a = b.dataset.sed, k = b.dataset.k; if (!E) return;
+    if (a === 'cancel') { this._svEdClose(); return; }
+    if (a === 'save' || a === 'def') {
+      if (a === 'def' && !this._svCf) { this._svCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._svCf = 0; if (this._sed) this._svEdDraw(); }, 3000); return; } this._svCf = 0;
+      const v = Object.assign({}, this._lyOv || {}, {v: 2}), sv = Object.assign({}, v.saver || {}); if (a === 'def') delete sv[E.dev]; else sv[E.dev] = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
+      if (Object.keys(sv).length) v.saver = sv; else delete v.saver; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
+      this._hass.callWS({type: 'frontend/set_system_data', key: auroraLyKey(), value: val}).then(() => { this._lyOv = val; this._svEdClose(); this._svToast(a === 'def' ? 'Przywrócono domyślny wygaszacz' : 'Układ wygaszacza zapisany'); }).catch((e) => this._svToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
+      return;
+    }
+    if (a === 'undo') { const h = E.hist.pop(); if (h) { const x = JSON.parse(h); E.blocks = x[0]; E.hide = x[1]; } }
+    else { E.hist.push(JSON.stringify([E.blocks, E.hide]));
+      if (a === 'hide') E.hide.push(k);
+      else if (a === 'show') { E.hide = E.hide.filter((x) => x !== k); const bb = E.blocks[k]; if (bb && !this._svFits(k, bb.x, bb.y, bb.w, bb.h)) { let ok = false; for (let h = bb.h; h >= 1 && !ok; h--) for (let w = bb.w; w >= 2 && !ok; w--) for (let y = 0; y + h <= E.rows && !ok; y++) for (let x = 0; x + w <= E.cols && !ok; x++) if (this._svFits(k, x, y, w, h)) { E.blocks[k] = {x, y, w, h}; ok = true; } if (!ok) { E.hide.push(k); this._svToast('Brak miejsca – zmniejsz inne elementy'); } } }
+    }
+    this._sg = ''; this.hass = this._hass;
+  }
+  _svDrift() { const w = this.shadowRoot.querySelector('.pvw'); if (!w || this._sed) return; const a = Date.now() / 60000; w.style.transform = `translate(${(Math.sin(a / 3) * 2.2).toFixed(2)}vw, ${(Math.cos(a / 4) * 2.4).toFixed(2)}vh)`; }
   set hass(h) {
-    this._hass = h; if (!this._built || this._phone) return; if (!this._svVis()) return; const c0 = this._config && this._config.cfg; if (c0 && typeof c0 === 'object') { if (!this._pcSv) this._pcSv = Object.assign({}, this._config.empty ? PC_EMPTY : PC0, c0); PC = this._pcSv; } else PC = PC0;    /* wlasne ustawienia wygaszacza, niezalezne od innych dashboardow */
+    this._hass = h; if (!this._built || this._phone) return; auroraLySub(this, () => { this._sg = ''; if (this._hass && !this._sed) this.hass = this._hass; }); if (!this._svVis()) return; const c0 = this._config && this._config.cfg; if (c0 && typeof c0 === 'object') { if (!this._pcSv) this._pcSv = Object.assign({}, this._config.empty ? PC_EMPTY : PC0, c0); PC = this._pcSv; } else PC = PC0;    /* wlasne ustawienia wygaszacza, niezalezne od innych dashboardow */
     let st = this._s(PC.out.weather) || ''; const night = st === 'clear-night' || this._s('sun.sun') === 'below_horizon'; if (night && st === 'sunny') st = 'clear-night';
     const ot = this._n(PC.out.t), oh = this._n(PC.out.h), wx = WX[st] || ['mdi:weather-cloudy', st], hs = this._pHs(), th = pulseThemeId(this._config), mdv = th === 'material' ? mdVId(this._config) : '', thc = th ? (th === 'material' ? MD_V.find((x) => x.id === mdv) : (PTH_HS[th] || PTHEMES[th].hs)) : null;
     const alOn = ['normal', 'unavailable', 'unknown', undefined].indexOf(this._s(PC.alarm)) < 0 || !!(PC.alarmSw && this._s(PC.alarmSw) === 'on'), al = this._issues().filter((i) => i.sev >= 1), shown = al.slice(0, 12), more = al.length - shown.length;   /* wszystkie alarmy; gdy nie mieszcza sie w jednej linii, lista sama sie przewija (_svMq) */
-    const sig = [st, night, ot === null ? '' : ot.toFixed(1), oh === null ? '' : Math.round(oh), alOn, alOn ? this._alarmSrc() : '', shown.map((i) => i.sev + i.text + i.sub).join('|'), more, hs.id, th, mdv].join('~');
+    const sig = [st, night, ot === null ? '' : ot.toFixed(1), oh === null ? '' : Math.round(oh), alOn, alOn ? this._alarmSrc() : '', shown.map((i) => i.sev + i.text + i.sub).join('|'), more, hs.id, th, mdv, JSON.stringify(this._svLay())].join('~');
     if (sig === this._sg) return; this._sg = sig;
     const fx = this._svFx(st, night), hr = new Date().getHours(), hello = hr < 5 ? 'Dobranoc' : hr < 12 ? 'Dzień dobry' : hr < 18 ? 'Miłego dnia' : 'Dobry wieczór', hum = oh === null ? 0 : Math.max(0, Math.min(100, oh)), C = 2 * Math.PI * 22;
     const sv = this.shadowRoot.getElementById('sv'); sv.className = 'sv c-' + fx.c + (night ? ' n' : '') + (fx.dk ? ' dk' : '') + (th ? ' tv th-' + th : '') + (mdv ? ' md-' + mdv : '');
     if (th === 'jarvis') { try { if (!document.getElementById('pulse-dseg')) { const st2 = document.createElement('style'); st2.id = 'pulse-dseg'; st2.textContent = "@font-face{font-family:'DSEG7 Classic';src:url('/local/fonts/DSEG7Classic-Regular.woff2') format('woff2');font-display:swap}"; document.head.appendChild(st2); } } catch (e) { /* ignore */ } }
     const ca = (thc || hs); sv.style.setProperty('--a', ca.a); sv.style.setProperty('--b', ca.b); sv.style.setProperty('--c', ca.c);
     const tile = (col, ic, big, small, cls) => `<div class="t ${cls || ''}" style="--tc:${col}"><span class="ic"><ha-icon icon="${ic}"></ha-icon></span><span>${big}<small>${small}</small></span></div>`;
-    sv.innerHTML = `<div class="fxl">${fx.h}</div><div class="pvw"><div class="hello">${hello}</div><div class="tm" id="tm">--:--</div><div class="dt" id="dt"></div>
-      <div class="tl">${tile('#ff9a5c', 'mdi:thermometer', `<b>${ot === null ? '—' : ot.toFixed(1).replace('.', ',')}<em>°C</em></b>`, 'na zewnątrz')}${tile(hs.a, wx[0], `<b>${esc(wx[1])}</b>`, 'pogoda teraz', 'd')}${oh === null ? '' : `<div class="t" style="--tc:#60a5fa"><span class="ic"><svg viewBox="0 0 56 56" width="58" height="58" style="position:absolute"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/><circle cx="28" cy="28" r="22" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C * hum / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><ha-icon icon="mdi:water-percent"></ha-icon></span><span><b>${Math.round(oh)}<em>%</em></b><small>wilgotność</small></span></div>`}</div>
-      ${alOn ? `<div class="al"><div class="a s2 big" style="--tc:#ff5d73"><span class="ic"><ha-icon icon="mdi:alarm-light"></ha-icon></span><span><b>ALARM</b><small>${esc(this._alarmSrc())}</small></span></div></div>` : shown.length ? `<div class="al"><div class="alt">${shown.map((i) => `<div class="a s${i.sev}" style="--tc:${i.sev >= 2 ? '#ff5d73' : '#ffc24b'}"><span class="ic"><ha-icon icon="${i.icon}"></ha-icon></span><span><b>${esc(i.text)}</b>${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span></div>`).join('')}${more > 0 ? `<div class="a" style="--tc:${hs.a}"><span><b>+${more}</b></span></div>` : ''}</div></div>` : ''}</div>`;
-    this._svClock(); this._svDrift(); requestAnimationFrame(() => this._svMq());
+    const T1 = tile('#ff9a5c', 'mdi:thermometer', `<b>${ot === null ? '—' : ot.toFixed(1).replace('.', ',')}<em>°C</em></b>`, 'na zewnątrz'), T2 = tile(hs.a, wx[0], `<b>${esc(wx[1])}</b>`, 'pogoda teraz', 'd');
+    const T3 = oh === null ? '' : `<div class="t" style="--tc:#60a5fa"><span class="ic"><svg viewBox="0 0 56 56" width="58" height="58" style="position:absolute"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/><circle cx="28" cy="28" r="22" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(C * hum / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><ha-icon icon="mdi:water-percent"></ha-icon></span><span><b>${Math.round(oh)}<em>%</em></b><small>wilgotność</small></span></div>`;
+    const ALH = alOn ? `<div class="al"><div class="a s2 big" style="--tc:#ff5d73"><span class="ic"><ha-icon icon="mdi:alarm-light"></ha-icon></span><span><b>ALARM</b><small>${esc(this._alarmSrc())}</small></span></div></div>` : shown.length ? `<div class="al"><div class="alt">${shown.map((i) => `<div class="a s${i.sev}" style="--tc:${i.sev >= 2 ? '#ff5d73' : '#ffc24b'}"><span class="ic"><ha-icon icon="${i.icon}"></ha-icon></span><span><b>${esc(i.text)}</b>${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span></div>`).join('')}${more > 0 ? `<div class="a" style="--tc:${hs.a}"><span><b>+${more}</b></span></div>` : ''}</div></div>` : '';
+    const L = this._svLay(), E = this._sed;
+    if (L) {   /* Aurora 4: swobodny uklad wygaszacza - kazdy element w swoim polu siatki */
+      const items = [['hello', `<div class="hello">${hello}</div>`], ['clock', '<div class="tm" id="tm">--:--</div><div class="dt" id="dt"></div>'], ['temp', T1], ['weather', T2], ['hum', T3], ['alarms', ALH]], hide = L.hide || [];
+      this._svItems = items.map((x) => x[0]);
+      sv.innerHTML = `<div class="fxl">${fx.h}</div><div class="pvw svfree" style="--vc:${L.cols || 24};--vr:${L.rows || 15}">${items.filter(([id, h]) => hide.indexOf(id) < 0 && L.blocks[id] && (h || E)).map(([id, h]) => { const b = L.blocks[id]; return `<div class="svb${h ? '' : ' ph'}" data-sb="${id}" data-ph="${id === 'alarms' ? 'Alarmy (gdy są)' : id === 'hum' ? 'Wilgotność' : ''}" style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}">${h}</div>`; }).join('')}</div>`;
+    } else sv.innerHTML = `<div class="fxl">${fx.h}</div><div class="pvw"><div class="hello">${hello}</div><div class="tm" id="tm">--:--</div><div class="dt" id="dt"></div>
+      <div class="tl">${T1}${T2}${T3}</div>
+      ${ALH}</div>`;
+    sv.classList.toggle('sed', !!E);
+    this._svClock(); this._svDrift(); requestAnimationFrame(() => { this._svMq(); if (L) this._svFit(); if (E) this._svEdDraw(); });
   }
   _svMq() {   /* alarmy w jednej linii: gdy sie nie mieszcza, przewijaja sie automatycznie (ciagla petla); sprawdzane przy kazdym odswiezeniu, takze po zaladowaniu czcionek / zmianie rozmiaru */
     const al = this.shadowRoot.querySelector('.pvw .al'), t = al && al.querySelector('.alt'); if (!t) return;

@@ -563,15 +563,17 @@ function layLive() {
     <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button><button class="g" id="lyschem">${ic('view-grid-outline')}Siatka schematyczna</button></div>`;
   lyViews();
   $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
-  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => edOpenSoon(); $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
+  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => { svPanel(); edOpenSoon(); }; $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
   barDraw();
 }
 function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; }
-  const sv = ($('#lyview') || {}).value || 'home';
+  const sv = ($('#lyview') || {}).value || 'home', f = $('#canvas iframe'), onSv = (() => { try { return /\/wygaszacz\/?$/.test(f.contentWindow.location.pathname); } catch (e) { return false; } })();
+  if (sv === 'saver') return svOpenSoon(f, onSv);
+  if (onSv) { PVC = null; f.contentWindow.location.replace('/' + CUR.path + '/home?device=' + DEV); return setTimeout(() => edOpenSoon(), 2500); }
   if (sv !== 'home') { if (c._ed) c._pEdClose(); if (c._ved) c._pVEdClose(); const [k, a] = sv.split(':'); c._pOpen(k, a); setTimeout(() => { if (c._vw && !c._ved) c._pVEdOpen(); barStatus('Edycja widoku w podglądzie'); }, 900); return; }
   if (c._ved) c._pVEdClose(); if (c._vw) c._pCloseV();
   if (!c._ed) c._pEdOpen(); if (!c.__amEdHook) { c.__amEdHook = 1; const o = c._pEdClose.bind(c); c._pEdClose = () => { o(); barStatus('Układ zapisany lub zamknięty'); }; } barStatus('Edycja układu w podglądzie'); }
-function edCard(a) { const c = pvCard(), b = c && c.shadowRoot && c.shadowRoot.querySelector('#edbar [data-ed="' + a + '"], #edbar [data-ved="' + a + '"]'); if (b && !b.disabled) b.click(); else if (a === 'save') toast('Brak zmian do zapisania'); }
+function edCard(a) { const sc = pvSaver(), c = pvCard(), b = (sc && sc._sed && sc.shadowRoot.querySelector('#edbar [data-sed="' + a + '"]')) || (c && c.shadowRoot && c.shadowRoot.querySelector('#edbar [data-ed="' + a + '"], #edbar [data-ved="' + a + '"], #edbar [data-bed="' + a + '"]')); if (b && !b.disabled) b.click(); else if (a === 'save') toast('Brak zmian do zapisania'); }
 
 /* lista widokow do ulozenia: pokoje i widoki odczytane z karty w podgladzie */
 function lyViews(n) {
@@ -579,6 +581,24 @@ function lyViews(n) {
   const cur = sel.value, seen = new Set(), rooms = [];
   c.shadowRoot.querySelectorAll('[data-a="room"][data-r]').forEach((x) => { const id = x.dataset.r; if (seen.has(id)) return; seen.add(id); const b = x.querySelector('b, .rn'); rooms.push([id, (b && b.textContent.trim()) || id]); });
   const skip = ['tv', 'radio', 'asystent', 'pokoj', 'ustawienia'], vs = (INFO.views || []).filter((v) => !skip.includes(v.id));
-  sel.innerHTML = `<option value="home">Ekran główny</option><optgroup label="Pokoje">${rooms.map((r) => `<option value="pokoj:${esc(r[0])}">Pokój: ${esc(r[1])}</option>`).join('')}</optgroup><optgroup label="Widoki">${vs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}<option value="ustawienia">Ustawienia</option></optgroup>`;
+  sel.innerHTML = `<option value="home">Ekran główny</option><optgroup label="Pokoje">${rooms.map((r) => `<option value="pokoj:${esc(r[0])}">Pokój: ${esc(r[1])}</option>`).join('')}</optgroup><optgroup label="Widoki">${vs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}<option value="ustawienia">Ustawienia</option></optgroup><optgroup label="Wygaszacz"><option value="saver">Wygaszacz ekranu</option></optgroup>`;
   if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+}
+
+/* wygaszacz: edycja w podgladzie (widok /wygaszacz), tworzenie widoku, adres dla aplikacji kiosku */
+function pvSaver() { const f = $('#canvas iframe'); if (!f) return null; try { const find = (root) => { const x = root.querySelector('aurora-pulse-saver-card'); if (x) return x; for (const e of root.querySelectorAll('*')) { if (e.shadowRoot) { const y = find(e.shadowRoot); if (y) return y; } } return null; }; return f.contentDocument ? find(f.contentDocument) : null; } catch (e) { return null; } }
+async function svPanel() {
+  const box = $('#svbox'); if (box) box.remove(); if ((($('#lyview') || {}).value) !== 'saver' || !CUR) return;
+  const d = document.createElement('div'); d.id = 'svbox'; d.className = 'card'; d.style.marginTop = '12px'; d.innerHTML = '<span class="sub">Sprawdzanie wygaszacza…</span>'; $('#lyview').after(d);
+  let info; try { info = await api('api/saver?path=' + encodeURIComponent(CUR.path)); } catch (e) { d.innerHTML = '<span class="err">Błąd: ' + esc(e.message) + '</span>'; return; }
+  const url = location.origin + '/' + CUR.path + '/wygaszacz';
+  d.innerHTML = info.has ? `<b>Wygaszacz jest gotowy</b><div class="sub" style="margin:6px 0">Adres do aplikacji kiosku (np. Kiosk Satellite, Fully Kiosk) – otwierany po bezczynności; dotknięcie wraca do dashboardu:</div><div class="row"><input type="text" readonly value="${esc(url)}" id="svurl"><button class="g s" id="svcopy">Kopiuj</button></div><div class="sub" style="margin-top:6px">Na telefonach wygaszacz się nie pokazuje (od razu wraca do dashboardu).</div>`
+    : `<b>Ten dashboard nie ma wygaszacza</b><div class="sub" style="margin:6px 0">Utworzę widok <b>/${esc(CUR.path)}/wygaszacz</b> z zegarem, pogodą i alarmami z tego dashboardu (reszta dashboardu bez zmian, poprzednia wersja trafi do kopii).</div><button id="svmake">${ic('plus')}Utwórz wygaszacz</button>`;
+  if ($('#svcopy')) $('#svcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Skopiowano adres'); } catch (e) { $('#svurl').select(); } };
+  if ($('#svmake')) $('#svmake').onclick = async () => { try { await api('api/saver', {body: {path: CUR.path}}); toast('Wygaszacz utworzony'); svPanel(); edOpenSoon(); } catch (e) { toast('Błąd: ' + e.message); } };
+}
+function svOpenSoon(f, onSv, n) {
+  if (!f) return; if (!onSv) { PVC = null; try { f.contentWindow.location.replace('/' + CUR.path + '/wygaszacz?device=' + (DEV === 'phone' ? 'tablet' : DEV)); } catch (e) { /* ignore */ } return setTimeout(() => svOpenSoon(f, true, 0), 2500); }
+  const s = pvSaver(); if (!s || !s._hass || !s._built) { if ((n || 0) < 30) setTimeout(() => svOpenSoon(f, true, (n || 0) + 1), 600); else barStatus('Brak wygaszacza w tym dashboardzie'); return; }
+  if (!s._sed) s._svEdOpen(); barStatus('Edycja wygaszacza w podglądzie');
 }

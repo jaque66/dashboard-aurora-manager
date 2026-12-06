@@ -639,6 +639,58 @@ def preview_card(body):
     return dashboard_config(d)['views'][0]['cards'][0]
 
 
+# ===== Aurora 4: wygaszacz - sprawdzenie i utworzenie widoku /wygaszacz w dowolnym dashboardzie Aurory =====
+def saver_info(path):
+    path = _lay_path(path)
+
+    async def run():
+        ws = await dp.ws_connect(); c = dp.Conn(ws)
+        try:
+            r = await c.call({'type': 'lovelace/config', 'url_path': path})
+            return r.get('result') if r.get('success') else None
+        finally:
+            await ws.close()
+    conf = asyncio.run(run()) or {}
+    has = any(v.get('path') == 'wygaszacz' for v in conf.get('views') or [])
+    return {'path': path, 'has': has}
+
+
+def saver_create(path):
+    """Dodaje widok Wygaszacz (karta aurora-pulse-saver-card z pogoda i alarmami z karty dashboardu). Poprzednia konfiguracja trafia do kopii."""
+    path = _lay_path(path)
+
+    async def run():
+        ws = await dp.ws_connect(); c = dp.Conn(ws)
+        try:
+            r = await c.call({'type': 'lovelace/config', 'url_path': path})
+            conf = r.get('result') if r.get('success') else None
+            if not conf:
+                raise RuntimeError('nie udało się odczytać dashboardu /%s' % path)
+            if any(v.get('path') == 'wygaszacz' for v in conf.get('views') or []):
+                return False
+            found = []
+            _walk_card(conf, lambda k: found.append(k))
+            if not found:
+                raise ValueError('w dashboardzie /%s nie ma karty Aurora Pulse' % path)
+            card = found[0]; cfg = card.get('cfg') or {}
+            saver = {'type': 'custom:aurora-pulse-saver-card'}
+            if cfg:
+                saver['empty'] = bool(card.get('empty')); saver['cfg'] = {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}
+            for k in ('theme', 'scheme'):
+                if card.get(k): saver[k] = card[k]
+            bk = os.path.join(DATA, 'adopt_backups'); os.makedirs(bk, exist_ok=True)
+            json.dump(conf, open(os.path.join(bk, '%s-%s.json' % (path, time.strftime('%Y%m%d-%H%M%S'))), 'w', encoding='utf-8'), ensure_ascii=False)
+            conf.setdefault('views', []).append({'title': 'Wygaszacz', 'path': 'wygaszacz', 'icon': 'mdi:weather-partly-cloudy', 'panel': True, 'cards': [saver]})
+            r = await c.call({'type': 'lovelace/config/save', 'url_path': path, 'config': conf})
+            if not r.get('success'):
+                raise RuntimeError('nie udało się zapisać dashboardu: %s' % r.get('error'))
+            return True
+        finally:
+            await ws.close()
+    created = asyncio.run(run())
+    return {'path': path, 'has': True, 'created': created}
+
+
 LAYOUT_KEY = 'aurora_layout:'
 
 
@@ -741,7 +793,27 @@ def layout_set(path, value):
                     bo[dev] = {'native': False, 'cols': cols, 'blocks': bl, 'hide': [str(h)[:64] for h in (t.get('hide') or [])][:120]}
             if bo:
                 out['bento'] = bo
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento')) else None
+        Sv = value.get('saver')
+        if isinstance(Sv, dict):   # wygaszacz: elementy hello, clock, temp, weather, hum, alarms na siatce dopasowanej do ekranu
+            so = {}
+            for dev in ('tablet', 'desktop'):
+                t = Sv.get(dev)
+                if isinstance(t, dict):
+                    cols, rows = int(t.get('cols') or 24), int(t.get('rows') or 30)
+                    if not (4 <= cols <= 48 and 4 <= rows <= 64):
+                        raise ValueError('nieprawidłowa siatka wygaszacza')
+                    bl = {}
+                    for bid, b in (t.get('blocks') or {}).items():
+                        if bid not in ('hello', 'clock', 'temp', 'weather', 'hum', 'alarms'):
+                            continue
+                        x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
+                        if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > rows:
+                            raise ValueError('element %s poza ekranem wygaszacza' % bid)
+                        bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
+                    so[dev] = {'native': False, 'cols': cols, 'rows': rows, 'blocks': bl, 'hide': [h for h in (t.get('hide') or []) if h in bl or h in ('hello', 'clock', 'temp', 'weather', 'hum', 'alarms')]}
+            if so:
+                out['saver'] = so
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 

@@ -50,6 +50,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, guard_setup.devices())
             if p == '/api/layout':
                 return self._send(200, mgr.layout_get((q.get('path') or [''])[0]))
+            if p == '/api/saver':
+                return self._send(200, mgr.saver_info((q.get('path') or [''])[0]))
             if p == '/api/dashboards/external':
                 return self._send(200, mgr.external_dashboards())
             if p.startswith('/api/dashboards/'):
@@ -79,6 +81,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, mgr.save(self._body()))
             if p == '/api/layout':
                 b = self._body(); return self._send(200, mgr.layout_set(b.get('path'), b.get('value')))
+            if p == '/api/saver':
+                return self._send(200, mgr.saver_create(self._body().get('path')))
             if p == '/api/adopt':
                 return self._send(200, mgr.adopt(self._body().get('path')))
             if p == '/api/preview':
