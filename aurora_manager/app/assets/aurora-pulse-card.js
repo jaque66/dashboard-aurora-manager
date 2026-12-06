@@ -1969,6 +1969,18 @@ ${MD_VARS_CSS}
 #edph .edr { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.07); } #edph .edr b { flex: 1; } #edph .edr.off b { opacity: .4; text-decoration: line-through; }
 #edph .edr button { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.07); } #edph .edr button:disabled { opacity: .3; }
 #root.ed:not(.tb) #scroll { padding-top: 330px !important; }
+/* swobodny uklad widokow */
+#vw .vb.vfree { display: grid !important; grid-template-columns: repeat(var(--vc, 24), minmax(0, 1fr)); grid-auto-rows: 20px; gap: 12px; align-items: stretch; align-content: start; }
+#vw .vb.vfree > * { min-width: 0; min-height: 0; margin: 0 !important; max-width: none !important; flex: none !important; overflow: auto; scrollbar-width: none; }
+#vw .vb.vfree > *::-webkit-scrollbar { display: none; }
+#root.tb:not(.bn):not(.vside) #vw .vb.vfree, #root.tb:not(.bn):not(.vside) #vw:has(.vb.vfree) .vh { max-width: none !important; margin-left: 120px !important; margin-right: 0 !important; width: auto !important; }
+#vw .vb.vord { display: flex !important; flex-direction: column; }
+#vw .vb.vfree > .edf { overflow: visible; z-index: 50; }
+#root.ved #dock, #root.ved #bnav { display: none !important; }
+#root.ved #vw .vb { padding-bottom: 130px !important; }
+.vedb { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); margin-left: auto; margin-right: 8px; --mdc-icon-size: 20px; opacity: .75; }
+#root.ved .vedb { background: #67e8f9; color: #07131f; opacity: 1; }
+#edbar .edh button.on { background: #67e8f9; color: #07131f; border-style: solid; }
 #root.ed:not(.tb) #edbar { left: 12px; right: 12px; transform: none; max-width: none; } #root.ed:not(.tb) #edbar .edt small { display: none; }
 #root.cl .lyb { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #root.cl.tb #scroll { display: grid !important; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)) !important; grid-template-rows: repeat(var(--rows, 8), minmax(0, 1fr)) !important; gap: 12px !important; padding: 16px 18px 16px 8px; overflow: hidden; }
@@ -2080,7 +2092,7 @@ class AuroraPulseCard extends AuroraBase {
       <div id="scroll"><div id="hero"></div><div id="pulse" class="pcd"></div><div id="lc"><div id="wxt"></div><div class="sec in" id="sect" style="--i:5">Teraz</div><div class="chips" id="chips"></div><div id="schl"></div></div>
       <div class="sec in" style="--i:7" id="secr">Pokoje</div><div class="rooms" id="rooms"></div><div class="sec in" id="secl" style="--i:8">Światła</div><div class="lts" id="lts"></div><div id="plg"></div></div>
       <div id="bento"></div>
-      <div id="vw"><div class="vh"><button class="bk gl" data-a="back" aria-label="Wstecz"><ha-icon icon="mdi:arrow-left"></ha-icon></button><div class="ti" id="vt"></div><span class="ic" id="vi"></span></div><div class="vb" id="vb"></div></div>
+      <div id="vw"><div class="vh"><button class="bk gl" data-a="back" aria-label="Wstecz"><ha-icon icon="mdi:arrow-left"></ha-icon></button><div class="ti" id="vt"></div><button class="vedb" data-a="vedit" aria-label="Edytuj układ widoku" style="display:none"><ha-icon icon="mdi:pencil-ruler"></ha-icon></button><span class="ic" id="vi"></span></div><div class="vb" id="vb"></div></div>
       <nav id="dock" class="gl"><div id="orbw"><button id="orb" data-a="orb" aria-label="Asystent"><i class="rp"></i><i class="rp r2"></i><ha-icon icon="mdi:creation"></ha-icon><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></button></div>
       </nav>
       <nav id="bnav"></nav>
@@ -2121,7 +2133,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pKiosk() { try { return localStorage.getItem('pulse_hdr') !== '1'; } catch (e) { return true; } }   /* domyslnie belka HA ukryta; ustawienie 'pulse_hdr=1' ja przywraca */
   _pStart() {
-    if (!this._edKey) { this._edKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._ed || this._vw || !this.isConnected || this.offsetParent === null) return; const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if (this._pDev() !== 'desktop') return; this._pEdOpen(); }; window.addEventListener('keydown', this._edKey); }
+    if (!this._edKey) { this._edKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._ed || this._ved || !this.isConnected || this.offsetParent === null) return; const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if (this._pDev() !== 'desktop') return; if (this._vw) this._pVEdOpen(); else this._pEdOpen(); }; window.addEventListener('keydown', this._edKey); }
     if (!this._tk) this._tk = setInterval(() => { this._pClock(); if (this._vw && ['klimat', 'pokoj', 'powietrze'].indexOf(this._vw.k) >= 0) this._pVRender(); }, 15000);
     this._vsHide(true);
     if (!document.getElementById('pulse-vs-btn')) { const st = document.createElement('style'); st.id = 'pulse-vs-btn'; st.textContent = '#voice-satellite-ui .vs-start-btn { bottom: 112px !important; right: 16px !important; width: 44px !important; height: 44px !important; opacity: .9; }'; document.head.appendChild(st); }   /* przycisk startu sesji glosowej nie moze zaslaniac doku */
@@ -2176,7 +2188,7 @@ class AuroraPulseCard extends AuroraBase {
   _pLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
   _pLySub() {
     const c = this._hass && this._hass.connection; if (this._lySub || !c || !c.subscribeMessage) return; this._lySub = 1;
-    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
+    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
       .then((u) => { this._lyUn = u; }).catch(() => { this._lySub = 0; }); } catch (e) { this._lySub = 0; }
   }
   _pEdDef(rows) {   /* domyslny swobodny uklad (24 kolumny) - odpowiada klasycznemu ukladowi Pulse */
@@ -2204,7 +2216,7 @@ class AuroraPulseCard extends AuroraBase {
   _pEdSave(clear) {
     const E = this._ed; if (!E) return; const k = E.dev === 'phone' ? 'phone' : E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2});
     if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
-    const val = ['tablet', 'desktop', 'phone'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pEdClose(); this._pToast(clear ? 'Przywrócono układ klasyczny' : 'Układ zapisany – widać go na wszystkich ekranach'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2272,6 +2284,103 @@ class AuroraPulseCard extends AuroraBase {
       for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; el.style.zoom = String(m); if (fits()) lo = m; else hi = m; }
       el.style.zoom = String(Math.floor(lo * 100) / 100);
     });
+  }
+  /* ===== Aurora 4: swobodny uklad pozostalych widokow =====
+     uklad w tym samym zapisie co ekran glowny: views: {klucz: {tablet, desktop, phone}}; klucz = nazwa widoku, dla pokoju 'pokoj' (wszystkie) albo 'pokoj:<id>' (ten pokoj).
+     Siatka 24 kolumny, wiersze po 20 px (widok przewija sie w dol); bloki = elementy najwyzszego poziomu widoku. */
+  _pVSkip(k) { return ['tv', 'radio', 'asystent', 'skform'].indexOf(k) >= 0; }
+  _pVLayGet(k, a, dev) {
+    const V = (this._lyOv && this._lyOv.views) || {}, pick = (key) => { const e = V[key]; if (!e) return null; return dev === 'phone' ? (e.phone || null) : ((dev === 'desktop' && e.desktop) || e.tablet || null); };
+    return (a && pick(k + ':' + a)) || pick(k);
+  }
+  _pVFreeOn(k, a) { if (this._ved) return this._ved.k === k && this._ved.a === (a || '') && this._ved.dev !== 'phone'; const d = this._pDev(); return d !== 'phone' && !!this._pVLayGet(k, a || '', d); }
+  _pVBlocks(vb) {
+    const out = [], seen = {}, sl = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    Array.from(vb.children).forEach((el) => { if (el.classList.contains('edf') || el.tagName === 'STYLE') return; let id = el.dataset.blk; if (!id) { const h = el.querySelector('h4, h3'); id = h && sl(h.textContent) ? 'h-' + sl(h.textContent) : 'c-' + sl((el.className || el.tagName).split(' ')[0]); }
+      if (seen[id]) { seen[id]++; id += '-' + seen[id]; } else seen[id] = 1; el.dataset.vk = id; out.push({el, id}); });
+    return out;
+  }
+  _pVTitle(el) { const h = el.querySelector('h4, h3'); return (h && h.textContent.trim()) || ({stan: 'Stan pokoju', termostat: 'Termostat', automatyka: 'Automatyka', panel: 'Panel', urzadzenia: 'Urządzenia', zaslony: 'Zasłony', pralka: 'Pralka', multimedia: 'Multimedia', energia: 'Energia', temp: 'Temperatura', wilg: 'Wilgotność'})[el.dataset.blk] || 'Blok'; }
+  _pVLay(vb, k, a) {
+    const sr = this.shadowRoot, eb = sr.querySelector('#vw .vedb'); if (eb) eb.style.display = (this._hass && (this._hass.user || {}).is_admin && !this._pVSkip(k)) ? '' : 'none';
+    if (this._pVSkip(k)) return [];
+    const E = this._ved && this._ved.k === k && this._ved.a === a ? this._ved : null, dev = E ? E.dev : this._pDev();
+    const L = E ? (E.dev === 'phone' ? {order: E.order, hide: E.hide} : {cols: E.cols, blocks: E.blocks, hide: E.hide}) : this._pVLayGet(k, a, dev), B = this._pVBlocks(vb);
+    vb.classList.toggle('vfree', !!L && dev !== 'phone'); vb.classList.toggle('vord', !!L && dev === 'phone');
+    if (!L) { B.forEach((b) => { b.el.style.gridColumn = ''; b.el.style.gridRow = ''; b.el.style.order = ''; b.el.style.removeProperty('display'); }); return B; }
+    const hide = L.hide || [];
+    if (dev === 'phone') { const ord = L.order || []; B.forEach((b) => { const i = ord.indexOf(b.id); b.el.style.order = String(i < 0 ? 900 : i); if (hide.indexOf(b.id) >= 0) b.el.style.setProperty('display', 'none', 'important'); else b.el.style.removeProperty('display'); }); return B; }
+    let my = 0; Object.keys(L.blocks || {}).forEach((id) => { const b = L.blocks[id]; if (hide.indexOf(id) < 0) my = Math.max(my, b.y + b.h); }); vb.style.setProperty('--vc', L.cols || 24);
+    B.forEach((b) => { const p = (L.blocks || {})[b.id]; if (hide.indexOf(b.id) >= 0) { b.el.style.setProperty('display', 'none', 'important'); return; } b.el.style.removeProperty('display');
+      if (p) { b.el.style.gridColumn = (p.x + 1) + ' / span ' + p.w; b.el.style.gridRow = (p.y + 1) + ' / span ' + p.h; } else { b.el.style.gridColumn = '1 / -1'; b.el.style.gridRow = (my + 1) + ' / span 8'; my += 8; } });   /* nowy blok (np. po dodaniu urzadzenia) - na dole, cala szerokosc */
+    if (E) this._pVEdDraw(vb, B);
+    return B;
+  }
+  _pVEdOpen() {
+    if (!this._hass || !(this._hass.user || {}).is_admin) { this._pToast('Układ może zmieniać tylko administrator'); return; }
+    if (!this._vw || this._pVSkip(this._vw.k)) { this._pToast('Tego widoku nie da się układać'); return; }
+    const sr = this.shadowRoot, vb = sr.getElementById('vb'), k = this._vw.k, a = this._vw.a || '', dev = this._pDev(), B = this._pVBlocks(vb), own = !!(a && ((this._lyOv && this._lyOv.views) || {})[k + ':' + a]);
+    if (dev === 'phone') { const cur = this._pVLayGet(k, a, 'phone'), ord = ((cur && cur.order) || []).filter((id) => B.some((b) => b.id === id)); B.forEach((b) => { if (ord.indexOf(b.id) < 0) ord.push(b.id); }); this._ved = {k, a, dev, order: ord, hide: ((cur && cur.hide) || []).slice(), hist: [], own}; }
+    else {
+      const cur = this._pVLayGet(k, a, dev), bl = {};
+      if (cur && cur.blocks) Object.keys(cur.blocks).forEach((id) => { bl[id] = Object.assign({}, cur.blocks[id]); });
+      const vr = vb.getBoundingClientRect(), cs = getComputedStyle(vb), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, cp = (vr.width - pl - pr + 12) / 24, rp = 32;
+      B.forEach((b) => { if (bl[b.id]) return; const r = b.el.getBoundingClientRect(); const x = cur ? 0 : Math.max(0, Math.min(22, Math.round((r.left - vr.left - pl) / cp))), w = cur ? 24 : Math.max(2, Math.min(24 - x, Math.round((r.width + 12) / cp))), h = Math.max(2, Math.ceil((r.height + 12) / rp)), y = cur ? 0 : Math.max(0, Math.round((r.top - vr.top - pt + vb.scrollTop) / rp)); bl[b.id] = {x, y, w, h}; });
+      /* zaokraglenia moga dac nakladanie - przesuwamy w dol */
+      const ids = Object.keys(bl).sort((i, j) => bl[i].y - bl[j].y || bl[i].x - bl[j].x), put = [];
+      ids.forEach((id) => { const b = bl[id]; let hit = true; while (hit) { hit = put.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); if (hit) b.y++; } put.push(b); });
+      this._ved = {k, a, dev, cols: 24, blocks: bl, hide: ((cur && cur.hide) || []).slice(), hist: [], own};
+    }
+    const E = this._ved; E.orig = JSON.stringify([E.blocks, E.order, E.hide, E.own]); E.names = {}; B.forEach((b) => { E.names[b.id] = this._pVTitle(b.el); });
+    sr.getElementById('root').classList.add('ved'); this._pVRender(true);
+  }
+  _pVEdSnap() { const E = this._ved; E.hist.push(JSON.stringify([E.blocks, E.order, E.hide, E.own])); if (E.hist.length > 50) E.hist.shift(); }
+  _pVEdClose() { const sr = this.shadowRoot; this._ved = null; sr.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove()); sr.getElementById('root').classList.remove('ved'); if (this._vw) this._pVRender(true); }
+  _pVEdFits(id, x, y, w, h) { const E = this._ved; if (x < 0 || y < 0 || x + w > E.cols || y + h > 400) return false; return !Object.keys(E.blocks).some((j) => { if (j === id || E.hide.indexOf(j) >= 0) return false; const b = E.blocks[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
+  _pVEdDraw(vb, B) {
+    const E = this._ved, sr = this.shadowRoot, root = sr.getElementById('root'); sr.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove());
+    const DV = {tablet: 'tablet', desktop: 'komputer', phone: 'telefon'}, vt = (sr.getElementById('vt') || {}).textContent || '', dirty = JSON.stringify([E.blocks, E.order, E.hide, E.own]) !== E.orig, hid = Object.keys(E.names).filter((id) => E.hide.indexOf(id) >= 0);
+    const bar = document.createElement('div'); bar.id = 'edbar';
+    bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:pencil-ruler"></ha-icon><b>Widok: ${esc(vt)} · ${DV[E.dev]}</b><small>${E.dev === 'phone' ? 'kolejność i widoczność' : 'przeciągnij blok, rozmiar narożnikiem'}</small></div>${E.a ? `<div class="edh"><button data-ved="scope" class="${E.own ? '' : 'on'}">Wszystkie pokoje</button><button data-ved="scope" class="${E.own ? 'on' : ''}">Tylko: ${esc(vt)}</button></div>` : ''}${hid.length ? `<div class="edh">${hid.map((id) => `<button data-ved="show" data-k="${esc(id)}"><ha-icon icon="mdi:plus"></ha-icon>${esc(E.names[id])}</button>`).join('')}</div>` : ''}<div class="edb"><button data-ved="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button><button data-ved="def"><ha-icon icon="mdi:backup-restore"></ha-icon>Domyślny</button><button data-ved="cancel">Anuluj</button><button class="pri" data-ved="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
+    root.appendChild(bar); bar.onclick = (ev) => this._pVEdAct(ev);
+    if (E.dev === 'phone') { const ph = document.createElement('div'); ph.id = 'edph'; ph.innerHTML = `<h4>Kolejność bloków · ${esc(vt)}</h4>${E.order.map((id, i, a) => `<div class="edr${E.hide.indexOf(id) >= 0 ? ' off' : ''}"><b>${esc(E.names[id] || id)}</b><button data-ved="up" data-k="${esc(id)}"${i ? '' : ' disabled'}><ha-icon icon="mdi:arrow-up"></ha-icon></button><button data-ved="down" data-k="${esc(id)}"${i < a.length - 1 ? '' : ' disabled'}><ha-icon icon="mdi:arrow-down"></ha-icon></button><button data-ved="eye" data-k="${esc(id)}"><ha-icon icon="${E.hide.indexOf(id) >= 0 ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}"></ha-icon></button></div>`).join('')}`; root.appendChild(ph); ph.onclick = (ev) => this._pVEdAct(ev); return; }
+    B.forEach((b) => { if (E.hide.indexOf(b.id) >= 0 || !E.blocks[b.id]) return; const p = E.blocks[b.id], f = document.createElement('div'); f.className = 'edf'; f.dataset.k = b.id;
+      f.style.gridColumn = (p.x + 1) + ' / span ' + p.w; f.style.gridRow = (p.y + 1) + ' / span ' + p.h;
+      f.innerHTML = `<span class="edn">${esc(E.names[b.id] || b.id)}<small>${p.w}×${p.h}</small></span><button class="edx" data-ved="hide" data-k="${esc(b.id)}" aria-label="Ukryj"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button><i class="edz"></i>`;
+      vb.appendChild(f); f.addEventListener('pointerdown', (ev) => this._pVEdDown(ev, b.id, vb)); f.querySelector('.edx').onclick = (ev) => { ev.stopPropagation(); this._pVEdAct(ev); }; });
+  }
+  _pVEdDown(ev, id, vb) {
+    if (ev.target.closest('.edx')) return; ev.preventDefault(); const E = this._ved, cs = getComputedStyle(vb), r = vb.getBoundingClientRect(), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, cp = (r.width - pl - pr + 12) / E.cols, rp = 32;
+    const b0 = Object.assign({}, E.blocks[id]), rz = !!ev.target.closest('.edz'), x0 = ev.clientX, y0 = ev.clientY, f = ev.currentTarget; let moved = false; try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } f.classList.add('drag');
+    const el = vb.querySelector('[data-vk="' + id + '"]');
+    const mv = (e) => { const dx = Math.round((e.clientX - x0) / cp), dy = Math.round((e.clientY - y0) / rp), b = E.blocks[id], n = rz ? {x: b0.x, y: b0.y, w: Math.max(2, b0.w + dx), h: Math.max(2, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h};
+      if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && this._pVEdFits(id, n.x, n.y, n.w, n.h)) { if (!moved) { E.blocks[id] = b0; this._pVEdSnap(); moved = true; } E.blocks[id] = n; const gc = (n.x + 1) + ' / span ' + n.w, gr = (n.y + 1) + ' / span ' + n.h; f.style.gridColumn = gc; f.style.gridRow = gr; if (el) { el.style.gridColumn = gc; el.style.gridRow = gr; } const sm = f.querySelector('.edn small'); if (sm) sm.textContent = n.w + '×' + n.h; } };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) this._pVLay(vb, E.k, E.a); };
+    f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  }
+  _pVEdAct(ev) {
+    const b = ev.target.closest('[data-ved]'); if (!b || b.disabled) return; const E = this._ved, a = b.dataset.ved, k = b.dataset.k; if (!E) return;
+    if (a === 'cancel') { this._pVEdClose(); return; }
+    if (a === 'save') { this._pVEdSave(false); return; }
+    if (a === 'def') { if (!this._vedCf) { this._vedCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._vedCf = 0; if (this._ved) this._pVRender(true); }, 3000); return; } this._vedCf = 0; this._pVEdSave(true); return; }
+    if (a === 'undo') { const h = E.hist.pop(); if (h) { const x = JSON.parse(h); E.blocks = x[0]; E.order = x[1]; E.hide = x[2]; E.own = x[3]; } }
+    else { this._pVEdSnap();
+      if (a === 'scope') E.own = !E.own;
+      else if (a === 'hide' || (a === 'eye' && E.hide.indexOf(k) < 0)) E.hide.push(k);
+      else if (a === 'eye') E.hide = E.hide.filter((x) => x !== k);
+      else if (a === 'show') { E.hide = E.hide.filter((x) => x !== k); const bb = E.blocks && E.blocks[k]; if (bb && !this._pVEdFits(k, bb.x, bb.y, bb.w, bb.h)) { let y = 0; Object.keys(E.blocks).forEach((j) => { if (j !== k && E.hide.indexOf(j) < 0) y = Math.max(y, E.blocks[j].y + E.blocks[j].h); }); E.blocks[k] = {x: 0, y, w: Math.min(bb.w, E.cols), h: bb.h}; } }
+      else if (a === 'up' || a === 'down') { const i = E.order.indexOf(k), j = a === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < E.order.length) { E.order.splice(i, 1); E.order.splice(j, 0, k); } }
+    }
+    this._pVRender(true);
+  }
+  _pVEdSave(clear) {
+    const E = this._ved; if (!E) return; const key = E.a && E.own ? E.k + ':' + E.a : E.k, dk = E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2}); v.views = Object.assign({}, v.views || {});
+    const ent = Object.assign({}, v.views[key] || {}); if (clear) delete ent[dk]; else ent[dk] = dk === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
+    if (Object.keys(ent).length) v.views[key] = ent; else delete v.views[key]; if (!Object.keys(v.views).length) delete v.views;
+    if (E.a && !E.own && !clear && v.views && v.views[E.k + ':' + E.a] && v.views[E.k + ':' + E.a][dk]) { const o = Object.assign({}, v.views[E.k + ':' + E.a]); delete o[dk]; if (Object.keys(o).length) v.views[E.k + ':' + E.a] = o; else delete v.views[E.k + ':' + E.a]; }   /* wspolny uklad pokoi: usuwamy wlasny uklad tego pokoju */
+    const val = ['tablet', 'desktop', 'phone', 'views'].some((x) => v[x]) ? v : null;
+    this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pVEdClose(); this._pToast(clear ? 'Przywrócono domyślny układ widoku' : 'Układ widoku zapisany'); })
+      .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
   _pNav() { return (this._config && this._config.nav) || {}; }
   _pDockIds() { const nv = this._pNav(), tb = this._tb; const L = tb ? (nv.tdock || ['rooms', 'szkola', 'klimat', 'multimedia', 'radio', 'events', 'pogoda', 'powietrze', 'historia']) : (nv.dock || ['lights', 'events']).slice(0, 3); return L.map((x) => x === 'events' ? 'kalendarz' : x); }
@@ -2903,7 +3012,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._pushed) { try { history.back(); return; } catch (e) { /* ignore */ } }
     this._pCloseV();
   }
-  _pCloseV() { this._pVacStop(); this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
+  _pCloseV() { if (this._ved) { this._ved = null; const sr0 = this.shadowRoot; sr0.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove()); sr0.getElementById('root').classList.remove('ved'); } this._pVacStop(); this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
   _pVRender(force) {
     if (!this._vw || !this._hass) return; const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
     if (k === 'asystent') { if (!vb.querySelector('#chlog')) { vb.innerHTML = `<div class="chst" id="chst"><i></i>Gotowy</div><div class="chlog" id="chlog"></div><form class="askf" id="askf" autocomplete="off"><button type="button" class="mic" data-a="listen" aria-label="Mów"><ha-icon icon="mdi:microphone-message"></ha-icon></button><input id="asktx" type="text" placeholder="Napisz do asystenta…" autocomplete="off"><button type="submit" aria-label="Wyślij"><ha-icon icon="mdi:send"></ha-icon></button></form>`; this._askRefresh(true); } this._askLiveUpdate(); return; }
@@ -2927,7 +3036,8 @@ class AuroraPulseCard extends AuroraBase {
     if (k !== 'odkurzacz' && this._vcamOn) this._pVacStop();
     const vm = k === 'odkurzacz' && /<!--VCAM:([^>]+)-->/.exec(h);
     if (vm) { this._pVacLive(vb, h, vm[1], force); return; }
-    if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; if (k === 'f1') this._radBind(vb); if (k === 'odkurzacz') vb.querySelectorAll('.vcam img').forEach((im) => { let n = 0; im.onerror = () => { if (++n > 3) return; setTimeout(() => { im.src = im.src.replace(/([?&])r=\d+/, '$1').replace(/[?&]$/, '') + (im.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 6000); }; }); }   /* zdjecie z chmury moze nie zdazyc za pierwszym razem - ponow */
+    if (this._ved && !force && vb.querySelector('.edf')) return;   /* edycja ukladu widoku: tresc zamrozona, zeby nie znikaly ramki */
+    if (force || this._pg.vb !== h) { const y = vb.scrollTop; this._pg.vb = h; vb.innerHTML = h; if (!force) vb.scrollTop = y; this._pVLay(vb, k, (this._vw && this._vw.a) || ''); if (k === 'f1') this._radBind(vb); if (k === 'odkurzacz') vb.querySelectorAll('.vcam img').forEach((im) => { let n = 0; im.onerror = () => { if (++n > 3) return; setTimeout(() => { im.src = im.src.replace(/([?&])r=\d+/, '$1').replace(/[?&]$/, '') + (im.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 6000); }; }); }   /* zdjecie z chmury moze nie zdazyc za pierwszym razem - ponow */
     if (h.indexOf('Wczytuję') >= 0 && !this._ldT) { this._ldT = setTimeout(() => { this._ldT = null; if (this._vw) this._pVRender(); }, 1500); }   /* wykresy / prognoza doladowuja sie asynchronicznie */
   }
   /* podglad na zywo z kamery odkurzacza w karcie: karta HA picture-entity (camera_view: live) w stalej ramce - odswiezanie reszty widoku nie zrywa strumienia */
@@ -3184,7 +3294,8 @@ class AuroraPulseCard extends AuroraBase {
       `${(r.energy && this._pEnOn()) ? this._vw_energia() : ''}`,
       `${cT ? `<div class="vc gl"><h4>Temperatura · 24 h</h4>${cT}</div>` : ''}`,
       `${cH ? `<div class="vc gl"><h4>Wilgotność · 24 h</h4>${cH}</div>` : ''}`];   /* 0 stan, 1 termostat, 2 automatyka, 3 panel, 4 urzadzenia, 5 zaslony, 6 pralka, 7 multimedia, 8 energia, 9 wykres temp., 10 wykres wilg. */
-    if (this._tb && this._pStyle() === 'bento') return `<div class="rcl">${[0, 1, 4, 5, 7, 6, 8, 2, 3].map((k) => P[k]).join('')}</div><div class="rch">${P[9]}${P[10]}</div>`;   /* uklad Kafelki: kazdy pokoj ma te same miejsca na sekcje */
+    ['stan', 'termostat', 'automatyka', 'panel', 'urzadzenia', 'zaslony', 'pralka', 'multimedia', 'energia', 'temp', 'wilg'].forEach((nm, i) => { if (P[i]) P[i] = P[i].replace(/^(\s*<[a-z]+)/, '$1 data-blk="' + nm + '"'); });   /* stale nazwy blokow dla swobodnego ukladu widoku */
+    if (this._tb && this._pStyle() === 'bento' && !this._pVFreeOn('pokoj', id)) return `<div class="rcl">${[0, 1, 4, 5, 7, 6, 8, 2, 3].map((k) => P[k]).join('')}</div><div class="rch">${P[9]}${P[10]}</div>`;   /* uklad Kafelki: kazdy pokoj ma te same miejsca na sekcje */
     return P.join('\n      ');
   }
   _pMp(e) {
@@ -3718,6 +3829,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'lite') { try { localStorage.setItem('pastel_lite', this._liteU() ? '0' : '1'); localStorage.removeItem('pulse_lite'); } catch (x) { /* ignore */ } this._pTb(); this._pRender(); this._pVRender(true); return; }
     if (a === 'hdr') { try { localStorage.setItem('pulse_hdr', localStorage.getItem('pulse_hdr') === '1' ? '0' : '1'); } catch (x) { /* ignore */ } this._pHideHdr(); this._pVRender(true); return; }
     if (a === 'edlay') { this._pEdOpen(); return; }
+    if (a === 'vedit') { if (this._ved) this._pVEdClose(); else this._pVEdOpen(); return; }
     if (a === 'reload') { location.reload(); }
   }
   getCardSize() { return 12; }

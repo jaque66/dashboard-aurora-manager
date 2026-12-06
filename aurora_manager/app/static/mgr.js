@@ -558,10 +558,27 @@ function layLive() {
   const app = $('#app'); LIVE = null; canvasDraw();
   app.innerHTML = `<div class="ph2"><h2 class="pt">Układ · ${esc(CUR.name)}</h2><div class="segs">${Object.keys(DEVS).map((d) => `<button class="seg${d === DEV ? ' on' : ''}" data-ldv="${d}">${DEVS[d][0]}</button>`).join('')}</div></div>
     <div class="sub">Edytujesz bezpośrednio w podglądzie na żywo: przeciągnij blok, narożnikiem zmienisz rozmiar, oko ukrywa blok. Pasek edycji jest też na dole podglądu. Zapis widać od razu na wszystkich ekranach.</div>
+    <h3 class="lbl">Widok do ułożenia</h3><select id="lyview"><option value="home">Ekran główny</option></select>
+    <div class="sub" style="margin-top:6px">Pokój możesz ułożyć wspólnie dla wszystkich pokoi albo osobno („Tylko: …” na pasku edycji). Bez zapisanego układu widok wygląda jak dotąd.</div>
     <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button><button class="g" id="lyschem">${ic('view-grid-outline')}Siatka schematyczna</button></div>`;
+  lyViews();
   $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
-  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
+  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => edOpenSoon(); $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
   barDraw();
 }
-function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; } if (!c._ed) c._pEdOpen(); if (!c.__amEdHook) { c.__amEdHook = 1; const o = c._pEdClose.bind(c); c._pEdClose = () => { o(); barStatus('Układ zapisany lub zamknięty'); }; } barStatus('Edycja układu w podglądzie'); }
-function edCard(a) { const c = pvCard(), b = c && c.shadowRoot && c.shadowRoot.querySelector('#edbar [data-ed="' + a + '"]'); if (b && !b.disabled) b.click(); else if (a === 'save') toast('Brak zmian do zapisania'); }
+function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; }
+  const sv = ($('#lyview') || {}).value || 'home';
+  if (sv !== 'home') { if (c._ed) c._pEdClose(); if (c._ved) c._pVEdClose(); const [k, a] = sv.split(':'); c._pOpen(k, a); setTimeout(() => { if (c._vw && !c._ved) c._pVEdOpen(); barStatus('Edycja widoku w podglądzie'); }, 900); return; }
+  if (c._ved) c._pVEdClose(); if (c._vw) c._pCloseV();
+  if (!c._ed) c._pEdOpen(); if (!c.__amEdHook) { c.__amEdHook = 1; const o = c._pEdClose.bind(c); c._pEdClose = () => { o(); barStatus('Układ zapisany lub zamknięty'); }; } barStatus('Edycja układu w podglądzie'); }
+function edCard(a) { const c = pvCard(), b = c && c.shadowRoot && c.shadowRoot.querySelector('#edbar [data-ed="' + a + '"], #edbar [data-ved="' + a + '"]'); if (b && !b.disabled) b.click(); else if (a === 'save') toast('Brak zmian do zapisania'); }
+
+/* lista widokow do ulozenia: pokoje i widoki odczytane z karty w podgladzie */
+function lyViews(n) {
+  const sel = $('#lyview'), c = pvCard(); if (!sel) return; if (!c || !c._built || !c.shadowRoot.querySelector('[data-a="room"][data-r]')) { if ((n || 0) < 40) setTimeout(() => lyViews((n || 0) + 1), 600); return; }
+  const cur = sel.value, seen = new Set(), rooms = [];
+  c.shadowRoot.querySelectorAll('[data-a="room"][data-r]').forEach((x) => { const id = x.dataset.r; if (seen.has(id)) return; seen.add(id); const b = x.querySelector('b, .rn'); rooms.push([id, (b && b.textContent.trim()) || id]); });
+  const skip = ['tv', 'radio', 'asystent', 'pokoj', 'ustawienia'], vs = (INFO.views || []).filter((v) => !skip.includes(v.id));
+  sel.innerHTML = `<option value="home">Ekran główny</option><optgroup label="Pokoje">${rooms.map((r) => `<option value="pokoj:${esc(r[0])}">Pokój: ${esc(r[1])}</option>`).join('')}</optgroup><optgroup label="Widoki">${vs.map((v) => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')}<option value="ustawienia">Ustawienia</option></optgroup>`;
+  if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+}

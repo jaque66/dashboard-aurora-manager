@@ -1,35 +1,5 @@
 # Changelog
 
-## 4.2.0 – 2026-12-06
-
-**PL**
-- **Edycja z podglądem na żywo**: każda zmiana w Konfiguracji (nazwy, ikony, kolory i encje pokoi, urządzenia, moduły, dock, motyw) od razu pokazuje się w prawdziwym dashboardzie w podglądzie – jeszcze przed zapisem. Nowy dashboard też widać na żywo przed utworzeniem.
-- **Wskaż element**: przycisk „Wskaż” na dolnym pasku – klik w podglądzie (pokój, światło, pogoda, Teraz, Puls domu, dock) otwiera jego ustawienia w panelu.
-- **Układ w podglądzie**: zakładka Układ uruchamia tryb edycji samej karty w podglądzie (przeciąganie, rozmiar, ukrywanie bloków); Zapisz i Cofnij działają też z dolnego paska. Siatka schematyczna zostaje jako opcja.
-- **Przejmij do Managera**: dashboardy zrobione poza Managerem (np. główny /aurora-pulse) można przejąć i edytować w kreatorze. Zapis zmienia tylko kartę Aurory i tylko to, co zmienisz (pozostałe ustawienia karty, np. program TV, i reszta dashboardu zostają); poprzednia wersja trafia do kopii (ostatnie 10). Przejęty dashboard można tylko odłączyć od Managera – nigdy nie jest usuwany z Home Assistant.
-- Podgląd pilnuje swojego adresu (polecenia Browser Mod nie przenoszą go na inną stronę).
-
-**EN**
-- **Live-preview editing**: every change in Configuration (room names, icons, colours and entities, devices, modules, dock, theme) shows straight away in the real dashboard in the preview – before saving. A new dashboard is also previewed live before it is created.
-- **Pick an element**: the “Pick” button on the bottom bar – clicking in the preview (room, light, weather, Now, house pulse, dock) opens its settings in the panel.
-- **Layout in the preview**: the Layout tab starts the card's own edit mode in the preview (drag, resize, hide blocks); Save and Undo also work from the bottom bar. The schematic grid stays as an option.
-- **Adopt into the Manager**: dashboards made outside the Manager (e.g. the main /aurora-pulse) can be adopted and edited in the wizard. Saving changes only the Aurora card and only what you change (other card settings, e.g. the TV guide, and the rest of the dashboard stay); the previous version is backed up (last 10). An adopted dashboard can only be detached from the Manager – it is never deleted from Home Assistant.
-- The preview keeps its address (Browser Mod commands do not move it to another page).
-
-## 4.1.0 – 2026-12-06
-
-**PL**
-- **Nowy wygląd Managera w stylu edytora**: duży podgląd po lewej, zadokowany panel z zakładkami-ikonami (Dashboardy, Konfiguracja, Układ, Guard, Karty) i dolny pasek (Zapisz, Cofnij, wybór dashboardu i urządzenia, położenie panelu: z lewej / na dole / z prawej, otwarcie dashboardu, status zapisu). Ciemny, szklany styl z niebieskim akcentem i czcionką Inter.
-- **Podgląd na żywo**: wybrany dashboard pokazuje się z prawdziwymi danymi w ramce tabletu, komputera albo telefonu (bez paska bocznego HA); zmiany układu widać w nim od razu.
-- **Układ** edytujesz bezpośrednio w podglądzie, a ustawienia (urządzenie, ukryte bloki, siatka) są w panelu.
-- Lista pokazuje także dashboardy Aurory utworzone poza Managerem (np. główny /aurora-pulse) – z podglądem i edycją układu.
-
-**EN**
-- **New editor-style Manager**: a large preview on the left, a docked panel with icon tabs (Dashboards, Configuration, Layout, Guard, Cards) and a bottom bar (Save, Undo, dashboard and device pickers, panel position left / bottom / right, open dashboard, save status). Dark glass style with a blue accent and the Inter font.
-- **Live preview**: the selected dashboard is shown with real data in a tablet, desktop or phone frame (without the HA sidebar); layout changes appear in it straight away.
-- **Layout** is edited directly in the preview, with its settings (device, hidden blocks, grid) in the panel.
-- The list also shows Aurora dashboards created outside the Manager (e.g. the main /aurora-pulse) – with preview and layout editing.
-
 ## 4.0.0 – 2026-12-06
 
 **PL**
@@ -39,6 +9,16 @@
 - **Zmiany na żywo**: układ zapisuje się w Home Assistant, a wszystkie otwarte ekrany przestawiają się w ciągu sekundy, bez przeładowania.
 - **Zawartość bloków dopasowuje się do ich rozmiaru**: pokoje, zegar, pogoda i szkoła skalują się tak, by zmieścić się w całości (szerszy blok pokoi = kilka kolumn kafelków); listy Teraz i Światła dalej się przewijają, a zmniejszają tylko w bardzo wąskim bloku.
 - Bez zapisanego układu dashboard wygląda jak dotąd.
+- **Nowy wygląd Managera w stylu edytora**: duży podgląd po lewej, zadokowany panel z zakładkami-ikonami (Dashboardy, Konfiguracja, Układ, Guard, Karty) i dolny pasek (Zapisz, Cofnij, wybór dashboardu i urządzenia, położenie panelu: z lewej / na dole / z prawej, otwarcie dashboardu, status zapisu). Ciemny, szklany styl z niebieskim akcentem i czcionką Inter.
+- **Podgląd na żywo**: wybrany dashboard pokazuje się z prawdziwymi danymi w ramce tabletu, komputera albo telefonu (bez paska bocznego HA); zmiany układu widać w nim od razu.
+- **Układ** edytujesz bezpośrednio w podglądzie, a ustawienia (urządzenie, ukryte bloki, siatka) są w panelu.
+- Lista pokazuje także dashboardy Aurory utworzone poza Managerem (np. główny /aurora-pulse) – z podglądem i edycją układu.
+- **Edycja z podglądem na żywo**: każda zmiana w Konfiguracji (nazwy, ikony, kolory i encje pokoi, urządzenia, moduły, dock, motyw) od razu pokazuje się w prawdziwym dashboardzie w podglądzie – jeszcze przed zapisem. Nowy dashboard też widać na żywo przed utworzeniem.
+- **Wskaż element**: przycisk „Wskaż” na dolnym pasku – klik w podglądzie (pokój, światło, pogoda, Teraz, Puls domu, dock) otwiera jego ustawienia w panelu.
+- **Układ w podglądzie**: zakładka Układ uruchamia tryb edycji samej karty w podglądzie (przeciąganie, rozmiar, ukrywanie bloków); Zapisz i Cofnij działają też z dolnego paska. Siatka schematyczna zostaje jako opcja.
+- **Przejmij do Managera**: dashboardy zrobione poza Managerem (np. główny /aurora-pulse) można przejąć i edytować w kreatorze. Zapis zmienia tylko kartę Aurory i tylko to, co zmienisz (pozostałe ustawienia karty, np. program TV, i reszta dashboardu zostają); poprzednia wersja trafia do kopii (ostatnie 10). Przejęty dashboard można tylko odłączyć od Managera – nigdy nie jest usuwany z Home Assistant.
+- Podgląd pilnuje swojego adresu (polecenia Browser Mod nie przenoszą go na inną stronę).
+- **Swobodny układ pozostałych widoków**: pokój, klimat, energia, multimedia, odkurzacz, szkoła i inne widoki – bloki przeciągasz po siatce 24 kolumn i zmieniasz im rozmiar (widok dalej przewija się w dół), ukrywasz i przywracasz; pokój jeden układ dla wszystkich pokoi albo osobny dla wybranego. Edycja: ołówek w nagłówku widoku (administrator), na komputerze klawisz E, albo w Managerze (Układ → wybór widoku) w podglądzie na żywo. Osobno tablet, komputer i telefon (na telefonie kolejność i widoczność).
 
 **EN**
 - **Free layout of the main screen** (stage 1 of the dashboard editor): drag Aurora blocks (clock, weather, school, Now, house pulse, lights, rooms) anywhere on a 24-column grid and resize them by the corner; snapping, no overlaps, hide/restore blocks, undo, “Default grid” and back to the classic layout.
@@ -47,6 +27,16 @@
 - **Live changes**: the layout is stored in Home Assistant and every open screen rearranges within a second, without reloading.
 - **Block contents adapt to the block size**: rooms, clock, weather and school scale to fit completely (a wider rooms block = several columns of tiles); the Now and Lights lists still scroll and only shrink in a very narrow block.
 - Without a saved layout the dashboard looks as before.
+- **New editor-style Manager**: a large preview on the left, a docked panel with icon tabs (Dashboards, Configuration, Layout, Guard, Cards) and a bottom bar (Save, Undo, dashboard and device pickers, panel position left / bottom / right, open dashboard, save status). Dark glass style with a blue accent and the Inter font.
+- **Live preview**: the selected dashboard is shown with real data in a tablet, desktop or phone frame (without the HA sidebar); layout changes appear in it straight away.
+- **Layout** is edited directly in the preview, with its settings (device, hidden blocks, grid) in the panel.
+- The list also shows Aurora dashboards created outside the Manager (e.g. the main /aurora-pulse) – with preview and layout editing.
+- **Live-preview editing**: every change in Configuration (room names, icons, colours and entities, devices, modules, dock, theme) shows straight away in the real dashboard in the preview – before saving. A new dashboard is also previewed live before it is created.
+- **Pick an element**: the “Pick” button on the bottom bar – clicking in the preview (room, light, weather, Now, house pulse, dock) opens its settings in the panel.
+- **Layout in the preview**: the Layout tab starts the card's own edit mode in the preview (drag, resize, hide blocks); Save and Undo also work from the bottom bar. The schematic grid stays as an option.
+- **Adopt into the Manager**: dashboards made outside the Manager (e.g. the main /aurora-pulse) can be adopted and edited in the wizard. Saving changes only the Aurora card and only what you change (other card settings, e.g. the TV guide, and the rest of the dashboard stay); the previous version is backed up (last 10). An adopted dashboard can only be detached from the Manager – it is never deleted from Home Assistant.
+- The preview keeps its address (Browser Mod commands do not move it to another page).
+- **Free layout of the other views**: room, climate, energy, media, vacuum, school and other views – drag blocks on a 24-column grid and resize them (the view still scrolls), hide and restore them; rooms share one layout or have their own. Edit with the pencil in the view header (admin), key E on a desktop, or in the Manager (Layout → pick a view) in the live preview. Separate tablet, desktop and phone (order and visibility on phones).
 
 ## 3.21.6 – 2026-12-06
 

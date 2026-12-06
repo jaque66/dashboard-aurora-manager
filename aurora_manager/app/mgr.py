@@ -692,7 +692,36 @@ def layout_set(path, value):
         if isinstance(p, dict):
             ids = [x[0] for x in BLOCKS]
             out['phone'] = {'order': [k for k in (p.get('order') or []) if k in ids], 'hide': [k for k in (p.get('hide') or []) if k in ids]}
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone')) else None
+        V = value.get('views')
+        if isinstance(V, dict):   # uklady pozostalych widokow (klucz: widok lub widok:id), bloki o dowolnych nazwach, wiersze bez limitu ekranu
+            vo = {}
+            for key, ent in list(V.items())[:200]:
+                if not re.match(r'^[a-z0-9_-]{1,40}(:[A-Za-z0-9_.-]{1,60})?$', str(key)) or not isinstance(ent, dict):
+                    continue
+                e2 = {}
+                for dev in ('tablet', 'desktop'):
+                    t = ent.get(dev)
+                    if isinstance(t, dict):
+                        cols = int(t.get('cols') or 24)
+                        if not 4 <= cols <= 48:
+                            raise ValueError('nieprawidłowa siatka widoku %s' % key)
+                        bl = {}
+                        for bid, b in list((t.get('blocks') or {}).items())[:80]:
+                            if not re.match(r'^[a-z0-9-]{1,48}$', str(bid)):
+                                continue
+                            x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
+                            if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 400:
+                                raise ValueError('blok %s poza siatką widoku %s' % (bid, key))
+                            bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
+                        e2[dev] = {'native': False, 'cols': cols, 'blocks': bl, 'hide': [str(h)[:48] for h in (t.get('hide') or [])][:80]}
+                p2 = ent.get('phone')
+                if isinstance(p2, dict):
+                    e2['phone'] = {'order': [str(x)[:48] for x in (p2.get('order') or [])][:80], 'hide': [str(x)[:48] for x in (p2.get('hide') or [])][:80]}
+                if e2:
+                    vo[key] = e2
+            if vo:
+                out['views'] = vo
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 
