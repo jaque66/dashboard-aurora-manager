@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.1.0 – 2026-12-06
+
+**PL**
+- **Nowy wygląd Managera w stylu edytora**: duży podgląd po lewej, zadokowany panel z zakładkami-ikonami (Dashboardy, Konfiguracja, Układ, Guard, Karty) i dolny pasek (Zapisz, Cofnij, wybór dashboardu i urządzenia, położenie panelu: z lewej / na dole / z prawej, otwarcie dashboardu, status zapisu). Ciemny, szklany styl z niebieskim akcentem i czcionką Inter.
+- **Podgląd na żywo**: wybrany dashboard pokazuje się z prawdziwymi danymi w ramce tabletu, komputera albo telefonu (bez paska bocznego HA); zmiany układu widać w nim od razu.
+- **Układ** edytujesz bezpośrednio w podglądzie, a ustawienia (urządzenie, ukryte bloki, siatka) są w panelu.
+- Lista pokazuje także dashboardy Aurory utworzone poza Managerem (np. główny /aurora-pulse) – z podglądem i edycją układu.
+
+**EN**
+- **New editor-style Manager**: a large preview on the left, a docked panel with icon tabs (Dashboards, Configuration, Layout, Guard, Cards) and a bottom bar (Save, Undo, dashboard and device pickers, panel position left / bottom / right, open dashboard, save status). Dark glass style with a blue accent and the Inter font.
+- **Live preview**: the selected dashboard is shown with real data in a tablet, desktop or phone frame (without the HA sidebar); layout changes appear in it straight away.
+- **Layout** is edited directly in the preview, with its settings (device, hidden blocks, grid) in the panel.
+- The list also shows Aurora dashboards created outside the Manager (e.g. the main /aurora-pulse) – with preview and layout editing.
+
 ## 4.0.0 – 2026-12-06
 
 **PL**

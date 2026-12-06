@@ -10,7 +10,7 @@ import mgr
 import guard_setup
 
 STATIC = os.path.join(HERE, 'static')
-UI_VERSION = '4.0.0'
+UI_VERSION = '4.1.0'
 TYPES = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png'}
 
 
@@ -50,6 +50,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, guard_setup.devices())
             if p == '/api/layout':
                 return self._send(200, mgr.layout_get((q.get('path') or [''])[0]))
+            if p == '/api/dashboards/external':
+                return self._send(200, mgr.external_dashboards())
             if p.startswith('/api/dashboards/'):
                 return self._send(200, mgr.get(p.rsplit('/', 1)[1]))
             name = 'mgr.html' if p in ('/', '/index.html') else p.lstrip('/')

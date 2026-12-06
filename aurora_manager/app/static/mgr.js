@@ -20,24 +20,26 @@ let INFO = null, CAT = null, D = null, STEP = 'start', LIST = [], SAVED = null;
 const grad = (c) => 'linear-gradient(135deg,' + c + ')';
 
 async function boot() {
-  INFO = await api('api/info'); $('#ver').textContent = 'v' + INFO.version;
-  $$('[data-go="list"]').forEach((a) => a.onclick = (e) => { e.preventDefault(); showList(); });
-  $$('[data-go="guard"]').forEach((a) => a.onclick = (e) => { e.preventDefault(); showGuard(); });
-  showList();
+  INFO = await api('api/info'); shellInit();
+  await loadList();
+  let last = ''; try { last = localStorage.getItem('am_cur') || ''; } catch (e) { /* ignore */ } CUR = LIST.find((r) => r.id === last) || LIST[0] || null;
+  setTab('dash');
 }
 
 /* ---------------- lista dashboardow ---------------- */
 async function showList() {
-  D = null; SAVED = null; const app = $('#app'); app.innerHTML = '<div class="card">Wczytywanie…</div>';
-  try { LIST = await api('api/dashboards'); } catch (e) { app.innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; return; }
+  D = null; SAVED = null; TAB = 'dash'; tabsDraw(); const app = $('#app'); app.innerHTML = '<div class="card">Wczytywanie…</div>';
+  try { await loadList(true); } catch (e) { app.innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; return; }
   app.innerHTML = `<h1>Dashboardy Aurora Pulse</h1><div class="sub">Tu tworzysz i poprawiasz dashboardy Aurora Pulse. Każdy ma własne pokoje, ekran główny, dock, menu „Więcej” i motyw.</div>
     <div class="row" style="margin:14px 0"><button id="new">+ Nowy dashboard</button></div>
-    <div class="grid">${LIST.map((r) => `<div class="card"><h3>${esc(r.name)}</h3><div class="sub">/${esc(r.path)} · ${r.rooms} pomieszczeń · motyw: ${esc((THEMES[r.theme] || [r.theme])[0])}${r.legacy ? ' · <span class="warn">z kreatora 2.x</span>' : ''}</div>
-      <div class="row" style="margin-top:10px"><button class="s" data-edit="${esc(r.id)}">Konfiguruj</button><button class="s g" data-lay="${esc(r.id)}">Układ</button><a class="btn g s" href="/${esc(r.path)}/home" target="_top">Otwórz</a><button class="s d" data-del="${esc(r.id)}">Usuń</button></div></div>`).join('') || '<div class="card sub">Nie masz jeszcze dashboardów. Kliknij „Nowy dashboard”.</div>'}</div>
+    <div class="grid">${LIST.map((r) => `<div class="card pick${CUR && CUR.id === r.id ? ' sel' : ''}" data-pick="${esc(r.id)}"><h3>${esc(r.name)}</h3><div class="sub">/${esc(r.path)}${r.external ? '' : ` · ${r.rooms} pomieszczeń · motyw: ${esc((THEMES[r.theme] || [r.theme])[0])}`}${r.legacy ? ' · <span class="warn">z kreatora 2.x</span>' : ''}</div>
+      ${r.external ? '<div class="sub" style="margin-top:4px">utworzony poza Managerem – podgląd i układ ekranu</div>' : ''}<div class="row" style="margin-top:10px">${r.external ? '' : `<button class="s" data-edit="${esc(r.id)}">Konfiguruj</button>`}<button class="s g" data-lay="${esc(r.id)}">Układ</button><a class="btn g s" href="/${esc(r.path)}/home" target="_top">Otwórz</a>${r.external ? '' : `<button class="s d" data-del="${esc(r.id)}">Usuń</button>`}</div></div>`).join('') || '<div class="card sub">Nie masz jeszcze dashboardów. Kliknij „Nowy dashboard”.</div>'}</div>
     <h2>Karty Aurory w Home Assistant</h2><div class="card" id="cardsbox"><span class="sub">Sprawdzanie…</span></div>`;
-  $('#new').onclick = () => startNew();
-  $$('[data-edit]').forEach((b) => b.onclick = () => startEdit(b.dataset.edit));
-  $$('[data-lay]').forEach((b) => b.onclick = () => showLayout(LIST.find((x) => x.id === b.dataset.lay)));
+  $('#new').onclick = () => { TAB = 'cfg'; tabsDraw(); startNew(); };
+  $$('[data-edit]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); selectDash(b.dataset.edit); setTab('cfg'); });
+  $$('[data-lay]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); selectDash(b.dataset.lay); setTab('lay'); });
+  $$('[data-pick]').forEach((c) => c.onclick = (e) => { if (e.target.closest('button, a')) return; selectDash(c.dataset.pick); showList(); });
+  barDraw(); canvasDraw();
   $$('[data-del]').forEach((b) => b.onclick = async () => { const r = LIST.find((x) => x.id === b.dataset.del); if (!confirm('Usunąć dashboard „' + r.name + '” z Home Assistanta i z Managera?')) return; try { await api('api/dashboards/' + encodeURIComponent(r.id) + '?ha=1', {method: 'DELETE', body: {}}); toast('Usunięto.'); showList(); } catch (e) { toast('Błąd: ' + e.message); } });
   cardsBox();
 }
@@ -68,7 +70,7 @@ function render() {
   const nx = $('#next'); if (nx) nx.onclick = () => go(STEPS[idx + 1][0]);
   const sv = $('#save'); if (sv) sv.onclick = doSave;
   ({start: stepStart, rooms: stepRooms, home: stepHome, modules: stepModules, main: stepMain, nav: stepNav, save: stepSave})[STEP]($('#step'));
-  window.scrollTo(0, 0);
+  const pb = $('#pbody'); if (pb) pb.scrollTop = 0; barDraw(); canvasDraw();
 }
 async function go(s) {
   if (STEP === 'start' && s !== 'start' && !D.cfg) {
@@ -282,7 +284,7 @@ function stepSave(el) {
 }
 async function doSave() {
   const b = $('#save'); b.disabled = true; b.textContent = 'Zapisywanie…';
-  try { const r = await api('api/save', {body: D}); D.id = r.record.id; D.path = r.record.path; $('#res').innerHTML = `<div class="card ok"><b>Gotowe.</b> Dashboard: <a href="/${esc(r.record.path)}/home" target="_top" style="color:var(--a)">/${esc(r.record.path)}</a>${r.messages.length ? '<div class="sub">' + r.messages.map(esc).join('<br>') + '</div>' : ''}</div>`; toast('Zapisano dashboard.'); b.textContent = 'Zapisz zmiany'; }
+  try { const r = await api('api/save', {body: D}); D.id = r.record.id; D.path = r.record.path; try { await loadList(); } catch (e2) { /* ignore */ } selectDash(r.record.id); LIVE = null; canvasDraw(); barStatus('Zapisano'); $('#res').innerHTML = `<div class="card ok"><b>Gotowe.</b> Dashboard: <a href="/${esc(r.record.path)}/home" target="_top" style="color:var(--a)">/${esc(r.record.path)}</a>${r.messages.length ? '<div class="sub">' + r.messages.map(esc).join('<br>') + '</div>' : ''}</div>`; toast('Zapisano dashboard.'); b.textContent = 'Zapisz zmiany'; }
   catch (e) { $('#res').innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; b.textContent = D.id ? 'Zapisz zmiany' : 'Utwórz dashboard'; }
   b.disabled = false;
 }
@@ -293,7 +295,7 @@ let GW = null;
 const slugId = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20);
 const idOk = (i) => /^[a-z][a-z0-9_]{1,19}$/.test(i);
 async function showGuard() {
-  D = null; GW = null; const app = $('#app'); app.innerHTML = '<div class="card">Wczytywanie urządzeń Guard…</div>';
+  D = null; GW = null; TAB = 'guard'; tabsDraw(); barDraw(); canvasDraw(); const app = $('#app'); app.innerHTML = '<div class="card">Wczytywanie urządzeń Guard…</div>';
   let devs; try { devs = await api('api/guard/devices'); } catch (e) { app.innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; return; }
   const ago = (iso) => { const t = Date.parse(String(iso || '').replace(/(\d\d)(\d\d)$/, '$1:$2')); if (isNaN(t)) return '—'; const m = Math.round((Date.now() - t) / 60000); return m < 2 ? 'przed chwilą' : m < 90 ? m + ' min temu' : m < 2880 ? Math.round(m / 60) + ' godz. temu' : Math.round(m / 1440) + ' dni temu'; };
   app.innerHTML = `<h1>Urządzenia Aurora Guard</h1><div class="sub">Telefony i tablety dzieci pod kontrolą rodzica. Kreator tworzy w Home Assistancie wszystko, czego potrzebuje nowe urządzenie, i pokazuje dane do wpisania w aplikacji.</div>
@@ -382,23 +384,29 @@ function lyCur(dev) {
 async function showLayout(rec) {
   const app = $('#app'); app.innerHTML = '<div class="card">Wczytywanie układu…</div>';
   let v = null; try { v = (await api('api/layout?path=' + encodeURIComponent(rec.path))).value; } catch (e) { app.innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; return; }
-  LY = {rec, val: v, dev: 'tablet', hist: [], dirty: false}; LY.cur = {tablet: lyCur('tablet'), desktop: lyCur('desktop'), phone: lyCur('phone')}; lyRender();
+  LY = {rec, val: v, dev: DEV, hist: [], dirty: false}; LY.cur = {tablet: lyCur('tablet'), desktop: lyCur('desktop'), phone: lyCur('phone')}; lyRender();
 }
-function lySnap() { LY.hist.push(JSON.stringify(LY.cur)); if (LY.hist.length > 60) LY.hist.shift(); LY.dirty = true; }
+function lySnap() { LY.hist.push(JSON.stringify(LY.cur)); if (LY.hist.length > 60) LY.hist.shift(); LY.dirty = true; barStatus('Niezapisane zmiany'); }
 function lyFits(T, k, x, y, w, h) { if (x < 0 || y < 0 || x + w > T.cols || y + h > T.rows) return false; return !Object.keys(T.blocks).some((j) => { if (j === k || T.hide.includes(j)) return false; const b = T.blocks[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
 function lyRender() {
   const app = $('#app'), dev = LY.dev, T = LY.cur[dev], V = LY.val || {};
-  const tabs = Object.keys(LY_DEV).map((d) => `<button class="s ${d === dev ? '' : 'g'}" data-ldev="${d}">${LY_DEV[d][0]}${V[d] ? ' ●' : ''}</button>`).join('');
+  const tabs = Object.keys(LY_DEV).map((d) => `<button class="seg${d === dev ? ' on' : ''}" data-ldev="${d}">${LY_DEV[d][0]}${V[d] ? ' ●' : ''}</button>`).join('');
   let body = '';
   if (dev === 'phone') body = `<div class="card lyp">${T.order.filter((k) => k !== 'weather').map((k, i, a) => `<div class="lyr${T.hide.includes(k) ? ' off' : ''}"><b>${LY_NM[k]}</b><button class="s g" data-lup="${k}"${i ? '' : ' disabled'}>↑</button><button class="s g" data-ldn="${k}"${i < a.length - 1 ? '' : ' disabled'}>↓</button><button class="s g" data-leye="${k}">${T.hide.includes(k) ? 'Pokaż' : 'Ukryj'}</button></div>`).join('')}<div class="sub" style="margin-top:8px">Pogoda na telefonie jest częścią kafelka zegara.</div></div>`;
   else { const g = lyGrid(dev), hid = LY_IDS.filter((k) => T.hide.includes(k));
     body = `${hid.length ? `<div class="row" style="margin:0 0 10px;flex-wrap:wrap;gap:6px"><span class="sub">Ukryte:</span>${hid.map((k) => `<button class="s g" data-lshow="${k}">+ ${LY_NM[k]}</button>`).join('')}</div>` : ''}
       <div class="lyc" id="lyc" style="--c:${T.cols};--r:${T.rows};aspect-ratio:${g.ar.toFixed(3)}"><div class="lyg">${'<i></i>'.repeat(T.cols * T.rows)}</div>${LY_IDS.filter((k) => !T.hide.includes(k)).map((k) => { const b = T.blocks[k]; return `<div class="lyb" data-k="${k}" style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}"><b>${LY_NM[k]}</b><small>${b.w}×${b.h}</small><button class="lyx" data-lhide="${k}" title="Ukryj">×</button><i class="lyz"></i></div>`; }).join('')}</div>
       <div class="sub" style="margin-top:8px">Przeciągnij blok, by go przesunąć; narożnikiem zmienisz rozmiar. Siatka ${T.cols}×${T.rows}${dev === 'desktop' ? ' (ekran 16:9). Bez własnego układu komputer używa układu tabletu.' : ' (proporcje ekranu z kreatora).'}</div>`; }
-  app.innerHTML = `<h1>Układ ekranu głównego · ${esc(LY.rec.name)}</h1><div class="sub">Ten sam układ zmienisz też w samym dashboardzie (Ustawienia → Edytuj układ, na komputerze klawisz E). Zapis widać od razu na wszystkich ekranach.</div>
-    <div class="row" style="margin:14px 0;flex-wrap:wrap;gap:6px">${tabs}</div>${body}
-    <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px"><button class="g" id="lback">← Wróć</button><button class="g" id="lundo"${LY.hist.length ? '' : ' disabled'}>Cofnij</button>${dev === 'phone' ? '' : '<button class="g" id="ldef">Siatka domyślna</button>'}<button class="g" id="lcls">Klasyczny dla: ${LY_DEV[dev][0].toLowerCase()}</button><button id="lsave"${LY.dirty ? '' : ' disabled'}>Zapisz układ</button></div>`;
-  $$('[data-ldev]').forEach((b) => b.onclick = () => { LY.dev = b.dataset.ldev; lyRender(); });
+  const ctl = dev === 'phone' ? '' : (body.split('<div class="lyc"')[0] || '');
+  $('#canvas').innerHTML = `<div class="lyw ${dev}">${dev === 'phone' ? body : '<div class="lyc"' + body.split('<div class="lyc"')[1]}</div>`;
+  app.innerHTML = `<div class="ph2"><h2 class="pt">Układ · ${esc(LY.rec.name)}</h2><div class="segs">${tabs}</div></div>
+    <div class="sub">Przeciągnij blok w podglądzie, narożnikiem zmienisz rozmiar. Ten sam układ zmienisz w samym dashboardzie (Ustawienia → Edytuj układ, na komputerze klawisz E). Zapis widać od razu na wszystkich ekranach.</div>
+    ${ctl ? '<h3 class="lbl">Ukryte bloki</h3>' + (ctl.indexOf('data-lshow') >= 0 ? ctl : '<div class="sub">Brak – wszystkie bloki są na ekranie. Ukryjesz blok krzyżykiem w jego rogu.</div>') : ''}
+    <h3 class="lbl">Siatka</h3><div class="row"><button class="g" id="lundo"${LY.hist.length ? '' : ' disabled'}>${ic('undo')}Cofnij</button>${dev === 'phone' ? '' : `<button class="g" id="ldef">${ic('view-grid-outline')}Siatka domyślna</button>`}<button class="g" id="lcls">${ic('backup-restore')}Klasyczny: ${LY_DEV[dev][0].toLowerCase()}</button></div>
+    <div class="sub" style="margin-top:10px">Urządzenie zmienisz też na dolnym pasku. ● = urządzenie ma własny zapisany układ.</div>
+    <div class="row" style="margin-top:14px"><button id="lsave"${LY.dirty ? '' : ' disabled'}>${ic('check')}Zapisz układ</button><button class="g" id="lback">Wróć do listy</button></div>`;
+  barDraw();
+  $$('[data-ldev]').forEach((b) => b.onclick = () => { LY.dev = DEV = b.dataset.ldev; lyRender(); });
   $('#lback').onclick = () => { if (LY.dirty && !confirm('Wyjść bez zapisu zmian układu?')) return; showList(); };
   $('#lundo').onclick = () => { const h = LY.hist.pop(); if (h) { LY.cur = JSON.parse(h); lyRender(); } };
   if ($('#ldef')) $('#ldef').onclick = () => { lySnap(); T.blocks = lyDef(T.rows); T.hide = []; T.own = true; lyRender(); };
@@ -406,7 +414,7 @@ function lyRender() {
   $('#lsave').onclick = async () => {
     const out = Object.assign({}, LY.val || {});
     Object.keys(LY_DEV).forEach((d) => { const c = LY.cur[d]; if (c.clear) { delete out[d]; return; } if (d === 'phone') { if (out.phone || c.touched) out.phone = {order: c.order, hide: c.hide}; return; } if (c.own) out[d] = {native: false, cols: c.cols, rows: c.rows, blocks: c.blocks, hide: c.hide}; });
-    try { const r = await api('api/layout', {body: {path: LY.rec.path, value: out}}); LY.val = r.value; LY.dirty = false; LY.hist = []; LY.cur = {tablet: lyCur('tablet'), desktop: lyCur('desktop'), phone: lyCur('phone')}; toast('Układ zapisany – ekrany już go pokazują.'); lyRender(); } catch (e) { toast('Błąd: ' + e.message); }
+    try { const r = await api('api/layout', {body: {path: LY.rec.path, value: out}}); LY.val = r.value; LY.dirty = false; LY.hist = []; LY.cur = {tablet: lyCur('tablet'), desktop: lyCur('desktop'), phone: lyCur('phone')}; toast('Układ zapisany – ekrany już go pokazują.'); barStatus('Zapisano'); lyRender(); } catch (e) { toast('Błąd: ' + e.message); }
   };
   if (dev === 'phone') {
     const mv = (k, d) => { const vis = T.order.filter((x) => x !== 'weather'), i = vis.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= vis.length) return; lySnap(); T.touched = true; vis.splice(i, 1); vis.splice(j, 0, k); T.order = vis.concat('weather'); lyRender(); };   /* pogoda nie jest na liscie (na telefonie jest w kafelku zegara) */
@@ -427,3 +435,61 @@ function lyRender() {
     f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; f.classList.remove('drag'); if (moved) lyRender(); };
   });
 }
+
+
+/* ===== Aurora Manager 4.1: powloka w stylu edytora (podglad + zadokowany panel z zakladkami + dolny pasek) ===== */
+const ICO = {"eye-outline": "M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M12,4.5C17,4.5 21.27,7.61 23,12C21.27,16.39 17,19.5 12,19.5C7,19.5 2.73,16.39 1,12C2.73,7.61 7,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C15.76,17.5 19.17,15.36 20.82,12C19.17,8.64 15.76,6.5 12,6.5C8.24,6.5 4.83,8.64 3.18,12Z", "eye-off-outline": "M2,5.27L3.28,4L20,20.72L18.73,22L15.65,18.92C14.5,19.3 13.28,19.5 12,19.5C7,19.5 2.73,16.39 1,12C1.69,10.24 2.79,8.69 4.19,7.46L2,5.27M12,9A3,3 0 0,1 15,12C15,12.35 14.94,12.69 14.83,13L11,9.17C11.31,9.06 11.65,9 12,9M12,4.5C17,4.5 21.27,7.61 23,12C22.18,14.08 20.79,15.88 19,17.19L17.58,15.76C18.94,14.82 20.06,13.54 20.82,12C19.17,8.64 15.76,6.5 12,6.5C10.91,6.5 9.84,6.68 8.84,7L7.3,5.47C8.74,4.85 10.33,4.5 12,4.5M3.18,12C4.83,15.36 8.24,17.5 12,17.5C12.69,17.5 13.37,17.43 14,17.29L11.72,15C10.29,14.85 9.15,13.71 9,12.28L5.6,8.87C4.61,9.72 3.78,10.78 3.18,12Z", "refresh": "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z", "backup-restore": "M12,3A9,9 0 0,0 3,12H0L4,16L8,12H5A7,7 0 0,1 12,5A7,7 0 0,1 19,12A7,7 0 0,1 12,19C10.5,19 9.09,18.5 7.94,17.7L6.5,19.14C8.04,20.3 9.94,21 12,21A9,9 0 0,0 21,12A9,9 0 0,0 12,3M14,12A2,2 0 0,0 12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12Z", "monitor": "M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z", "home-variant-outline": "M9,13H15V19H18V10L12,5.5L6,10V19H9V13M4,21V9L12,3L20,9V21H4Z", "pencil-outline": "M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z", "plus": "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z", "view-dashboard-outline": "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z", "view-grid-outline": "M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z", "tablet": "M19,18H5V6H19M21,4H3C1.89,4 1,4.89 1,6V18A2,2 0 0,0 3,20H21A2,2 0 0,0 23,18V6C23,4.89 22.1,4 21,4Z", "puzzle-outline": "M22,13.5C22,15.26 20.7,16.72 19,16.96V20A2,2 0 0,1 17,22H13.2V21.7A2.7,2.7 0 0,0 10.5,19C9,19 7.8,20.21 7.8,21.7V22H4A2,2 0 0,1 2,20V16.2H2.3C3.79,16.2 5,15 5,13.5C5,12 3.79,10.8 2.3,10.8H2V7A2,2 0 0,1 4,5H7.04C7.28,3.3 8.74,2 10.5,2C12.26,2 13.72,3.3 13.96,5H17A2,2 0 0,1 19,7V10.04C20.7,10.28 22,11.74 22,13.5M17,15H18.5A1.5,1.5 0 0,0 20,13.5A1.5,1.5 0 0,0 18.5,12H17V7H12V5.5A1.5,1.5 0 0,0 10.5,4A1.5,1.5 0 0,0 9,5.5V7H4V9.12C5.76,9.8 7,11.5 7,13.5C7,15.5 5.75,17.2 4,17.88V20H6.12C6.8,18.25 8.5,17 10.5,17C12.5,17 14.2,18.25 14.88,20H17V15Z", "dock-left": "M20 4H4A2 2 0 0 0 2 6V18A2 2 0 0 0 4 20H20A2 2 0 0 0 22 18V6A2 2 0 0 0 20 4M20 18H9V6H20Z", "dock-bottom": "M20 4H4A2 2 0 0 0 2 6V18A2 2 0 0 0 4 20H20A2 2 0 0 0 22 18V6A2 2 0 0 0 20 4M20 13H4V6H20Z", "delete-outline": "M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z", "dock-right": "M20 4H4A2 2 0 0 0 2 6V18A2 2 0 0 0 4 20H20A2 2 0 0 0 22 18V6A2 2 0 0 0 20 4M15 18H4V6H15Z", "palette-outline": "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", "open-in-new": "M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z", "cog-outline": "M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10M11.25,4L10.88,6.61C9.68,6.86 8.62,7.5 7.85,8.39L5.44,7.35L4.69,8.65L6.8,10.2C6.4,11.37 6.4,12.64 6.8,13.8L4.68,15.36L5.43,16.66L7.86,15.62C8.63,16.5 9.68,17.14 10.87,17.38L11.24,20H12.76L13.13,17.39C14.32,17.14 15.37,16.5 16.14,15.62L18.57,16.66L19.32,15.36L17.2,13.81C17.6,12.64 17.6,11.37 17.2,10.2L19.31,8.65L18.56,7.35L16.15,8.39C15.38,7.5 14.32,6.86 13.12,6.62L12.75,4H11.25Z", "shield-account-outline": "M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,3.18L19,6.3V11.22C19,12.92 18.5,14.65 17.65,16.17C16,14.94 13.26,14.5 12,14.5C10.74,14.5 8,14.94 6.35,16.17C5.5,14.65 5,12.92 5,11.22V6.3L12,3.18M12,6A3.5,3.5 0 0,0 8.5,9.5A3.5,3.5 0 0,0 12,13A3.5,3.5 0 0,0 15.5,9.5A3.5,3.5 0 0,0 12,6M12,8A1.5,1.5 0 0,1 13.5,9.5A1.5,1.5 0 0,1 12,11A1.5,1.5 0 0,1 10.5,9.5A1.5,1.5 0 0,1 12,8M12,16.5C13.57,16.5 15.64,17.11 16.53,17.84C15.29,19.38 13.7,20.55 12,21C10.3,20.55 8.71,19.38 7.47,17.84C8.37,17.11 10.43,16.5 12,16.5Z", "cellphone": "M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z", "check": "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z", "undo": "M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"};
+const ic = (n) => ICO[n] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>` : '';
+const TABS = [['dash', 'Dashboardy', 'view-dashboard-outline'], ['cfg', 'Konfiguracja', 'cog-outline'], ['lay', 'Układ', 'view-grid-outline'], ['guard', 'Guard', 'shield-account-outline'], ['cards', 'Karty', 'puzzle-outline']];
+const DEVS = {tablet: ['Tablet', 'tablet', 1280, 800], desktop: ['Komputer', 'monitor', 1920, 1080], phone: ['Telefon', 'cellphone', 390, 844]};
+let TAB = 'dash', DEV = 'tablet', CUR = null, LIVE = null, STAT = '';
+function shellInit() {
+  let dk = 'right'; try { dk = localStorage.getItem('am_dock') || 'right'; } catch (e) { /* ignore */ } dockSet(dk);
+  try { DEV = localStorage.getItem('am_dev') || 'tablet'; } catch (e) { /* ignore */ } if (!DEVS[DEV]) DEV = 'tablet';
+  tabsDraw(); barDraw(); new ResizeObserver(() => fitLive()).observe($('#stage'));
+}
+function dockSet(d) { document.body.classList.remove('dock-left', 'dock-right', 'dock-bottom'); document.body.classList.add('dock-' + d); try { localStorage.setItem('am_dock', d); } catch (e) { /* ignore */ } setTimeout(fitLive, 50); }
+function selectDash(id) { CUR = LIST.find((r) => r.id === id) || CUR; try { localStorage.setItem('am_cur', CUR ? CUR.id : ''); } catch (e) { /* ignore */ } }
+function tabsDraw() { const t = $('#tabs'); if (!t) return; t.innerHTML = TABS.map((x) => `<button class="${TAB === x[0] ? 'on' : ''}" data-tab="${x[0]}">${ic(x[2])}<span>${x[1]}</span></button>`).join('') + `<span class="ver">v${esc(INFO.version)}</span>`;
+  $$('[data-tab]', t).forEach((b) => b.onclick = () => setTab(b.dataset.tab)); }
+async function setTab(t) {
+  TAB = t; tabsDraw(); const app = $('#app');
+  if (t === 'dash') return showList();
+  if (t === 'cfg') { if (D && (!D.id || (CUR && D.id === CUR.id))) return render(); if (CUR && CUR.external) { D = null; app.innerHTML = `<h2 class="pt">Konfiguracja</h2><div class="card"><b>${esc(CUR.name)}</b> powstał poza Aurora Managerem, więc kreator go nie zmienia. Możesz zmienić jego <b>układ ekranu</b> (zakładka Układ) albo utworzyć nowy dashboard w Managerze.</div><div class="row"><button id="cfgnew">${ic('plus')}Nowy dashboard</button><button class="g" id="cfglay">${ic('view-grid-outline')}Układ</button></div>`; $('#cfgnew').onclick = () => startNew(); $('#cfglay').onclick = () => setTab('lay'); barDraw(); return canvasDraw(); } if (!CUR) { app.innerHTML = '<div class="card">Nie masz jeszcze dashboardu.</div>'; return startNew(); } app.innerHTML = '<div class="card">Wczytywanie konfiguracji…</div>'; await loadCat().catch(() => {}); return startEdit(CUR.id); }
+  if (t === 'lay') { if (!CUR) { app.innerHTML = '<div class="card">Najpierw utwórz dashboard (zakładka Dashboardy).</div>'; barDraw(); return canvasDraw(); } return showLayout(CUR); }
+  if (t === 'guard') return showGuard();
+  if (t === 'cards') { D = null; app.innerHTML = `<h2 class="pt">Karty i kopie</h2><div class="sub">Karty Aurory, których potrzebują dashboardy, oraz kopie zapasowe ustawień.</div><h3 class="lbl">Karty w Home Assistant</h3><div class="card" id="cardsbox"><span class="sub">Sprawdzanie…</span></div><h3 class="lbl">Kopie zapasowe</h3><div class="card"><div class="sub" style="margin-bottom:10px">Kopie konfiguracji dashboardów i przywracanie.</div><a class="btn g" href="manager/">${ic('backup-restore')}Otwórz kopie zapasowe</a></div>`; cardsBox(); barDraw(); return canvasDraw(); }
+}
+function barStatus(s) { STAT = s; const e = $('#bstat'); if (e) e.textContent = s; }
+function barDraw() {
+  const b = $('#bar'); if (!b) return; const lay = TAB === 'lay' && LY, cfg = TAB === 'cfg' && D, can = lay ? LY.dirty : !!cfg;
+  b.innerHTML = `<button class="done" id="bsave"${can ? '' : ' disabled'}>${ic('check')}${cfg && !D.id ? 'Utwórz' : 'Zapisz'}</button>
+    <button id="bundo" title="Cofnij"${lay && LY.hist.length ? '' : ' disabled'}>${ic('undo')}</button>
+    <select id="bdash" title="Dashboard">${LIST.map((r) => `<option value="${esc(r.id)}"${CUR && CUR.id === r.id ? ' selected' : ''}>${esc(r.name)}</option>`).join('') || '<option>— brak dashboardów —</option>'}</select>
+    <select id="bdev" title="Urządzenie">${Object.keys(DEVS).map((d) => `<option value="${d}"${d === DEV ? ' selected' : ''}>${DEVS[d][0]}</option>`).join('')}</select>
+    <span class="docks">${['left', 'bottom', 'right'].map((d) => `<button data-dock="${d}" class="${document.body.classList.contains('dock-' + d) ? 'on' : ''}" title="Panel: ${({left: 'z lewej', bottom: 'na dole', right: 'z prawej'})[d]}">${ic('dock-' + d)}</button>`).join('')}</span>
+    ${CUR ? `<a class="btn g" id="bopen" href="/${esc(CUR.path)}/home" target="_top" title="Otwórz dashboard">${ic('open-in-new')}</a>` : ''}<span id="bstat">${esc(STAT)}</span>`;
+  $('#bsave').onclick = async () => { if (lay) return $('#lsave') && $('#lsave').click(); if (cfg) { if (STEP !== 'save') await go('save'); if ($('#save')) doSave(); } };
+  $('#bundo').onclick = () => { if (lay && $('#lundo')) $('#lundo').click(); };
+  $('#bdash').onchange = (e) => { selectDash(e.target.value); LIVE = null; if (TAB === 'cfg') { D = null; setTab('cfg'); } else if (TAB === 'lay') setTab('lay'); else { if (TAB === 'dash') showList(); canvasDraw(); barDraw(); } };
+  $('#bdev').onchange = (e) => { DEV = e.target.value; try { localStorage.setItem('am_dev', DEV); } catch (x) { /* ignore */ } if (TAB === 'lay' && LY) { LY.dev = DEV; lyRender(); } else canvasDraw(); };
+  $$('[data-dock]', b).forEach((x) => x.onclick = () => { dockSet(x.dataset.dock); barDraw(); });
+}
+/* podglad: zywy dashboard (prawdziwa karta z danymi z HA) w ramce urzadzenia; nowy, niezapisany dashboard - podglad schematyczny */
+function canvasDraw() {
+  const c = $('#canvas'); if (!c || TAB === 'lay') return;
+  if (D && !D.id) { if (STEP === 'start' || !D.cfg) { c.innerHTML = `<div class="ph">${ic('view-dashboard-outline')}<b>Nowy dashboard</b><span>Podgląd pojawi się po wybraniu pokoi.</span></div>`; LIVE = null; return; }
+    const vis = D.blocks.order.filter((id) => !D.blocks.hide.includes(id)); c.innerHTML = `<div class="schem ${DEV}">${DEV === 'phone' ? previewPhone(vis) : previewTablet(D.blocks.hide)}<div class="sub" style="text-align:center;margin-top:8px">Podgląd schematyczny – prawdziwy dashboard zobaczysz po zapisie.</div></div>`; LIVE = null; return; }
+  if (!CUR) { c.innerHTML = `<div class="ph">${ic('view-dashboard-outline')}<b>Brak dashboardu</b><span>Utwórz pierwszy dashboard w zakładce Dashboardy.</span></div>`; LIVE = null; return; }
+  const key = CUR.path + '|' + DEV; if (LIVE === key && c.querySelector('iframe')) return fitLive(); LIVE = key; const d = DEVS[DEV];
+  c.innerHTML = `<div class="devf ${DEV}"><div class="devs" style="width:${d[2]}px;height:${d[3]}px"><iframe src="/${esc(CUR.path)}/home?device=${DEV}" title="Podgląd ${esc(CUR.name)}"></iframe></div><div class="devl">${ic(d[1])}${esc(CUR.name)} · ${d[0]} · na żywo</div></div>`;
+  const f = c.querySelector('iframe'); f.onload = () => hideSide(f); fitLive();
+}
+function fitLive() { const s = $('#stage'), w = s && s.querySelector('.devs'); if (!w) return; const d = DEVS[DEV], k = Math.min((s.clientWidth - 40) / d[2], (s.clientHeight - 70) / d[3], 1); w.style.transform = 'scale(' + Math.max(.15, k) + ')'; w.parentNode.style.width = (d[2] * k) + 'px'; w.parentNode.style.height = (d[3] * k + 30) + 'px'; }
+/* w podgladzie chowamy pasek boczny Home Assistanta (tylko w tej ramce, bez zmiany ustawien uzytkownika) */
+function hideSide(f) { let n = 0, fixed = false; const want = (f.getAttribute('src') || '').split('?')[0]; const t = setInterval(() => { n++; try { if (!fixed && want && f.contentWindow.location.pathname !== want) { fixed = true; f.contentWindow.location.replace(f.getAttribute('src')); return; }   /* HA w ramce czasem otwiera ostatnia strone zamiast podgladu */
+  const d = f.contentDocument, ha = d && d.querySelector('home-assistant'), mn = ha && ha.shadowRoot && ha.shadowRoot.querySelector('home-assistant-main'), r = mn && mn.shadowRoot, dr = r && r.querySelector('ha-drawer');
+  if (dr && dr.shadowRoot) { const add = (root, css) => { if (root.querySelector('#amhide')) return; const s = d.createElement('style'); s.id = 'amhide'; s.textContent = css; root.appendChild(s); };
+    add(r, 'ha-sidebar{display:none!important}'); add(dr.shadowRoot, '.mdc-drawer{display:none!important}.mdc-drawer-app-content{margin-left:0!important;padding-left:0!important;width:100%!important;--mdc-drawer-width:0px}'); dr.style.setProperty('--mdc-drawer-width', '0px'); clearInterval(t); } } catch (e) { clearInterval(t); } if (n > 60) clearInterval(t); }, 400); }
+
+async function loadList() { const own = await api('api/dashboards'); let ext = []; try { ext = await api('api/dashboards/external'); } catch (e) { /* ignore */ } LIST = own.concat(ext); }

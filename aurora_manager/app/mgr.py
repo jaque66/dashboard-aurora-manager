@@ -461,6 +461,36 @@ def save(body):
     return {'record': {k: rec[k] for k in ('id', 'name', 'path')}, 'messages': msgs}
 
 
+def external_dashboards():
+    """Dashboardy HA z karta Aurora Pulse, ktore nie maja rekordu Managera (np. glowny /aurora-pulse): podglad i uklad, bez kreatora."""
+    own = {r.get('path') for r in list_records()}
+
+    def has_card(o):
+        if isinstance(o, dict):
+            return o.get('type') == 'custom:aurora-pulse-card' or any(has_card(v) for v in o.values())
+        if isinstance(o, list):
+            return any(has_card(v) for v in o)
+        return False
+
+    async def run():
+        ws = await dp.ws_connect(); c = dp.Conn(ws); out = []
+        try:
+            for d in (await c.call({'type': 'lovelace/dashboards/list'})).get('result') or []:
+                p = d.get('url_path')
+                if not p or p in own:
+                    continue
+                r = await c.call({'type': 'lovelace/config', 'url_path': p})
+                if r.get('success') and has_card(r.get('result')):
+                    out.append({'id': 'ha:' + p, 'name': d.get('title') or p, 'path': p, 'theme': '', 'rooms': 0, 'external': True})
+        finally:
+            await ws.close()
+        return out
+    try:
+        return asyncio.run(run())
+    except Exception:
+        return []
+
+
 LAYOUT_KEY = 'aurora_layout:'
 
 
