@@ -7,6 +7,7 @@
 - **Osobne układy dla tabletu, komputera i telefonu** (na telefonie kolejność i widoczność bloków).
 - **Edycja w dwóch miejscach**: w samym dashboardzie (Ustawienia → Edytuj układ ekranu głównego, na komputerze klawisz E; tylko administrator) oraz w Managerze (przycisk „Układ” przy dashboardzie).
 - **Zmiany na żywo**: układ zapisuje się w Home Assistant, a wszystkie otwarte ekrany przestawiają się w ciągu sekundy, bez przeładowania.
+- **Zawartość bloków dopasowuje się do ich rozmiaru**: pokoje, zegar, pogoda i szkoła skalują się tak, by zmieścić się w całości (szerszy blok pokoi = kilka kolumn kafelków); listy Teraz i Światła dalej się przewijają, a zmniejszają tylko w bardzo wąskim bloku.
 - Bez zapisanego układu dashboard wygląda jak dotąd.
 
 **EN**
@@ -14,6 +15,7 @@
 - **Separate layouts for tablet, desktop and phone** (on phones: order and visibility of blocks).
 - **Edit in two places**: in the dashboard itself (Settings → Edit main screen layout, key E on a desktop; admins only) and in the Manager (“Layout” button next to a dashboard).
 - **Live changes**: the layout is stored in Home Assistant and every open screen rearranges within a second, without reloading.
+- **Block contents adapt to the block size**: rooms, clock, weather and school scale to fit completely (a wider rooms block = several columns of tiles); the Now and Lights lists still scroll and only shrink in a very narrow block.
 - Without a saved layout the dashboard looks as before.
 
 ## 3.21.6 – 2026-12-06

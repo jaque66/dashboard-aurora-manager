@@ -1977,6 +1977,9 @@ ${MD_VARS_CSS}
 #root.cl.tb #wxt { display: flex !important; } #root.cl.tb #wxt .wxo { height: 100%; min-height: 0; margin: 0; }
 #root.cl.tb #pulse { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: center; }
 #root.cl.tb:not(.nat) #pulse.pcd { overflow: hidden !important; }
+#root.cl.tb:not(.nat) #b-rooms .rooms { overflow: visible !important; flex: none; grid-auto-rows: 100px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+#root.cl.tb:not(.nat) #b-rooms .rooms .rm { height: auto !important; min-height: 0; flex: none; }
+#root.cl.tb:not(.nat) #b-rooms, #root.cl.tb:not(.nat) #hero, #root.cl.tb:not(.nat) #wxt, #root.cl.tb:not(.nat) #schl { overflow: hidden; }
 #root.cl.tb:not(.nat) #pulse { width: 100% !important; height: 100% !important; max-width: none; aspect-ratio: auto; justify-self: stretch; align-self: stretch; }   /* swobodny uklad (Aurora 4): puls wypelnia swoje pole, wstega rysuje sie w kole o boku = krotszy wymiar */
 #root.cl .lyb > .sec { padding: 0 22px; margin: 18px 0 8px; flex: none; align-self: stretch !important; width: auto; }   /* align-self:start z ukladu natywnego skracal linie opisu sekcji (np. Pokoje) */
 #root.cl.tb .lyb > .sec { padding: 0; margin: 0 0 8px; }
@@ -2154,7 +2157,8 @@ class AuroraPulseCard extends AuroraBase {
       all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.gridColumn = ''; el.style.gridRow = ''; const i = ord.indexOf(k); el.style.order = i < 0 ? 99 : i + 1; if (k === 'weather' || hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
       const wx = scr.querySelector('#hero .wxo'); if (wx) wx.style.display = hide.indexOf('weather') >= 0 ? 'none' : '';
     }
-    if (this._tb && !nat) requestAnimationFrame(() => { const pu = R('pulse'); if (pu && pu.offsetWidth) pu.style.setProperty('--pcw', pu.offsetWidth + 'px'); });   /* swobodny uklad: tlo pulsu na jego szerokosc od razu po zmianie ukladu */
+    if (this._tb && !nat) requestAnimationFrame(() => { const pu = R('pulse'); if (pu && pu.offsetWidth) pu.style.setProperty('--pcw', pu.offsetWidth + 'px'); this._pFit(true); });   /* swobodny uklad: tlo pulsu na jego szerokosc i dopasowanie zawartosci blokow od razu po zmianie ukladu */
+    else this._pFitOff();
   }
   /* ===== Aurora 4: swobodny uklad ekranu glownego (tryb edycji) =====
      Uklad zapisany w HA (frontend system_data, klucz aurora_layout:<sciezka dashboardu>) ma pierwszenstwo przed config.layout z Managera;
@@ -2249,6 +2253,25 @@ class AuroraPulseCard extends AuroraBase {
       else if (a === 'up' || a === 'down') { const vis = E.order.filter((x) => x !== 'weather'), i = vis.indexOf(k), j = a === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < vis.length) { vis.splice(i, 1); vis.splice(j, 0, k); E.order = vis.concat('weather'); } }   /* pogoda nie jest na liscie telefonu */
     }
     this._pApplyLayout(); this._pEdDraw();
+  }
+  /* swobodny uklad: zawartosc bloku skaluje sie (CSS zoom), by zmiescic sie w jego polu.
+     Pokoje / zegar / pogoda / szkola: calosc musi sie zmiescic; Teraz i swiatla to listy przewijane - skala tylko, gdy blok jest za waski na kafelek.
+     Liczone tylko przy zmianie rozmiaru bloku lub liczby elementow (slaby tablet). */
+  _pFitOff() { const sr = this.shadowRoot; if (!sr || !this._fitK) return; ['hero', 'wxt', 'schl', 'b-rooms', 'b-now', 'b-lights'].forEach((id) => { const el = sr.getElementById(id); if (el) el.style.zoom = ''; }); this._fitK = null; }
+  _pFit(force) {
+    const sr = this.shadowRoot, rt = sr && sr.getElementById('root'); if (!rt || !this._tb || !rt.classList.contains('cl') || rt.classList.contains('nat')) return;
+    const K = this._fitK || (this._fitK = {}), MINW = {'b-now': 270, 'b-lights': 330};
+    ['hero', 'wxt', 'schl', 'b-rooms', 'b-now', 'b-lights'].forEach((id) => {
+      const el = sr.getElementById(id); if (!el || el.style.display === 'none' || getComputedStyle(el).display === 'none') return;
+      const br = el.getBoundingClientRect(), cw = br.width, ch = br.height, key = Math.round(cw) + 'x' + Math.round(ch) + ':' + el.querySelectorAll('.rm, .chip, .lp, .skr, .sk').length; if (!force && K[id] === key) return; K[id] = key;
+      if (!cw || !ch) return;
+      if (MINW[id]) { el.style.zoom = String(Math.max(.5, Math.min(1, cw / MINW[id]))); return; }
+      if (id === 'wxt') { el.style.zoom = String(Math.max(.4, Math.min(1, cw / 330, ch / 96))); return; }   /* pogoda: naturalny rozmiar ok. 330x96 (animacje chmur zawsze wystaja poza kafelek, wiec bez pomiaru przepelnienia) */
+      const fits = () => el.scrollHeight <= el.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2;
+      el.style.zoom = '1'; if (fits()) return; let lo = .35, hi = 1;
+      for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; el.style.zoom = String(m); if (fits()) lo = m; else hi = m; }
+      el.style.zoom = String(Math.floor(lo * 100) / 100);
+    });
   }
   _pNav() { return (this._config && this._config.nav) || {}; }
   _pDockIds() { const nv = this._pNav(), tb = this._tb; const L = tb ? (nv.tdock || ['rooms', 'szkola', 'klimat', 'multimedia', 'radio', 'events', 'pogoda', 'powietrze', 'historia']) : (nv.dock || ['lights', 'events']).slice(0, 3); return L.map((x) => x === 'events' ? 'kalendarz' : x); }
@@ -2495,6 +2518,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._tb) this._pSet('wxt', wxTile);
     this._pSchool();
     this._pClock();
+    if (this._fitK) requestAnimationFrame(() => this._pFit(false));
     if (this._tb) { const hc = this.shadowRoot.querySelector('#hero .hcl'), pu = this.shadowRoot.getElementById('pulse'); const rt = this.shadowRoot.getElementById('root'), free = rt && rt.classList.contains('cl') && !rt.classList.contains('nat'); if (pu && free && pu.offsetWidth) pu.style.setProperty('--pcw', pu.offsetWidth + 'px'); else if (hc && pu && hc.offsetWidth) pu.style.setProperty('--pcw', hc.offsetWidth + 'px'); }   /* swobodny uklad: tlo i ikony pulsu na jego wlasna szerokosc */   /* tablet: tlo kafelka Pulsu na szerokosc kolumny (jak kafelek zegara) */
     /* puls domu */
     const iss = this._issues(), alOn = this._pAlOn(), maxSev = iss.reduce((m, i) => Math.max(m, i.sev), 0), air = this._pPm();
