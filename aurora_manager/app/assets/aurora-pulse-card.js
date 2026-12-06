@@ -1308,7 +1308,7 @@ ha-icon { --mdc-icon-size: 22px; }
 /* telefon: swiatla w doku (arkusz) zamiast sekcji na ekranie glownym; przycisk Pokoje w doku tylko na tablecie */
 #dlt { --dc: #ffd24b; } 
 #dock #dlt.lit ha-icon { border-color: color-mix(in srgb, #ffd24b 80%, transparent); box-shadow: 0 0 12px color-mix(in srgb, #ffd24b 55%, transparent); color: #ffe19a; }
-#root:not(.tb) #secl, #root:not(.tb) #lts { display: none !important; }
+#root:not(.tb):not(.phl) #secl, #root:not(.tb):not(.phl) #lts { display: none !important; }   /* telefon: swiatla tylko gdy wlasny uklad telefonu ich nie ukrywa (klasycznie ukryte) */
 .ef .wdr { display: flex; gap: 6px; margin-top: 10px; } .ef .wdr button { flex: 1; padding: 10px 0; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-weight: 600; } .ef .wdr button.on { background: color-mix(in srgb, var(--a) 30%, transparent); border-color: var(--a); }
 /* wysuniete okna: kafelki wchodza kolejno (jak w menu pokoi) - tylko przy otwarciu, nie przy odswiezaniu tresci */
 #sh.an .lp, #sh.an .row, #sh.an .iw, #sh.an .ev, #sh.an .vc, #sh.an h2 { opacity: 0; transform: translateY(16px) scale(.94); animation: pop .3s cubic-bezier(.2,1.3,.4,1) forwards; animation-delay: min(calc(var(--i, 0) * 14ms + 30ms), 240ms); }
@@ -2184,6 +2184,7 @@ class AuroraPulseCard extends AuroraBase {
         all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.order = ''; if (k === 'weather' || k === 'school' || k === 'now') { el.style.gridColumn = ''; el.style.gridRow = ''; } if (hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); }); const lf = R('b-left'); if (lf) lf.style.setProperty('display', ['weather', 'school', 'now'].every((k) => hide.indexOf(k) >= 0) ? 'none' : 'flex', 'important'); }
       else { const lf = R('b-left'); if (lf) lf.style.removeProperty('display'); all.forEach((k) => { const el = R(map[k]); if (!el) return; const b = B[k], off = hide.indexOf(k) >= 0 || !b; el.style.order = ''; if (off) { el.style.setProperty('display', 'none', 'important'); return; } el.style.removeProperty('display'); el.style.gridColumn = (b.x + 1) + ' / span ' + b.w; el.style.gridRow = (b.y + 1) + ' / span ' + b.h; }); }
     } else {
+      root.classList.toggle('phl', !!L.phone && (L.phone.hide || []).indexOf('lights') < 0);
       const P = L.phone || {}, ord = P.order && P.order.length ? P.order : all, hide = P.hide || [], SZ = P.size || null; root.classList.toggle('pgrid', !!SZ);   /* telefon: siatka 2 kolumn, gdy uklad ma rozmiary kafelkow */
       all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.gridColumn = ''; el.style.gridRow = ''; const i = ord.indexOf(k); el.style.order = i < 0 ? 99 : i + 1; if (k === 'weather' || hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display');
         const z = (SZ && SZ[k]) || {}; el.classList.toggle('pw1', z.w === 1); el.classList.toggle('pfh', !!z.h); el.style.height = z.h ? z.h + 'px' : ''; });
@@ -2219,7 +2220,7 @@ class AuroraPulseCard extends AuroraBase {
     if (!this._hass || !(this._hass.user || {}).is_admin) { this._pToast('Układ może zmieniać tylko administrator'); return; }
     if (this._tb && this._pStyle() === 'bento') { this._pBnEdOpen(); return; }
     this._pCloseV(); const dev = this._pDev(), cur = this._pLay(), ids = ['clock', 'weather', 'school', 'now', 'pulse', 'lights', 'rooms'];
-    if (!this._tb) { const P = (cur && cur.phone) || {}, ord = (P.order || []).filter((k) => ids.indexOf(k) >= 0); ids.forEach((k) => { if (ord.indexOf(k) < 0) ord.push(k); }); this._ed = {dev: 'phone', order: ord, hide: (P.hide || []).slice(), size: JSON.parse(JSON.stringify(P.size || {})), hist: []}; }
+    if (!this._tb) { const P = (cur && cur.phone) || {}, ord = (P.order || []).filter((k) => ids.indexOf(k) >= 0); ids.forEach((k) => { if (ord.indexOf(k) < 0) ord.push(k); }); this._ed = {dev: 'phone', order: ord, hide: (cur && cur.phone ? (P.hide || []) : ['lights']).slice(), size: JSON.parse(JSON.stringify(P.size || {})), hist: []}; }
     else {
       const sc = this.shadowRoot.getElementById('scroll'), W = sc ? sc.clientWidth : window.innerWidth, H = sc ? sc.clientHeight : window.innerHeight, R = Math.max(8, Math.min(24, Math.round(24 * H / Math.max(W, 1))));
       const T = cur && cur.tablet && !cur.tablet.native && cur.tablet.blocks ? cur.tablet : null; let B, rows = R, hide = T ? (T.hide || []).slice() : ((cur && cur.tablet && cur.tablet.hide) || []).slice();
