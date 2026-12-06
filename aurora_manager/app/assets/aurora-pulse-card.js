@@ -2165,7 +2165,9 @@ class AuroraPulseCard extends AuroraBase {
     const L0 = this._config && this._config.layout, base = L0 && typeof L0 === 'object' ? L0 : (L0 ? {force: L0} : null), E = this._ed, ov = this._lyOv;
     if (E) { const o = Object.assign({}, base || {}); if (E.dev === 'phone') o.phone = {order: E.order, hide: E.hide}; else o.tablet = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide}; return o; }
     if (!ov || typeof ov !== 'object') return L0;
-    const o = Object.assign({}, base || {}), t = (this._pDev() === 'desktop' && ov.desktop) || ov.tablet; if (t) o.tablet = t; if (ov.phone) o.phone = ov.phone; return o;
+    /* zapisany uklad dotyczy tylko urzadzen, dla ktorych istnieje (np. sam komputer) - inne zostaja przy ukladzie z kreatora / klasycznym */
+    const dev = this._pDev(), F = base && base.force, tb = F === 'tablet' || (F !== 'phone' && dev !== 'phone'), t = tb ? ((dev === 'desktop' && ov.desktop) || ov.tablet) : null, ph = tb ? null : ov.phone;
+    if (!t && !ph) return L0; const o = Object.assign({}, base || {}); if (t) o.tablet = t; if (ph) o.phone = ph; return o;
   }
   _pLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
   _pLySub() {
