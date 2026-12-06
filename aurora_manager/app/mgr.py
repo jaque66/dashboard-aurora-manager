@@ -821,7 +821,18 @@ def layout_set(path, value):
                     so[dev] = {'native': False, 'cols': cols, 'rows': rows, 'blocks': bl, 'hide': [h for h in (t.get('hide') or []) if h in bl or h in ('hello', 'clock', 'temp', 'weather', 'hum', 'alarms')]}
             if so:
                 out['saver'] = so
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver')) else None
+        Lm = value.get('lim')
+        if isinstance(Lm, dict):   # liczba powiadomien w sekcjach Szkola / Teraz na urzadzenie (reszta pod 'Pokaz jeszcze')
+            lo = {}
+            for dev in ('tablet', 'desktop', 'phone'):
+                t = Lm.get(dev)
+                if isinstance(t, dict):
+                    e = {k: max(1, min(20, int(t[k]))) for k in ('school', 'now') if t.get(k)}
+                    if e:
+                        lo[dev] = e
+            if lo:
+                out['lim'] = lo
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 

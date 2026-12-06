@@ -1327,7 +1327,7 @@ ha-icon { --mdc-icon-size: 22px; }
 /* telefon: lista Teraz/Szkola skrocona do 2 kafelkow, reszta po rozwinieciu */
 .mre { flex: none; align-self: stretch; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 22px 0; padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: 13px; font-weight: 600; color: var(--a); } .mre ha-icon { --mdc-icon-size: 20px; }
 #root:not(.tb) .chips:not(.scl) .mre, #root:not(.tb) .scl .mre { margin: 0; width: 100%; }
-#root.tb .mre { display: none; }
+#root.tb .mre { display: none; } #root.tb .mre.lim { display: flex; margin: 4px 0 0; width: 100%; padding: 8px 12px; }   /* tablet: przycisk tylko przy wlasnym limicie z Managera */
 #root:not(.tb) #chips { flex-direction: column; overflow: visible; scroll-snap-type: none; } #root:not(.tb) #chips .chip { width: 100%; max-width: none; }
 /* ustawienia: progi klimatu */
 .thr { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); } .thr span { flex: 1; font-size: 14px; } .thr b { min-width: 64px; text-align: center; font-size: 17px; font-weight: 600; } .thr button { width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; padding: 0 0 3px; font-size: 24px; line-height: 1; font-family: Roboto, sans-serif; }
@@ -2207,6 +2207,7 @@ class AuroraPulseCard extends AuroraBase {
     if (!t && !ph) return L0; const o = Object.assign({}, base || {}); if (t) o.tablet = t; if (ph) o.phone = ph; return o;
   }
   _pLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
+  _pLim(k) { const n = ((((this._lyOv || {}).lim || {})[this._pDev()]) || {})[k]; return n > 0 ? n : 0; }   /* liczba powiadomien w sekcji (Szkola / Teraz) na tym urzadzeniu; 0 = domyslnie */
   _pLySub() {
     const c = this._hass && this._hass.connection; if (this._lySub || !c || !c.subscribeMessage) return; this._lySub = 1;
     try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); if (!this._bed && this._pg) { this._pg.bento = null; if (this._hass) this._pRender(); } }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
@@ -2238,7 +2239,7 @@ class AuroraPulseCard extends AuroraBase {
     const E = this._ed; if (!E) return; const k = E.dev === 'phone' ? 'phone' : E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2});
     if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide, size: E.size} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
     if (v.phone && v.phone.size) { Object.keys(v.phone.size).forEach((k) => { const z = v.phone.size[k]; if (!z || (z.w !== 1 && !z.h)) delete v.phone.size[k]; }); if (!Object.keys(v.phone.size).length) delete v.phone.size; }
-    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pEdClose(); this._pToast(clear ? 'Przywrócono układ klasyczny' : 'Układ zapisany – widać go na wszystkich ekranach'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2424,7 +2425,7 @@ class AuroraPulseCard extends AuroraBase {
     const ent = Object.assign({}, v.views[key] || {}); if (clear) delete ent[dk]; else ent[dk] = dk === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
     if (Object.keys(ent).length) v.views[key] = ent; else delete v.views[key]; if (!Object.keys(v.views).length) delete v.views;
     if (E.a && !E.own && !clear && v.views && v.views[E.k + ':' + E.a] && v.views[E.k + ':' + E.a][dk]) { const o = Object.assign({}, v.views[E.k + ':' + E.a]); delete o[dk]; if (Object.keys(o).length) v.views[E.k + ':' + E.a] = o; else delete v.views[E.k + ':' + E.a]; }   /* wspolny uklad pokoi: usuwamy wlasny uklad tego pokoju */
-    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pVEdClose(); this._pToast(clear ? 'Przywrócono domyślny układ widoku' : 'Układ widoku zapisany'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2476,7 +2477,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'save' || a === 'def') {
       if (a === 'def' && !this._bedCf) { this._bedCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._bedCf = 0; if (this._bed) this._pBnEdDraw(); }, 3000); return; } this._bedCf = 0;
       const v = Object.assign({}, this._lyOv || {}, {v: 2}), bt = Object.assign({}, v.bento || {}); if (a === 'def') delete bt[E.dev]; else bt[E.dev] = {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
-      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
+      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
       this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pBnEdClose(); this._pToast(a === 'def' ? 'Przywrócono domyślne Kafelki' : 'Układ Kafelek zapisany'); }).catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
       return;
     }
@@ -2514,7 +2515,8 @@ class AuroraPulseCard extends AuroraBase {
     S.forEach((q) => { try { this._skLoad(q.k); } catch (e) { /* ignore */ } }); const d0 = new Date(), it = []; d0.setHours(0, 0, 0, 0);
     S.forEach((q) => { const c = (this._skCal || {})[q.k]; ((c && c.duty) || []).forEach((ev) => { const dd = Math.round((new Date(ev.s.getFullYear(), ev.s.getMonth(), ev.s.getDate()) - d0) / 86400000); if (dd < 0 || dd > 14) return; const m = /^([^:]+):\s*(.*)$/.exec(ev.t) || []; it.push({nm: String(q.nm).split(' ')[0], kind: (m[1] || 'Sprawdzian').trim(), subj: (m[2] || ev.t).trim(), dd, si: S.indexOf(q)}); }); });
     it.sort((a, b) => a.dd - b.dd); const when = (d) => d <= 0 ? 'dziś' : d === 1 ? 'jutro' : 'za ' + d + ' dni', AVC = ['#7aa2ff', '#f472b6', '#34d399', '#fbbf24'], loaded = S.every((q) => (this._skCal || {})[q.k] && this._skCal[q.k].t); let nv = 0; try { nv = this._skNew() || 0; } catch (e) { nv = 0; }
-    this._pSet('schl', `<div class="sec" data-a="go" data-go="szkola" style="cursor:pointer">Szkoła${nv > 0 ? `<span class="nwb">${nv > 99 ? '99+' : nv} NOWE</span>` : ''}</div>` + (it.length ? '<div class="chips scl">' + (this._pMore && this._pMore.schl ? it : it.slice(0, this._tb ? 3 : (window.__pMX || 2))).map((x) => `<button class="chip gl${x.dd <= 1 ? ' hot' : ''}" style="--cc:${x.dd <= 1 ? '#ffb340' : AVC[x.si % 4]}" data-a="go" data-go="szkola"><span class="ci"><b style="font-size:16px">${esc(x.nm.charAt(0))}</b></span><span><b>${esc(x.subj)}</b><small>${esc(x.kind)} · ${esc(x.nm)}</small></span><span class="spd">${when(x.dd)}</span></button>`).join('') + (it.length > (this._tb ? 3 : (window.__pMX || 2)) ? (this._tb ? `<div class="spe">+ ${it.length - 3} kolejne</div>` : `<button class="mre" data-a="more" data-w="schl"><span>${this._pMore && this._pMore.schl ? 'Zwiń' : 'Pokaż jeszcze ' + (it.length - (window.__pMX || 2))}</span><ha-icon icon="${this._pMore && this._pMore.schl ? 'mdi:chevron-up' : 'mdi:chevron-down'}"></ha-icon></button>`) : '') + '</div>' : `<div class="spe">${loaded ? 'Brak sprawdzianów i zadań na 2 tygodnie ✨' : 'Wczytuję…'}</div>`));
+    const sLim = this._pLim('school'), sMx = sLim || (this._tb ? 3 : (window.__pMX || 2));
+    this._pSet('schl', `<div class="sec" data-a="go" data-go="szkola" style="cursor:pointer">Szkoła${nv > 0 ? `<span class="nwb">${nv > 99 ? '99+' : nv} NOWE</span>` : ''}</div>` + (it.length ? '<div class="chips scl">' + (this._pMore && this._pMore.schl ? it : it.slice(0, sMx)).map((x) => `<button class="chip gl${x.dd <= 1 ? ' hot' : ''}" style="--cc:${x.dd <= 1 ? '#ffb340' : AVC[x.si % 4]}" data-a="go" data-go="szkola"><span class="ci"><b style="font-size:16px">${esc(x.nm.charAt(0))}</b></span><span><b>${esc(x.subj)}</b><small>${esc(x.kind)} · ${esc(x.nm)}</small></span><span class="spd">${when(x.dd)}</span></button>`).join('') + (it.length > sMx ? (this._tb && !sLim ? `<div class="spe">+ ${it.length - 3} kolejne</div>` : `<button class="mre${sLim ? ' lim' : ''}" data-a="more" data-w="schl"><span>${this._pMore && this._pMore.schl ? 'Zwiń' : 'Pokaż jeszcze ' + (it.length - sMx)}</span><ha-icon icon="${this._pMore && this._pMore.schl ? 'mdi:chevron-up' : 'mdi:chevron-down'}"></ha-icon></button>`) : '') + '</div>' : `<div class="spe">${loaded ? 'Brak sprawdzianów i zadań na 2 tygodnie ✨' : 'Wczytuję…'}</div>`));
   }
   _pBp(e) {   /* % jasnosci wlaczonej lampy z regulacja jasnosci (puste: brak regulacji albo lampa wylaczona) */
     const o = e && this._hass && this._hass.states[e]; if (!o || o.state !== 'on' || !/^light\./.test(e)) return '';
@@ -2780,8 +2782,8 @@ class AuroraPulseCard extends AuroraBase {
     let skn = 0; try { skn = this._skNew() || 0; } catch (e) { skn = 0; }
     if (skn > 0) ch.push({ic: 'mdi:school-outline', t: 'Szkoła: ' + skn + ' nowe', sub: 'dotknij, aby zobaczyć', col: '#ffb340', go: 'szkola', hot: 1});
     iss.filter((i) => i.sev >= 1).forEach((i) => ch.unshift({ic: i.icon, t: i.text, sub: i.sub || i.cat, col: i.sev >= 2 ? '#ff5d73' : '#ffc24b', hot: 1, sev: i.sev, go: 'status', k: i.cat + '|' + i.text}));   /* ostrzezenia o wadze sredniej i waznej: zawsze wszystkie */
-    const MX = this._tb ? 99 : (window.__pMX || 2), mo = this._pMore && this._pMore.chips, chHi = ch.filter((c) => c.sev >= 1), chv = mo ? ch : (chHi.length > MX ? chHi : ch.slice(0, MX));   /* wiecej niz MX komunikatow o wadze sredniej/waznej: wszystkie one, niskie ukryte; w przeciwnym razie limit MX */
-    this._pSet('chips', ch.length ? chv.map((c, i) => `<button class="chip gl in${c.hot ? ' hot' : ''}" style="--i:${i + 6};--cc:${c.col}" data-a="go" data-go="${esc(c.act === 'air' ? 'powietrze' : (c.go || 'status'))}"${c.k ? ` data-k="${esc(c.k)}"` : ''}><span class="ci"><ha-icon icon="${c.ic}"></ha-icon></span><span>${c.eq ? `<b class="eqb"><span class="tx">${esc(c.t)}</span><span class="eqv"><i></i><i></i><i></i></span></b>` : `<b>${esc(c.t)}</b>`}<small>${esc(c.sub || '')}</small></span></button>`).join('') + (ch.length > (chHi.length > MX ? chHi.length : MX) ? `<button class="mre" data-a="more" data-w="chips"><span>${mo ? 'Zwiń' : 'Pokaż jeszcze ' + (ch.length - (chHi.length > MX ? chHi.length : MX))}</span><ha-icon icon="${mo ? 'mdi:chevron-up' : 'mdi:chevron-down'}"></ha-icon></button>` : '') : `<div class="chip gl in" style="--i:6;--cc:${A}"><span class="ci"><ha-icon icon="mdi:weather-night"></ha-icon></span><span><b>Spokojnie</b><small>Nic się teraz nie dzieje</small></span></div>`);
+    const nLim = this._pLim('now'), MX = nLim || (this._tb ? 99 : (window.__pMX || 2)), mo = this._pMore && this._pMore.chips, chHi = nLim ? [] : ch.filter((c) => c.sev >= 1), chv = mo ? ch : (chHi.length > MX ? chHi : ch.slice(0, MX));   /* wlasny limit z Managera: dokladnie tyle, reszta pod 'Pokaz jeszcze' */   /* wiecej niz MX komunikatow o wadze sredniej/waznej: wszystkie one, niskie ukryte; w przeciwnym razie limit MX */
+    this._pSet('chips', ch.length ? chv.map((c, i) => `<button class="chip gl in${c.hot ? ' hot' : ''}" style="--i:${i + 6};--cc:${c.col}" data-a="go" data-go="${esc(c.act === 'air' ? 'powietrze' : (c.go || 'status'))}"${c.k ? ` data-k="${esc(c.k)}"` : ''}><span class="ci"><ha-icon icon="${c.ic}"></ha-icon></span><span>${c.eq ? `<b class="eqb"><span class="tx">${esc(c.t)}</span><span class="eqv"><i></i><i></i><i></i></span></b>` : `<b>${esc(c.t)}</b>`}<small>${esc(c.sub || '')}</small></span></button>`).join('') + (ch.length > (chHi.length > MX ? chHi.length : MX) ? `<button class="mre${nLim ? ' lim' : ''}" data-a="more" data-w="chips"><span>${mo ? 'Zwiń' : 'Pokaż jeszcze ' + (ch.length - (chHi.length > MX ? chHi.length : MX))}</span><ha-icon icon="${mo ? 'mdi:chevron-up' : 'mdi:chevron-down'}"></ha-icon></button>` : '') : `<div class="chip gl in" style="--i:6;--cc:${A}"><span class="ci"><ha-icon icon="mdi:weather-night"></ha-icon></span><span><b>Spokojnie</b><small>Nic się teraz nie dzieje</small></span></div>`);
     /* pokoje */
     this._pSet('rooms', rooms.map((r, i) => { const p = this._pal(r.c), col = p[1], t = r.t ? this._n(r.t) : null, h = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, on = r.occ && this._s(r.occ) === 'on';
       const dv = (r.dev || []).filter((x) => !(x[3] && x[3].room) && /^(light|switch)\./.test(x[0]) && !/hdmi/i.test(x[1] + ' ' + x[0])).slice(0, 4);
@@ -4134,7 +4136,7 @@ class AuroraPulseSaver extends AuroraSaverBase {
     if (a === 'save' || a === 'def') {
       if (a === 'def' && !this._svCf) { this._svCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._svCf = 0; if (this._sed) this._svEdDraw(); }, 3000); return; } this._svCf = 0;
       const v = Object.assign({}, this._lyOv || {}, {v: 2}), sv = Object.assign({}, v.saver || {}); if (a === 'def') delete sv[E.dev]; else sv[E.dev] = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
-      if (Object.keys(sv).length) v.saver = sv; else delete v.saver; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver'].some((x) => v[x]) ? v : null;
+      if (Object.keys(sv).length) v.saver = sv; else delete v.saver; const val = ['tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim'].some((x) => v[x]) ? v : null;
       this._hass.callWS({type: 'frontend/set_system_data', key: auroraLyKey(), value: val}).then(() => { this._lyOv = val; this._svEdClose(); this._svToast(a === 'def' ? 'Przywrócono domyślny wygaszacz' : 'Układ wygaszacza zapisany'); }).catch((e) => this._svToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
       return;
     }

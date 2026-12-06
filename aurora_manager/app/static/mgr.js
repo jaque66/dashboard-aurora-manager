@@ -560,9 +560,9 @@ function layLive() {
     <div class="sub">Edytujesz bezpośrednio w podglądzie na żywo: przeciągnij blok, narożnikiem zmienisz rozmiar, oko ukrywa blok. Pasek edycji jest też na dole podglądu. Zapis widać od razu na wszystkich ekranach.</div>
     <h3 class="lbl">Widok do ułożenia</h3><select id="lyview"><option value="home">Ekran główny</option></select>
     <div class="sub" style="margin-top:6px">Pokój możesz ułożyć wspólnie dla wszystkich pokoi albo osobno („Tylko: …” na pasku edycji). Bez zapisanego układu widok wygląda jak dotąd.</div>
-    <div id="phlist"></div>
+    <div id="phlist"></div><div id="limbox"></div>
     <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button><button class="g" id="lyschem">${ic('view-grid-outline')}Siatka schematyczna</button></div>`;
-  lyViews();
+  lyViews(); limPanel();
   $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
   $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => { svPanel(); edOpenSoon(); }; $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
   barDraw();
@@ -616,4 +616,21 @@ function phList() {
       <button class="s g" data-pa="eye" data-k="${esc(k)}">${off ? 'Pokaż' : 'Ukryj'}</button></div>`; }).join('')}</div>
     <div class="row" style="margin-top:8px"><button class="g s" data-pa="${main ? 'classic' : 'def'}">${ic('backup-restore')}${main ? 'Klasyczny układ telefonu' : 'Domyślny'}</button><button class="g s" data-pa="cancel">Anuluj edycję</button><span class="sub">Zapisz i Cofnij – na dolnym pasku.</span></div>`;
   $$('[data-pa]', box).forEach((b) => b.onclick = () => { const x = document.createElement('button'); x.setAttribute(at, b.dataset.pa); x.dataset.k = b.dataset.k; if (main) c._pEdAct({target: x}); else c._pVEdAct({target: x}); setTimeout(phList, 50); });
+}
+
+/* ile powiadomien pokazac w sekcjach Szkola i Teraz (osobno tablet / komputer / telefon); reszta chowa sie pod "Pokaz jeszcze" */
+async function limPanel() {
+  const box = $('#limbox'); if (!box || !CUR) return; let v = null; try { v = (await api('api/layout?path=' + encodeURIComponent(CUR.path))).value; } catch (e) { return; }
+  const L = ((v || {}).lim || {})[DEV] || {}, DEF = {school: DEV === 'phone' ? 2 : 3, now: DEV === 'phone' ? 2 : 0}, NM = {school: 'Szkoła', now: 'Teraz'};
+  const opt = (k) => `<option value="0">Domyślnie (${DEF[k] ? DEF[k] : 'wszystkie'})</option>` + Array.from({length: 12}, (x, i) => i + 1).map((n) => `<option value="${n}"${L[k] === n ? ' selected' : ''}>${n}</option>`).join('');
+  box.innerHTML = `<h3 class="lbl">Liczba powiadomień · ${esc(DEVS[DEV][0].toLowerCase())}</h3><div class="sub" style="margin-bottom:6px">Ile pozycji widać w sekcji; pozostałe są ukryte pod „Pokaż jeszcze”. Zmiana zapisuje się od razu.</div>
+    <div class="card">${['school', 'now'].map((k) => `<div class="row" style="justify-content:space-between;margin:4px 0"><b>${NM[k]}</b><select data-lim="${k}" style="width:auto;min-width:170px">${opt(k)}</select></div>`).join('')}</div>`;
+  $$('[data-lim]', box).forEach((sel) => sel.onchange = async () => {
+    try {
+      const cur = (await api('api/layout?path=' + encodeURIComponent(CUR.path))).value || {v: 2}, lim = cur.lim || {}, d = Object.assign({}, lim[DEV] || {}), n = +sel.value;
+      if (n) d[sel.dataset.lim] = n; else d[sel.dataset.lim] = 0;
+      const dd = {}; Object.keys(d).forEach((x) => { if (d[x]) dd[x] = d[x]; }); lim[DEV] = dd; cur.lim = lim;
+      await api('api/layout', {body: {path: CUR.path, value: cur}}); toast('Zapisano – ekrany już to pokazują.');
+    } catch (e) { toast('Błąd: ' + e.message); }
+  });
 }
