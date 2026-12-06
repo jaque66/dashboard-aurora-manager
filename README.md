@@ -8,6 +8,24 @@
 
 <sub>Aurora Pulse – ekran główny na tablecie, motyw standardowy (dane z demo „Duży dom”) · main screen on a tablet, standard theme (demo “Big house” data)</sub>
 
+<details>
+<summary><b>Galeria / Gallery</b> – więcej zrzutów (dane z demo) · more screenshots (demo data)</summary>
+<br>
+
+<table>
+<tr>
+<td width="40%"><img src="screenshots/aurora-kafelki.jpg" alt="Układ Kafelki"><br><sub><b>Układ Kafelki</b> (tablet) · Tiles layout</sub></td>
+<td width="40%"><img src="screenshots/aurora-pulse-glass.jpg" alt="Motyw Glass"><br><sub><b>Motyw Glass</b> (tablet) · Glass theme</sub></td>
+<td width="20%" rowspan="2" valign="top"><img src="screenshots/aurora-pulse-phone.jpg" alt="Telefon"><br><sub><b>Telefon</b> · Phone</sub></td>
+</tr>
+<tr>
+<td><img src="screenshots/aurora-room-view.jpg" alt="Widok pokoju"><br><sub><b>Widok pokoju</b>: termostat, urządzenia, zasłony · Room view</sub></td>
+<td><img src="screenshots/aurora-energy-view.jpg" alt="Energia"><br><sub><b>Energia</b>: przepływ PV / sieć / bateria · Energy flow</sub></td>
+</tr>
+</table>
+
+</details>
+
 🇵🇱 [Polski](#polski) · 🇬🇧 [English](#english) · [Changelog](aurora_manager/CHANGELOG.md)
 
 ---
