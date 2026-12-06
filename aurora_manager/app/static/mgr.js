@@ -402,7 +402,7 @@ function lyRender() {
   const ctl = dev === 'phone' ? '' : (body.split('<div class="lyc"')[0] || '');
   $('#canvas').innerHTML = `<div class="lyw ${dev}">${dev === 'phone' ? body : '<div class="lyc"' + body.split('<div class="lyc"')[1]}</div>`;
   app.innerHTML = `<div class="ph2"><h2 class="pt">Układ · ${esc(LY.rec.name)}</h2><div class="segs">${tabs}</div></div>
-    <div class="sub">Przeciągnij blok w podglądzie, narożnikiem zmienisz rozmiar. Ten sam układ zmienisz w samym dashboardzie (Ustawienia → Edytuj układ, na komputerze klawisz E). Zapis widać od razu na wszystkich ekranach.</div>
+    <div class="sub">Przeciągnij blok w podglądzie, narożnikiem zmienisz rozmiar. Układ zmieniasz tylko w Aurora Managerze; zapis widać od razu na wszystkich ekranach.</div>
     ${ctl ? '<h3 class="lbl">Ukryte bloki</h3>' + (ctl.indexOf('data-lshow') >= 0 ? ctl : '<div class="sub">Brak – wszystkie bloki są na ekranie. Ukryjesz blok krzyżykiem w jego rogu.</div>') : ''}
     <h3 class="lbl">Siatka</h3><div class="row"><button class="g" id="lundo"${LY.hist.length ? '' : ' disabled'}>${ic('undo')}Cofnij</button>${dev === 'phone' ? '' : `<button class="g" id="ldef">${ic('view-grid-outline')}Siatka domyślna</button>`}<button class="g" id="lcls">${ic('backup-restore')}Klasyczny: ${LY_DEV[dev][0].toLowerCase()}</button></div>
     <div class="sub" style="margin-top:10px">Urządzenie zmienisz też na dolnym pasku. ● = urządzenie ma własny zapisany układ.</div>

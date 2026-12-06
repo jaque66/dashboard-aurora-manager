@@ -2108,7 +2108,7 @@ class AuroraPulseCard extends AuroraBase {
       <div id="scroll"><div id="hero"></div><div id="pulse" class="pcd"></div><div id="lc"><div id="wxt"></div><div class="sec in" id="sect" style="--i:5">Teraz</div><div class="chips" id="chips"></div><div id="schl"></div></div>
       <div class="sec in" style="--i:7" id="secr">Pokoje</div><div class="rooms" id="rooms"></div><div class="sec in" id="secl" style="--i:8">Światła</div><div class="lts" id="lts"></div><div id="plg"></div></div>
       <div id="bento"></div>
-      <div id="vw"><div class="vh"><button class="bk gl" data-a="back" aria-label="Wstecz"><ha-icon icon="mdi:arrow-left"></ha-icon></button><div class="ti" id="vt"></div><button class="vedb" data-a="vedit" aria-label="Edytuj układ widoku" style="display:none"><ha-icon icon="mdi:pencil-ruler"></ha-icon></button><span class="ic" id="vi"></span></div><div class="vb" id="vb"></div></div>
+      <div id="vw"><div class="vh"><button class="bk gl" data-a="back" aria-label="Wstecz"><ha-icon icon="mdi:arrow-left"></ha-icon></button><div class="ti" id="vt"></div><span class="ic" id="vi"></span></div><div class="vb" id="vb"></div></div>
       <nav id="dock" class="gl"><div id="orbw"><button id="orb" data-a="orb" aria-label="Asystent"><i class="rp"></i><i class="rp r2"></i><ha-icon icon="mdi:creation"></ha-icon><span class="bars"><i></i><i></i><i></i><i></i><i></i></span></button></div>
       </nav>
       <nav id="bnav"></nav>
@@ -2149,7 +2149,6 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pKiosk() { try { return localStorage.getItem('pulse_hdr') !== '1'; } catch (e) { return true; } }   /* domyslnie belka HA ukryta; ustawienie 'pulse_hdr=1' ja przywraca */
   _pStart() {
-    if (!this._edKey) { this._edKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._ed || this._ved || this._bed || !this.isConnected || this.offsetParent === null) return; const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if (this._pDev() !== 'desktop') return; if (this._vw) this._pVEdOpen(); else this._pEdOpen(); }; window.addEventListener('keydown', this._edKey); }
     if (!this._tk) this._tk = setInterval(() => { this._pClock(); if (this._vw && ['klimat', 'pokoj', 'powietrze'].indexOf(this._vw.k) >= 0) this._pVRender(); }, 15000);
     this._vsHide(true);
     if (!document.getElementById('pulse-vs-btn')) { const st = document.createElement('style'); st.id = 'pulse-vs-btn'; st.textContent = '#voice-satellite-ui .vs-start-btn { bottom: 112px !important; right: 16px !important; width: 44px !important; height: 44px !important; opacity: .9; }'; document.head.appendChild(st); }   /* przycisk startu sesji glosowej nie moze zaslaniac doku */
@@ -2189,7 +2188,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._tb && !nat) requestAnimationFrame(() => { const pu = R('pulse'); if (pu && pu.offsetWidth) pu.style.setProperty('--pcw', pu.offsetWidth + 'px'); this._pFit(true); });   /* swobodny uklad: tlo pulsu na jego szerokosc i dopasowanie zawartosci blokow od razu po zmianie ukladu */
     else this._pFitOff();
   }
-  /* ===== Aurora 4: swobodny uklad ekranu glownego (tryb edycji) =====
+  /* ===== Aurora 4: swobodny uklad ekranu glownego (tryb edycji) - uruchamiany wylacznie z Aurora Manager (podglad na zywo); w samym dashboardzie nie ma wejscia do edycji =====
      Uklad zapisany w HA (frontend system_data, klucz aurora_layout:<sciezka dashboardu>) ma pierwszenstwo przed config.layout z Managera;
      wszystkie ekrany subskrybuja zmiany (frontend/subscribe_system_data), wiec zapis widac od razu. Osobne uklady: tablet, desktop (komputer), phone. */
   _pDev() { let q = ''; try { q = new URLSearchParams(location.search).get('device') || ''; } catch (e) { /* ignore */ } if (['tablet', 'desktop', 'phone'].indexOf(q) >= 0) return q;
@@ -2343,7 +2342,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pVTitle(el) { const h = el.querySelector('h4, h3'); return (h && h.textContent.trim()) || ({stan: 'Stan pokoju', termostat: 'Termostat', automatyka: 'Automatyka', panel: 'Panel', urzadzenia: 'Urządzenia', zaslony: 'Zasłony', pralka: 'Pralka', multimedia: 'Multimedia', energia: 'Energia', temp: 'Temperatura', wilg: 'Wilgotność'})[el.dataset.blk] || 'Blok'; }
   _pVLay(vb, k, a) {
-    const sr = this.shadowRoot, eb = sr.querySelector('#vw .vedb'); if (eb) eb.style.display = (this._hass && (this._hass.user || {}).is_admin && !this._pVSkip(k)) ? '' : 'none';
+    const sr = this.shadowRoot;
     if (this._pVSkip(k)) return [];
     const E = this._ved && this._ved.k === k && this._ved.a === a ? this._ved : null, dev = E ? E.dev : this._pDev();
     const L = E ? (E.dev === 'phone' ? {order: E.order, hide: E.hide} : {cols: E.cols, blocks: E.blocks, hide: E.hide}) : this._pVLayGet(k, a, dev), B = this._pVBlocks(vb);
@@ -3801,7 +3800,6 @@ class AuroraPulseCard extends AuroraBase {
       ${(() => { const pe = this._pipe(), po = pe && this._hass.states[pe]; if (!po) return ''; return `<div class="vc gl"><h4>Potok asystenta</h4><div class="note" style="font-size:12px;opacity:.65;margin:-4px 0 8px">Dotyczy tego urządzenia (${esc(po.attributes.friendly_name || pe)}).</div><div class="ppl">${(po.attributes.options || []).map((x) => `<button class="${x === po.state ? 'on' : ''}" data-a="pipe" data-v="${esc(x)}">${esc(x.charAt(0).toUpperCase() + x.slice(1))}</button>`).join('')}</div></div>`; })()}
       <div class="vc gl"><h4>Progi alarmów klimatu</h4><div class="note" style="font-size:12px;opacity:.65;margin:-4px 0 8px">Poza tymi widełkami pokój trafia do uwag (Puls domu, kafelki „Teraz”).</div>${[['tMin', 'Temperatura – minimum', '°C', .5, 5, 35], ['tMax', 'Temperatura – maksimum', '°C', .5, 10, 40], ['hMin', 'Wilgotność – minimum', '%', 1, 10, 70], ['hMax', 'Wilgotność – maksimum', '%', 1, 30, 90]].map((x) => { const th = this._th(), v = th[x[0]]; return `<div class="thr"><span>${x[1]}</span><button data-a="thr" data-k="${x[0]}" data-d="-${x[3]}" data-lo="${x[4]}" data-hi="${x[5]}" aria-label="Mniej">−</button><b>${String(v).replace('.', ',')}${x[2]}</b><button data-a="thr" data-k="${x[0]}" data-d="${x[3]}" data-lo="${x[4]}" data-hi="${x[5]}" aria-label="Więcej">+</button></div>`; }).join('')}</div>
       <div class="vc gl"><h4>Informacje</h4><div class="bt"><div class="nm">Użytkownik</div><b style="width:auto">${esc(u || '—')}</b></div><div class="bt"><div class="nm">Aurora Pulse</div><b style="width:auto">v${esc(PVER)}</b></div><div class="bt"><div class="nm">Home Assistant</div><b style="width:auto">${esc((this._hass.config && this._hass.config.version) || '—')}</b></div></div>
-      ${(this._hass.user || {}).is_admin ? `<button class="row" data-a="edlay"><ha-icon icon="mdi:pencil-ruler"></ha-icon><div><b>Edytuj układ ekranu głównego</b><small>${this._tb ? 'przeciągaj bloki i zmieniaj ich rozmiar' : 'kolejność i widoczność bloków na telefonie'}; na komputerze także klawisz E</small></div></button>` : ''}
       <button class="row" data-a="reload"><ha-icon icon="mdi:refresh"></ha-icon><div><b>Odśwież dashboard</b><small>przeładuj stronę</small></div></button>`;
   }
   _pGo(go) {
@@ -3939,8 +3937,6 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'tvg') { try { localStorage.setItem('pulse_tvg', b.dataset.g); } catch (x) { /* ignore */ } this._pTvApply(); return; }
     if (a === 'lite') { try { localStorage.setItem('pastel_lite', this._liteU() ? '0' : '1'); localStorage.removeItem('pulse_lite'); } catch (x) { /* ignore */ } this._pTb(); this._pRender(); this._pVRender(true); return; }
     if (a === 'hdr') { try { localStorage.setItem('pulse_hdr', localStorage.getItem('pulse_hdr') === '1' ? '0' : '1'); } catch (x) { /* ignore */ } this._pHideHdr(); this._pVRender(true); return; }
-    if (a === 'edlay') { this._pEdOpen(); return; }
-    if (a === 'vedit') { if (this._ved) this._pVEdClose(); else this._pVEdOpen(); return; }
     if (a === 'reload') { location.reload(); }
   }
   getCardSize() { return 12; }
@@ -4075,7 +4071,6 @@ class AuroraPulseSaver extends AuroraSaverBase {
     this._built = true; this._sg = '';
     if (Math.min(window.innerWidth, window.innerHeight) < 500) { this._phone = true; this.shadowRoot.getElementById('sv').style.display = 'none'; setTimeout(go, 0); return; }
     this.shadowRoot.getElementById('sv').addEventListener('pointerdown', () => { if (!this._sed) go(); });   /* dotkniecie = powrot do Pulse (nie w trybie edycji ukladu) */
-    if (!this._svKey) { this._svKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._sed || !this._svVis || !this._svVis()) return; if (auroraDev() !== 'desktop') return; this._svEdOpen(); }; window.addEventListener('keydown', this._svKey); }
     if (!this._tk) this._tk = setInterval(() => { this._svClock(); this._svDrift(); this._svMq(); }, 5000); try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._svMq()); } catch (e) { /* ignore */ } window.addEventListener('resize', () => this._svMq());
     this._svVis = () => { const on = /\/wygaszacz\/?$/.test(location.pathname); const sv = this.shadowRoot.getElementById('sv'); if (sv) sv.style.display = on ? '' : 'none'; return on; };
     window.addEventListener('location-changed', this._svVis); window.addEventListener('popstate', this._svVis); this._svVis();
