@@ -18,6 +18,7 @@
 - **Układ w podglądzie**: zakładka Układ uruchamia tryb edycji samej karty w podglądzie (przeciąganie, rozmiar, ukrywanie bloków); Zapisz i Cofnij działają też z dolnego paska. Siatka schematyczna zostaje jako opcja.
 - **Przejmij do Managera**: dashboardy zrobione poza Managerem (np. główny /aurora-pulse) można przejąć i edytować w kreatorze. Zapis zmienia tylko kartę Aurory i tylko to, co zmienisz (pozostałe ustawienia karty, np. program TV, i reszta dashboardu zostają); poprzednia wersja trafia do kopii (ostatnie 10). Przejęty dashboard można tylko odłączyć od Managera – nigdy nie jest usuwany z Home Assistant.
 - Podgląd pilnuje swojego adresu (polecenia Browser Mod nie przenoszą go na inną stronę).
+- **Swobodny układ ekranu głównego w trybie Kafelki**: każdy kafelek (pogoda, szkoła, odkurzacz, zasłony, energia, każdy pokój), pasek informacji, zegar i Teraz to osobny blok – przeciągasz, zmieniasz rozmiar, ukrywasz; ekran przewija się, gdy kafelków jest dużo. Osobno tablet i komputer, niezależnie od układu Pulse.
 - **Swobodny układ pozostałych widoków**: pokój, klimat, energia, multimedia, odkurzacz, szkoła i inne widoki – bloki przeciągasz po siatce 24 kolumn i zmieniasz im rozmiar (widok dalej przewija się w dół), ukrywasz i przywracasz; pokój jeden układ dla wszystkich pokoi albo osobny dla wybranego. Edycja: ołówek w nagłówku widoku (administrator), na komputerze klawisz E, albo w Managerze (Układ → wybór widoku) w podglądzie na żywo. Osobno tablet, komputer i telefon (na telefonie kolejność i widoczność).
 
 **EN**
@@ -36,6 +37,7 @@
 - **Layout in the preview**: the Layout tab starts the card's own edit mode in the preview (drag, resize, hide blocks); Save and Undo also work from the bottom bar. The schematic grid stays as an option.
 - **Adopt into the Manager**: dashboards made outside the Manager (e.g. the main /aurora-pulse) can be adopted and edited in the wizard. Saving changes only the Aurora card and only what you change (other card settings, e.g. the TV guide, and the rest of the dashboard stay); the previous version is backed up (last 10). An adopted dashboard can only be detached from the Manager – it is never deleted from Home Assistant.
 - The preview keeps its address (Browser Mod commands do not move it to another page).
+- **Free layout of the Tiles main screen**: every tile (weather, school, vacuum, covers, energy, each room), the info bar, the clock and Now are separate blocks – drag, resize, hide; the screen scrolls when there are many tiles. Separate tablet and desktop, independent of the Pulse layout.
 - **Free layout of the other views**: room, climate, energy, media, vacuum, school and other views – drag blocks on a 24-column grid and resize them (the view still scrolls), hide and restore them; rooms share one layout or have their own. Edit with the pencil in the view header (admin), key E on a desktop, or in the Manager (Layout → pick a view) in the live preview. Separate tablet, desktop and phone (order and visibility on phones).
 
 ## 3.21.6 – 2026-12-06

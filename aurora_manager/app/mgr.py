@@ -721,7 +721,27 @@ def layout_set(path, value):
                     vo[key] = e2
             if vo:
                 out['views'] = vo
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views')) else None
+        Bn = value.get('bento')
+        if isinstance(Bn, dict):   # ekran glowny w ukladzie Kafelki: bloki = kafelki (wx, sk, vac, cv, en, rm-<id>), info, clock, teraz
+            bo = {}
+            for dev in ('tablet', 'desktop'):
+                t = Bn.get(dev)
+                if isinstance(t, dict):
+                    cols = int(t.get('cols') or 24)
+                    if not 4 <= cols <= 48:
+                        raise ValueError('nieprawidłowa siatka Kafelek')
+                    bl = {}
+                    for bid, b in list((t.get('blocks') or {}).items())[:120]:
+                        if not re.match(r'^[A-Za-z0-9_.-]{1,64}$', str(bid)):
+                            continue
+                        x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
+                        if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 400:
+                            raise ValueError('kafelek %s poza siatką' % bid)
+                        bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
+                    bo[dev] = {'native': False, 'cols': cols, 'blocks': bl, 'hide': [str(h)[:64] for h in (t.get('hide') or [])][:120]}
+            if bo:
+                out['bento'] = bo
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 

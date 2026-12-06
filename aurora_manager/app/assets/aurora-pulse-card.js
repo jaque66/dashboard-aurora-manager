@@ -1969,6 +1969,14 @@ ${MD_VARS_CSS}
 #edph .edr { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.07); } #edph .edr b { flex: 1; } #edph .edr.off b { opacity: .4; text-decoration: line-through; }
 #edph .edr button { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.07); } #edph .edr button:disabled { opacity: .3; }
 #root.ed:not(.tb) #scroll { padding-top: 330px !important; }
+/* swobodny uklad Kafelek */
+#root.bn #bento:has(.bn-free) { overflow-y: auto; scrollbar-width: none; display: block; }
+.bn-free { display: grid; grid-template-columns: repeat(var(--vc, 24), minmax(0, 1fr)); grid-auto-rows: 20px; gap: 12px; align-content: start; }
+.bn-free > .bnb { min-width: 0; min-height: 0; display: flex; flex-direction: column; } .bn-free > .bnb > * { flex: 1; min-height: 0; } .bn-free > .bnb > .bn-k { height: auto; }
+.bn-free .bn-chips-k { display: flex; align-items: center; overflow: hidden; } .bn-free .bn-chips-k .bn-chips { width: 100%; }
+.bn-free .bn-c { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; } .bn-free > .bnb > .bn-side { min-height: 0; overflow: hidden; }
+.bn-free > .edf { z-index: 50; }
+#root.bed #bnav, #root.bed #dock { display: none !important; } #root.bed #bento { padding-bottom: 140px; }
 /* swobodny uklad widokow */
 #vw .vb.vfree { display: grid !important; grid-template-columns: repeat(var(--vc, 24), minmax(0, 1fr)); grid-auto-rows: 20px; gap: 12px; align-items: stretch; align-content: start; }
 #vw .vb.vfree > * { min-width: 0; min-height: 0; margin: 0 !important; max-width: none !important; flex: none !important; overflow: auto; scrollbar-width: none; }
@@ -2133,7 +2141,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pKiosk() { try { return localStorage.getItem('pulse_hdr') !== '1'; } catch (e) { return true; } }   /* domyslnie belka HA ukryta; ustawienie 'pulse_hdr=1' ja przywraca */
   _pStart() {
-    if (!this._edKey) { this._edKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._ed || this._ved || !this.isConnected || this.offsetParent === null) return; const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if (this._pDev() !== 'desktop') return; if (this._vw) this._pVEdOpen(); else this._pEdOpen(); }; window.addEventListener('keydown', this._edKey); }
+    if (!this._edKey) { this._edKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._ed || this._ved || this._bed || !this.isConnected || this.offsetParent === null) return; const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if (this._pDev() !== 'desktop') return; if (this._vw) this._pVEdOpen(); else this._pEdOpen(); }; window.addEventListener('keydown', this._edKey); }
     if (!this._tk) this._tk = setInterval(() => { this._pClock(); if (this._vw && ['klimat', 'pokoj', 'powietrze'].indexOf(this._vw.k) >= 0) this._pVRender(); }, 15000);
     this._vsHide(true);
     if (!document.getElementById('pulse-vs-btn')) { const st = document.createElement('style'); st.id = 'pulse-vs-btn'; st.textContent = '#voice-satellite-ui .vs-start-btn { bottom: 112px !important; right: 16px !important; width: 44px !important; height: 44px !important; opacity: .9; }'; document.head.appendChild(st); }   /* przycisk startu sesji glosowej nie moze zaslaniac doku */
@@ -2188,7 +2196,7 @@ class AuroraPulseCard extends AuroraBase {
   _pLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
   _pLySub() {
     const c = this._hass && this._hass.connection; if (this._lySub || !c || !c.subscribeMessage) return; this._lySub = 1;
-    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
+    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); if (!this._bed && this._pg) { this._pg.bento = null; if (this._hass) this._pRender(); } }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
       .then((u) => { this._lyUn = u; }).catch(() => { this._lySub = 0; }); } catch (e) { this._lySub = 0; }
   }
   _pEdDef(rows) {   /* domyslny swobodny uklad (24 kolumny) - odpowiada klasycznemu ukladowi Pulse */
@@ -2197,7 +2205,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pEdOpen() {
     if (!this._hass || !(this._hass.user || {}).is_admin) { this._pToast('Układ może zmieniać tylko administrator'); return; }
-    if (this._tb && this._pStyle() === 'bento') { this._pToast('Edycja układu działa w układzie Pulse'); return; }
+    if (this._tb && this._pStyle() === 'bento') { this._pBnEdOpen(); return; }
     this._pCloseV(); const dev = this._pDev(), cur = this._pLay(), ids = ['clock', 'weather', 'school', 'now', 'pulse', 'lights', 'rooms'];
     if (!this._tb) { const P = (cur && cur.phone) || {}, ord = (P.order || []).filter((k) => ids.indexOf(k) >= 0); ids.forEach((k) => { if (ord.indexOf(k) < 0) ord.push(k); }); this._ed = {dev: 'phone', order: ord, hide: (P.hide || []).slice(), hist: []}; }
     else {
@@ -2216,7 +2224,7 @@ class AuroraPulseCard extends AuroraBase {
   _pEdSave(clear) {
     const E = this._ed; if (!E) return; const k = E.dev === 'phone' ? 'phone' : E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2});
     if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
-    const val = ['tablet', 'desktop', 'phone', 'views'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pEdClose(); this._pToast(clear ? 'Przywrócono układ klasyczny' : 'Układ zapisany – widać go na wszystkich ekranach'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
   }
@@ -2325,7 +2333,7 @@ class AuroraPulseCard extends AuroraBase {
       const cur = this._pVLayGet(k, a, dev), bl = {};
       if (cur && cur.blocks) Object.keys(cur.blocks).forEach((id) => { bl[id] = Object.assign({}, cur.blocks[id]); });
       const vr = vb.getBoundingClientRect(), cs = getComputedStyle(vb), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, cp = (vr.width - pl - pr + 12) / 24, rp = 32;
-      B.forEach((b) => { if (bl[b.id]) return; const r = b.el.getBoundingClientRect(); const x = cur ? 0 : Math.max(0, Math.min(22, Math.round((r.left - vr.left - pl) / cp))), w = cur ? 24 : Math.max(2, Math.min(24 - x, Math.round((r.width + 12) / cp))), h = Math.max(2, Math.ceil((r.height + 12) / rp)), y = cur ? 0 : Math.max(0, Math.round((r.top - vr.top - pt + vb.scrollTop) / rp)); bl[b.id] = {x, y, w, h}; });
+      B.forEach((b) => { if (bl[b.id]) return; const r = b.el.getBoundingClientRect(); const x = cur ? 0 : Math.max(0, Math.min(22, Math.round((r.left - vr.left - pl) / cp))), xe = cur ? 24 : Math.min(24, Math.round((r.right - vr.left - pl + 12) / cp)), h = Math.max(2, Math.ceil((r.height + 12) / rp)), y = cur ? 0 : Math.max(0, Math.round((r.top - vr.top - pt + vb.scrollTop) / rp)); bl[b.id] = {x, y, w: Math.max(2, xe - x), h}; });
       /* zaokraglenia moga dac nakladanie - przesuwamy w dol */
       const ids = Object.keys(bl).sort((i, j) => bl[i].y - bl[j].y || bl[i].x - bl[j].x), put = [];
       ids.forEach((id) => { const b = bl[id]; let hit = true; while (hit) { hit = put.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); if (hit) b.y++; } put.push(b); });
@@ -2378,9 +2386,68 @@ class AuroraPulseCard extends AuroraBase {
     const ent = Object.assign({}, v.views[key] || {}); if (clear) delete ent[dk]; else ent[dk] = dk === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
     if (Object.keys(ent).length) v.views[key] = ent; else delete v.views[key]; if (!Object.keys(v.views).length) delete v.views;
     if (E.a && !E.own && !clear && v.views && v.views[E.k + ':' + E.a] && v.views[E.k + ':' + E.a][dk]) { const o = Object.assign({}, v.views[E.k + ':' + E.a]); delete o[dk]; if (Object.keys(o).length) v.views[E.k + ':' + E.a] = o; else delete v.views[E.k + ':' + E.a]; }   /* wspolny uklad pokoi: usuwamy wlasny uklad tego pokoju */
-    const val = ['tablet', 'desktop', 'phone', 'views'].some((x) => v[x]) ? v : null;
+    const val = ['tablet', 'desktop', 'phone', 'views', 'bento'].some((x) => v[x]) ? v : null;
     this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pVEdClose(); this._pToast(clear ? 'Przywrócono domyślny układ widoku' : 'Układ widoku zapisany'); })
       .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
+  }
+  /* ===== Aurora 4: swobodny uklad ekranu glownego w trybie Kafelki (zapis: bento: {tablet, desktop}) ===== */
+  _pBnLay() {
+    if (this._bed) return {cols: this._bed.cols, blocks: this._bed.blocks, hide: this._bed.hide};
+    const B = this._lyOv && this._lyOv.bento; if (!B) return null; const d = this._pDev(); if (d === 'phone') return null; return (d === 'desktop' && B.desktop) || B.tablet || null;
+  }
+  _pBnEdOpen() {
+    const sr = this.shadowRoot, bn = sr.getElementById('bento'); if (!bn) return; this._pCloseV();
+    const dev = this._pDev(), cur = (this._lyOv && this._lyOv.bento && ((dev === 'desktop' && this._lyOv.bento.desktop) || this._lyOv.bento.tablet)) || null, bl = {}, names = {};
+    const NM = {wx: 'Pogoda', sk: 'Szkoła', vac: 'Odkurzacz', cv: 'Zasłony i bramy', en: 'Energia', info: 'Pasek informacji', clock: 'Zegar', teraz: 'Teraz'};
+    if (cur && cur.blocks) Object.keys(cur.blocks).forEach((id) => { bl[id] = Object.assign({}, cur.blocks[id]); });
+    /* pomiar obecnego wygladu (uklad domyslny Kafelek) -> siatka 24 kolumn, wiersze 20 px + 12 px odstepu */
+    const br = bn.getBoundingClientRect(), cs = getComputedStyle(bn), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, cp = (br.width - pl - pr + 12) / 24, rp = 32, g = bn.querySelector('.bn-g'), gs = g ? g.scrollTop : 0;
+    const meas = (id, el, inG) => { if (!el || bl[id]) return; const r = el.getBoundingClientRect(); if (!r.width) return; const oy = inG ? gs : 0, x = Math.max(0, Math.min(22, Math.round((r.left - br.left - pl) / cp))), xe = Math.min(24, Math.round((r.right - br.left - pl + 12) / cp)), y = Math.max(0, Math.round((r.top - br.top - pt + oy) / rp)), ye = Math.round((r.bottom - br.top - pt + oy + 12) / rp); bl[id] = {x, y, w: Math.max(2, xe - x), h: Math.max(2, ye - y)}; };   /* krawedzie zaokraglane osobno - sasiednie kafelki stykaja sie bez przerw */
+    if (!cur) { meas('info', bn.querySelector('.bn-chips'), false); meas('clock', bn.querySelector('.bn-c'), false); meas('teraz', bn.querySelector('.bn-side'), false);
+      const seen = {}; bn.querySelectorAll('.bn-g > .bn-k').forEach((el) => { const m = /bn-k ([a-z0-9]+)/.exec(el.className), r = el.dataset.r; let id = m ? m[1] : 'k'; if (id === 'rm' && r) id = 'rm-' + r; if (seen[id]) { seen[id]++; id += '-' + seen[id]; } else seen[id] = 1; meas(id, el, true); }); }
+    const ids = Object.keys(bl).sort((i, j) => bl[i].y - bl[j].y || bl[i].x - bl[j].x), put = []; ids.forEach((id) => { const b = bl[id]; let hit = true; while (hit) { hit = put.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h); if (hit) b.y++; } put.push(b); });
+    this._bed = {dev, cols: 24, blocks: bl, hide: ((cur && cur.hide) || []).slice(), hist: [], names, NM};
+    this._bed.orig = JSON.stringify([bl, this._bed.hide]); sr.getElementById('root').classList.add('bed'); this._bedF = true; this._pg.bento = null; this._pRender();
+  }
+  _pBnName(id) { const E = this._bed, it = (this._bnItems || []).find((x) => x.id === id); if (E.NM[id.replace(/-\d+$/, '')]) return E.NM[id.replace(/-\d+$/, '')]; if (/^rm-/.test(id) && it) { const m = /<small><i class="dot"><\/i>([^<]*)<\/small>/.exec(it.h); return 'Pokój: ' + (m ? m[1].charAt(0) + m[1].slice(1).toLowerCase() : id.slice(3)); } return id; }
+  _pBnEdFits(id, x, y, w, h) { const E = this._bed; if (x < 0 || y < 0 || x + w > E.cols || y + h > 400) return false; return !Object.keys(E.blocks).some((j) => { if (j === id || E.hide.indexOf(j) >= 0) return false; const b = E.blocks[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
+  _pBnEdDraw() {
+    const E = this._bed, sr = this.shadowRoot, root = sr.getElementById('root'), box = sr.querySelector('#bento .bn-free'); if (!E || !box) return;
+    sr.querySelectorAll('#bento .edf, #edbar').forEach((x) => x.remove()); (this._bnItems || []).forEach((x) => { if (!E.blocks[x.id]) { let y = 0; Object.keys(E.blocks).forEach((j) => { y = Math.max(y, E.blocks[j].y + E.blocks[j].h); }); E.blocks[x.id] = {x: 0, y, w: 6, h: 8}; } });
+    const DV = {tablet: 'tablet', desktop: 'komputer'}, dirty = JSON.stringify([E.blocks, E.hide]) !== E.orig, hid = (this._bnItems || []).map((x) => x.id).filter((id) => E.hide.indexOf(id) >= 0);
+    const bar = document.createElement('div'); bar.id = 'edbar';
+    bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:pencil-ruler"></ha-icon><b>Kafelki · ${DV[E.dev] || E.dev}</b><small>przeciągnij kafelek, rozmiar narożnikiem</small></div>${hid.length ? `<div class="edh">${hid.map((id) => `<button data-bed="show" data-k="${esc(id)}"><ha-icon icon="mdi:plus"></ha-icon>${esc(this._pBnName(id))}</button>`).join('')}</div>` : ''}<div class="edb"><button data-bed="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button><button data-bed="def"><ha-icon icon="mdi:backup-restore"></ha-icon>Domyślny</button><button data-bed="cancel">Anuluj</button><button class="pri" data-bed="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
+    root.appendChild(bar); bar.onclick = (ev) => this._pBnEdAct(ev);
+    (this._bnItems || []).forEach((x) => { if (E.hide.indexOf(x.id) >= 0) return; const p = E.blocks[x.id], f = document.createElement('div'); f.className = 'edf'; f.dataset.k = x.id;
+      f.style.gridColumn = (p.x + 1) + ' / span ' + p.w; f.style.gridRow = (p.y + 1) + ' / span ' + p.h;
+      f.innerHTML = `<span class="edn">${esc(this._pBnName(x.id))}<small>${p.w}×${p.h}</small></span><button class="edx" data-bed="hide" data-k="${esc(x.id)}" aria-label="Ukryj"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button><i class="edz"></i>`;
+      box.appendChild(f); f.addEventListener('pointerdown', (ev) => this._pBnEdDown(ev, x.id, box)); f.querySelector('.edx').onclick = (ev) => { ev.stopPropagation(); this._pBnEdAct(ev); }; });
+  }
+  _pBnEdDown(ev, id, box) {
+    if (ev.target.closest('.edx')) return; ev.preventDefault(); const E = this._bed, r = box.getBoundingClientRect(), cp = (r.width + 12) / E.cols, rp = 32;
+    const b0 = Object.assign({}, E.blocks[id]), rz = !!ev.target.closest('.edz'), x0 = ev.clientX, y0 = ev.clientY, f = ev.currentTarget, el = box.querySelector('[data-bk="' + id + '"]'); let moved = false; try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } f.classList.add('drag');
+    const mv = (e) => { const dx = Math.round((e.clientX - x0) / cp), dy = Math.round((e.clientY - y0) / rp), b = E.blocks[id], n = rz ? {x: b0.x, y: b0.y, w: Math.max(2, b0.w + dx), h: Math.max(2, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h};
+      if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && this._pBnEdFits(id, n.x, n.y, n.w, n.h)) { if (!moved) { E.blocks[id] = b0; E.hist.push(JSON.stringify([E.blocks, E.hide])); moved = true; } E.blocks[id] = n; const gc = (n.x + 1) + ' / span ' + n.w, gr = (n.y + 1) + ' / span ' + n.h; f.style.gridColumn = gc; f.style.gridRow = gr; if (el) { el.style.gridColumn = gc; el.style.gridRow = gr; } const sm = f.querySelector('.edn small'); if (sm) sm.textContent = n.w + '×' + n.h; } };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) { this._bedF = true; this._pg.bento = null; this._pRender(); } };
+    f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  }
+  _pBnEdClose() { const sr = this.shadowRoot; this._bed = null; sr.querySelectorAll('#bento .edf, #edbar').forEach((x) => x.remove()); sr.getElementById('root').classList.remove('bed'); this._pg.bento = null; this._pRender(); }
+  _pBnEdAct(ev) {
+    const b = ev.target.closest('[data-bed]'); if (!b || b.disabled) return; const E = this._bed, a = b.dataset.bed, k = b.dataset.k; if (!E) return;
+    if (a === 'cancel') { this._pBnEdClose(); return; }
+    if (a === 'save' || a === 'def') {
+      if (a === 'def' && !this._bedCf) { this._bedCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._bedCf = 0; if (this._bed) this._pBnEdDraw(); }, 3000); return; } this._bedCf = 0;
+      const v = Object.assign({}, this._lyOv || {}, {v: 2}), bt = Object.assign({}, v.bento || {}); if (a === 'def') delete bt[E.dev]; else bt[E.dev] = {native: false, cols: E.cols, blocks: E.blocks, hide: E.hide};
+      if (Object.keys(bt).length) v.bento = bt; else delete v.bento; const val = ['tablet', 'desktop', 'phone', 'views', 'bento'].some((x) => v[x]) ? v : null;
+      this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pBnEdClose(); this._pToast(a === 'def' ? 'Przywrócono domyślne Kafelki' : 'Układ Kafelek zapisany'); }).catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
+      return;
+    }
+    if (a === 'undo') { const h = E.hist.pop(); if (h) { const x = JSON.parse(h); E.blocks = x[0]; E.hide = x[1]; } }
+    else { E.hist.push(JSON.stringify([E.blocks, E.hide]));
+      if (a === 'hide') E.hide.push(k);
+      else if (a === 'show') { E.hide = E.hide.filter((x) => x !== k); const bb = E.blocks[k]; if (bb && !this._pBnEdFits(k, bb.x, bb.y, bb.w, bb.h)) { let y = 0; Object.keys(E.blocks).forEach((j) => { if (j !== k && E.hide.indexOf(j) < 0) y = Math.max(y, E.blocks[j].y + E.blocks[j].h); }); E.blocks[k] = {x: 0, y, w: bb.w, h: bb.h}; } }
+    }
+    this._bedF = true; this._pg.bento = null; this._pRender();
   }
   _pNav() { return (this._config && this._config.nav) || {}; }
   _pDockIds() { const nv = this._pNav(), tb = this._tb; const L = tb ? (nv.tdock || ['rooms', 'szkola', 'klimat', 'multimedia', 'radio', 'events', 'pogoda', 'powietrze', 'historia']) : (nv.dock || ['lights', 'events']).slice(0, 3); return L.map((x) => x === 'events' ? 'kalendarz' : x); }
@@ -2762,7 +2829,17 @@ class AuroraPulseCard extends AuroraBase {
     const list = hot.slice(0, 24), sev = hot.length;   /* Teraz: tylko ostrzezenia (zolte) i alarmy (czerwone) */
     const fuH = (PC.fuel || []).map(([nm, dd, jj]) => { const pd = this._n(dd), pj = this._n(jj); if (pd === null) return ''; const df = pj === null ? 0 : pd - pj; return `<div><small>${esc(nm)}</small><b>${pd.toFixed(2).replace('.', ',')}<em> zł</em></b><i class="${df > 0.004 ? 'up' : df < -0.004 ? 'dn' : ''}">${df > 0.004 ? '▲ ' + df.toFixed(2).replace('.', ',') : df < -0.004 ? '▼ ' + Math.abs(df).toFixed(2).replace('.', ',') : 'bez zmian'}</i></div>`; }).join('');   /* paliwa pod kolumna Teraz */
     const side = `<div class="bn-side"><div class="bn-sh"><b>Teraz</b><small>${alOn ? 'ALARM: ' + esc(this._alarmSrc()) : sev ? sev + (sev === 1 ? ' ostrzeżenie' : sev < 5 ? ' ostrzeżenia' : ' ostrzeżeń') : 'brak alarmów i ostrzeżeń'}</small></div>${alOn ? '<button class="bn-big" data-a="alarmoff">WYŁĄCZ ALARM</button>' : sev ? '<button class="bn-big" data-a="status" data-k="">POKAŻ SZCZEGÓŁY</button>' : ''}<div class="bn-sl">${list.map((c) => `<button class="${c.sev >= 1 ? 'w' : ''}" data-a="go" data-go="${esc(c.go || 'status')}"${c.k ? ` data-k="${esc(c.k)}"` : ''}><i style="background:${c.col || '#67e8f9'}"></i><span>${esc(c.t)}</span><small>${esc(c.sub || '')}</small></button>`).join('') || '<div class="bn-em">Spokojnie – nic nie wymaga uwagi.</div>'}</div>${fuH ? `<div class="bn-fu">${fuH}</div>` : ''}</div>`;
-    if (this._pSet('bento', `<div class="bn-hr">${chipsH}${head}</div><div class="bn-m"><div class="bn-g">${K.join('')}</div>${side}</div>`)) requestAnimationFrame(() => this._pBnMq());
+    const BL = this._pBnLay();
+    if (BL) {   /* swobodny uklad Kafelek (Aurora 4): kazdy kafelek, pasek informacji, zegar i Teraz to osobny blok siatki 24 kolumn */
+      if (this._bed && !this._bedF && this.shadowRoot.querySelector('#bento .edf')) return;   /* edycja: tresc zamrozona */
+      this._bedF = false; const seen = {}, blk = (id, h) => { const p = (BL.blocks || {})[id], hid = (BL.hide || []).indexOf(id) >= 0; return {id, h, p, hid}; }, items = [];
+      K.forEach((h) => { const m = /class="bn-k ([a-z0-9]+)/.exec(h), r = /data-r="([^"]+)"/.exec(h); let id = m ? m[1] : 'k'; if (id === 'rm' && r) id = 'rm-' + r[1]; if (seen[id]) { seen[id]++; id += '-' + seen[id]; } else seen[id] = 1; items.push(blk(id, h)); });
+      items.push(blk('info', `<div class="bn-chips-k">${chipsH}</div>`), blk('clock', head), blk('teraz', side));
+      let my = 0; items.forEach((x) => { if (x.p && !x.hid) my = Math.max(my, x.p.y + x.p.h); });
+      const html = items.filter((x) => !x.hid).map((x) => { let st; if (x.p) st = `grid-column:${x.p.x + 1} / span ${x.p.w};grid-row:${x.p.y + 1} / span ${x.p.h}`; else { st = `grid-column:1 / -1;grid-row:${my + 1} / span 8`; my += 8; } return `<div class="bnb" data-bk="${x.id}" style="${st}">${x.h}</div>`; }).join('');
+      this._bnItems = items;
+      if (this._pSet('bento', `<div class="bn-free" style="--vc:${BL.cols || 24}">${html}</div>`)) { requestAnimationFrame(() => this._pBnMq()); if (this._bed) this._pBnEdDraw(); }
+    } else if (this._pSet('bento', `<div class="bn-hr">${chipsH}${head}</div><div class="bn-m"><div class="bn-g">${K.join('')}</div>${side}</div>`)) requestAnimationFrame(() => this._pBnMq());
     if (!this._bnMqT) { this._bnMqT = setInterval(() => this._pBnMq(), 5000); window.addEventListener('resize', () => this._pBnMq()); }
     this._pClock();
     /* --- dolny pasek nawigacji --- */
