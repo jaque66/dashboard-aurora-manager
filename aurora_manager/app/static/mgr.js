@@ -33,10 +33,11 @@ async function showList() {
   app.innerHTML = `<h1>Dashboardy Aurora Pulse</h1><div class="sub">Tu tworzysz i poprawiasz dashboardy Aurora Pulse. Każdy ma własne pokoje, ekran główny, dock, menu „Więcej” i motyw.</div>
     <div class="row" style="margin:14px 0"><button id="new">+ Nowy dashboard</button></div>
     <div class="grid">${LIST.map((r) => `<div class="card"><h3>${esc(r.name)}</h3><div class="sub">/${esc(r.path)} · ${r.rooms} pomieszczeń · motyw: ${esc((THEMES[r.theme] || [r.theme])[0])}${r.legacy ? ' · <span class="warn">z kreatora 2.x</span>' : ''}</div>
-      <div class="row" style="margin-top:10px"><button class="s" data-edit="${esc(r.id)}">Konfiguruj</button><a class="btn g s" href="/${esc(r.path)}/home" target="_top">Otwórz</a><button class="s d" data-del="${esc(r.id)}">Usuń</button></div></div>`).join('') || '<div class="card sub">Nie masz jeszcze dashboardów. Kliknij „Nowy dashboard”.</div>'}</div>
+      <div class="row" style="margin-top:10px"><button class="s" data-edit="${esc(r.id)}">Konfiguruj</button><button class="s g" data-lay="${esc(r.id)}">Układ</button><a class="btn g s" href="/${esc(r.path)}/home" target="_top">Otwórz</a><button class="s d" data-del="${esc(r.id)}">Usuń</button></div></div>`).join('') || '<div class="card sub">Nie masz jeszcze dashboardów. Kliknij „Nowy dashboard”.</div>'}</div>
     <h2>Karty Aurory w Home Assistant</h2><div class="card" id="cardsbox"><span class="sub">Sprawdzanie…</span></div>`;
   $('#new').onclick = () => startNew();
   $$('[data-edit]').forEach((b) => b.onclick = () => startEdit(b.dataset.edit));
+  $$('[data-lay]').forEach((b) => b.onclick = () => showLayout(LIST.find((x) => x.id === b.dataset.lay)));
   $$('[data-del]').forEach((b) => b.onclick = async () => { const r = LIST.find((x) => x.id === b.dataset.del); if (!confirm('Usunąć dashboard „' + r.name + '” z Home Assistanta i z Managera?')) return; try { await api('api/dashboards/' + encodeURIComponent(r.id) + '?ha=1', {method: 'DELETE', body: {}}); toast('Usunięto.'); showList(); } catch (e) { toast('Błąd: ' + e.message); } });
   cardsBox();
 }
@@ -357,3 +358,72 @@ function renderGW() {
 }
 
 boot().catch((e) => { $('#app').innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; });
+
+
+/* ===== Aurora 4: swobodny uklad ekranu glownego (ten sam zapis co tryb edycji w karcie; wszystkie ekrany widza zmiane od razu) ===== */
+const LY_IDS = ['clock', 'weather', 'school', 'now', 'pulse', 'lights', 'rooms'];
+const LY_NM = {clock: 'Zegar', weather: 'Pogoda', school: 'Szkoła', now: 'Teraz', pulse: 'Puls domu', lights: 'Światła', rooms: 'Pokoje'};
+const LY_DEV = {tablet: ['Tablet', 'mdi:tablet'], desktop: ['Komputer', 'mdi:monitor'], phone: ['Telefon', 'mdi:cellphone']};
+let LY = null;
+function lyDef(R) {
+  const ch = Math.max(2, Math.round(R * .2)), lh = Math.max(2, Math.round(R * .27)), ph = Math.max(3, R - ch - lh), wh = Math.max(2, Math.round(R * .2)), sh = Math.max(2, Math.round((R - wh) * .45)), nh = Math.max(2, R - wh - sh);
+  return {weather: {x: 0, y: 0, w: 6, h: wh}, school: {x: 0, y: wh, w: 6, h: sh}, now: {x: 0, y: wh + sh, w: 6, h: nh}, clock: {x: 6, y: 0, w: 12, h: ch}, pulse: {x: 6, y: ch, w: 12, h: ph}, lights: {x: 6, y: ch + ph, w: 12, h: lh}, rooms: {x: 18, y: 0, w: 6, h: R}};
+}
+function lyGrid(dev) {   /* siatka 24 kolumn; liczba wierszy z proporcji ekranu (tablet: rozdzielczosc z kreatora, komputer 16:9) */
+  const W = dev === 'desktop' ? 1920 : (LY.rec.w || 1280), H = dev === 'desktop' ? 1080 : (LY.rec.h || 800);
+  return {cols: 24, rows: Math.max(8, Math.min(24, Math.round(24 * (H - 140) / W))), ar: W / H};
+}
+function lyCur(dev) {
+  const V = LY.val || {}, t = V[dev];
+  if (dev === 'phone') { const o = ((t && t.order) || []).filter((k) => LY_IDS.includes(k)); LY_IDS.forEach((k) => { if (!o.includes(k)) o.push(k); }); return {order: o, hide: ((t && t.hide) || []).slice()}; }
+  const g = lyGrid(dev); if (t && t.blocks) { const B = JSON.parse(JSON.stringify(t.blocks)); LY_IDS.forEach((k) => { if (!B[k]) B[k] = lyDef(t.rows || g.rows)[k]; }); return {native: false, cols: t.cols || 24, rows: t.rows || g.rows, blocks: B, hide: (t.hide || []).slice(), own: true}; }
+  return {native: false, cols: g.cols, rows: g.rows, blocks: lyDef(g.rows), hide: [], own: false};
+}
+async function showLayout(rec) {
+  const app = $('#app'); app.innerHTML = '<div class="card">Wczytywanie układu…</div>';
+  let v = null; try { v = (await api('api/layout?path=' + encodeURIComponent(rec.path))).value; } catch (e) { app.innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; return; }
+  LY = {rec, val: v, dev: 'tablet', hist: [], dirty: false}; LY.cur = {tablet: lyCur('tablet'), desktop: lyCur('desktop'), phone: lyCur('phone')}; lyRender();
+}
+function lySnap() { LY.hist.push(JSON.stringify(LY.cur)); if (LY.hist.length > 60) LY.hist.shift(); LY.dirty = true; }
+function lyFits(T, k, x, y, w, h) { if (x < 0 || y < 0 || x + w > T.cols || y + h > T.rows) return false; return !Object.keys(T.blocks).some((j) => { if (j === k || T.hide.includes(j)) return false; const b = T.blocks[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
+function lyRender() {
+  const app = $('#app'), dev = LY.dev, T = LY.cur[dev], V = LY.val || {};
+  const tabs = Object.keys(LY_DEV).map((d) => `<button class="s ${d === dev ? '' : 'g'}" data-ldev="${d}">${LY_DEV[d][0]}${V[d] ? ' ●' : ''}</button>`).join('');
+  let body = '';
+  if (dev === 'phone') body = `<div class="card lyp">${T.order.filter((k) => k !== 'weather').map((k, i, a) => `<div class="lyr${T.hide.includes(k) ? ' off' : ''}"><b>${LY_NM[k]}</b><button class="s g" data-lup="${k}"${i ? '' : ' disabled'}>↑</button><button class="s g" data-ldn="${k}"${i < a.length - 1 ? '' : ' disabled'}>↓</button><button class="s g" data-leye="${k}">${T.hide.includes(k) ? 'Pokaż' : 'Ukryj'}</button></div>`).join('')}<div class="sub" style="margin-top:8px">Pogoda na telefonie jest częścią kafelka zegara.</div></div>`;
+  else { const g = lyGrid(dev), hid = LY_IDS.filter((k) => T.hide.includes(k));
+    body = `${hid.length ? `<div class="row" style="margin:0 0 10px;flex-wrap:wrap;gap:6px"><span class="sub">Ukryte:</span>${hid.map((k) => `<button class="s g" data-lshow="${k}">+ ${LY_NM[k]}</button>`).join('')}</div>` : ''}
+      <div class="lyc" id="lyc" style="--c:${T.cols};--r:${T.rows};aspect-ratio:${g.ar.toFixed(3)}"><div class="lyg">${'<i></i>'.repeat(T.cols * T.rows)}</div>${LY_IDS.filter((k) => !T.hide.includes(k)).map((k) => { const b = T.blocks[k]; return `<div class="lyb" data-k="${k}" style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}"><b>${LY_NM[k]}</b><small>${b.w}×${b.h}</small><button class="lyx" data-lhide="${k}" title="Ukryj">×</button><i class="lyz"></i></div>`; }).join('')}</div>
+      <div class="sub" style="margin-top:8px">Przeciągnij blok, by go przesunąć; narożnikiem zmienisz rozmiar. Siatka ${T.cols}×${T.rows}${dev === 'desktop' ? ' (ekran 16:9). Bez własnego układu komputer używa układu tabletu.' : ' (proporcje ekranu z kreatora).'}</div>`; }
+  app.innerHTML = `<h1>Układ ekranu głównego · ${esc(LY.rec.name)}</h1><div class="sub">Ten sam układ zmienisz też w samym dashboardzie (Ustawienia → Edytuj układ, na komputerze klawisz E). Zapis widać od razu na wszystkich ekranach.</div>
+    <div class="row" style="margin:14px 0;flex-wrap:wrap;gap:6px">${tabs}</div>${body}
+    <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px"><button class="g" id="lback">← Wróć</button><button class="g" id="lundo"${LY.hist.length ? '' : ' disabled'}>Cofnij</button>${dev === 'phone' ? '' : '<button class="g" id="ldef">Siatka domyślna</button>'}<button class="g" id="lcls">Klasyczny dla: ${LY_DEV[dev][0].toLowerCase()}</button><button id="lsave"${LY.dirty ? '' : ' disabled'}>Zapisz układ</button></div>`;
+  $$('[data-ldev]').forEach((b) => b.onclick = () => { LY.dev = b.dataset.ldev; lyRender(); });
+  $('#lback').onclick = () => { if (LY.dirty && !confirm('Wyjść bez zapisu zmian układu?')) return; showList(); };
+  $('#lundo').onclick = () => { const h = LY.hist.pop(); if (h) { LY.cur = JSON.parse(h); lyRender(); } };
+  if ($('#ldef')) $('#ldef').onclick = () => { lySnap(); T.blocks = lyDef(T.rows); T.hide = []; T.own = true; lyRender(); };
+  $('#lcls').onclick = () => { lySnap(); LY.cur[dev] = dev === 'phone' ? {order: LY_IDS.slice(), hide: [], clear: true} : {native: false, cols: 24, rows: lyGrid(dev).rows, blocks: lyDef(lyGrid(dev).rows), hide: [], clear: true}; toast('Po zapisie ' + LY_DEV[dev][0].toLowerCase() + ' wróci do układu z kreatora.'); lyRender(); };
+  $('#lsave').onclick = async () => {
+    const out = Object.assign({}, LY.val || {});
+    Object.keys(LY_DEV).forEach((d) => { const c = LY.cur[d]; if (c.clear) { delete out[d]; return; } if (d === 'phone') { if (out.phone || c.touched) out.phone = {order: c.order, hide: c.hide}; return; } if (c.own) out[d] = {native: false, cols: c.cols, rows: c.rows, blocks: c.blocks, hide: c.hide}; });
+    try { const r = await api('api/layout', {body: {path: LY.rec.path, value: out}}); LY.val = r.value; LY.dirty = false; LY.hist = []; LY.cur = {tablet: lyCur('tablet'), desktop: lyCur('desktop'), phone: lyCur('phone')}; toast('Układ zapisany – ekrany już go pokazują.'); lyRender(); } catch (e) { toast('Błąd: ' + e.message); }
+  };
+  if (dev === 'phone') {
+    const mv = (k, d) => { const vis = T.order.filter((x) => x !== 'weather'), i = vis.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= vis.length) return; lySnap(); T.touched = true; vis.splice(i, 1); vis.splice(j, 0, k); T.order = vis.concat('weather'); lyRender(); };   /* pogoda nie jest na liscie (na telefonie jest w kafelku zegara) */
+    $$('[data-lup]').forEach((b) => b.onclick = () => mv(b.dataset.lup, -1)); $$('[data-ldn]').forEach((b) => b.onclick = () => mv(b.dataset.ldn, 1));
+    $$('[data-leye]').forEach((b) => b.onclick = () => { lySnap(); T.touched = true; const k = b.dataset.leye; T.hide = T.hide.includes(k) ? T.hide.filter((x) => x !== k) : T.hide.concat(k); lyRender(); });
+    return;
+  }
+  $$('[data-lhide]').forEach((b) => { b.onpointerdown = (e) => e.stopPropagation(); b.onclick = () => { lySnap(); T.own = true; T.hide.push(b.dataset.lhide); lyRender(); }; });
+  $$('[data-lshow]').forEach((b) => b.onclick = () => { const k = b.dataset.lshow, bb = T.blocks[k]; lySnap(); T.own = true; T.hide = T.hide.filter((x) => x !== k);
+    if (!lyFits(T, k, bb.x, bb.y, bb.w, bb.h)) { let ok = false; for (let h = bb.h; h >= 2 && !ok; h--) for (let w = bb.w; w >= 2 && !ok; w--) for (let y = 0; y + h <= T.rows && !ok; y++) for (let x = 0; x + w <= T.cols && !ok; x++) if (lyFits(T, k, x, y, w, h)) { T.blocks[k] = {x, y, w, h}; ok = true; } if (!ok) { T.hide.push(k); toast('Brak miejsca – zmniejsz inne bloki.'); } }
+    lyRender(); });
+  const C = $('#lyc');
+  $$('.lyb', C).forEach((f) => f.onpointerdown = (ev) => {
+    ev.preventDefault(); const k = f.dataset.k, r = C.getBoundingClientRect(), cw = r.width / T.cols, rh = r.height / T.rows, b0 = Object.assign({}, T.blocks[k]), rz = !!ev.target.closest('.lyz'), x0 = ev.clientX, y0 = ev.clientY; let moved = false;
+    try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } f.classList.add('drag');
+    f.onpointermove = (e) => { const dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / rh), b = T.blocks[k], n = rz ? {x: b0.x, y: b0.y, w: Math.max(2, b0.w + dx), h: Math.max(2, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h};
+      if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && lyFits(T, k, n.x, n.y, n.w, n.h)) { if (!moved) { T.blocks[k] = b0; lySnap(); moved = true; T.own = true; } T.blocks[k] = n; f.style.gridColumn = (n.x + 1) + ' / span ' + n.w; f.style.gridRow = (n.y + 1) + ' / span ' + n.h; f.querySelector('small').textContent = n.w + '×' + n.h; } };
+    f.onpointerup = f.onpointercancel = () => { f.onpointermove = null; f.classList.remove('drag'); if (moved) lyRender(); };
+  });
+}

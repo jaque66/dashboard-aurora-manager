@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.0.0 – 2026-12-06
+
+**PL**
+- **Swobodny układ ekranu głównego** (etap 1 edytora dashboardów): bloki Aurory (zegar, pogoda, szkoła, Teraz, puls domu, światła, pokoje) przeciągasz w dowolne miejsce siatki 24 kolumn i zmieniasz im rozmiar narożnikiem; przyciąganie do siatki, bloki nie nachodzą na siebie, ukrywanie i przywracanie bloków, cofanie, „Siatka domyślna” i powrót do układu klasycznego.
+- **Osobne układy dla tabletu, komputera i telefonu** (na telefonie kolejność i widoczność bloków).
+- **Edycja w dwóch miejscach**: w samym dashboardzie (Ustawienia → Edytuj układ ekranu głównego, na komputerze klawisz E; tylko administrator) oraz w Managerze (przycisk „Układ” przy dashboardzie).
+- **Zmiany na żywo**: układ zapisuje się w Home Assistant, a wszystkie otwarte ekrany przestawiają się w ciągu sekundy, bez przeładowania.
+- Bez zapisanego układu dashboard wygląda jak dotąd.
+
+**EN**
+- **Free layout of the main screen** (stage 1 of the dashboard editor): drag Aurora blocks (clock, weather, school, Now, house pulse, lights, rooms) anywhere on a 24-column grid and resize them by the corner; snapping, no overlaps, hide/restore blocks, undo, “Default grid” and back to the classic layout.
+- **Separate layouts for tablet, desktop and phone** (on phones: order and visibility of blocks).
+- **Edit in two places**: in the dashboard itself (Settings → Edit main screen layout, key E on a desktop; admins only) and in the Manager (“Layout” button next to a dashboard).
+- **Live changes**: the layout is stored in Home Assistant and every open screen rearranges within a second, without reloading.
+- Without a saved layout the dashboard looks as before.
+
 ## 3.21.6 – 2026-12-06
 
 **PL**

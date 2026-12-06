@@ -1,4 +1,4 @@
-"""Aurora Manager 3.x (ingress): konfigurator dashboardow Aurora Pulse + kopie zapasowe. Tylko biblioteka standardowa i websockets."""
+"""Aurora Manager 4.x (ingress): konfigurator dashboardow Aurora Pulse + kopie zapasowe. Tylko biblioteka standardowa i websockets."""
 import json, os, sys, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -10,7 +10,7 @@ import mgr
 import guard_setup
 
 STATIC = os.path.join(HERE, 'static')
-UI_VERSION = '3.21.6'
+UI_VERSION = '4.0.0'
 TYPES = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png'}
 
 
@@ -48,6 +48,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, guard_setup.options())
             if p == '/api/guard/devices':
                 return self._send(200, guard_setup.devices())
+            if p == '/api/layout':
+                return self._send(200, mgr.layout_get((q.get('path') or [''])[0]))
             if p.startswith('/api/dashboards/'):
                 return self._send(200, mgr.get(p.rsplit('/', 1)[1]))
             name = 'mgr.html' if p in ('/', '/index.html') else p.lstrip('/')
@@ -73,6 +75,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, mgr.propose(self._body().get('areas') or []))
             if p == '/api/save':
                 return self._send(200, mgr.save(self._body()))
+            if p == '/api/layout':
+                b = self._body(); return self._send(200, mgr.layout_set(b.get('path'), b.get('value')))
             if p == '/api/guard/create':
                 return self._send(200, guard_setup.create(self._body()))
             if p == '/api/guard/remove':

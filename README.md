@@ -46,6 +46,9 @@
 6. **Dock i menu** – do 3 skrótów w dolnym docku telefonu (obok stałych „Dom” i „Więcej”), osobna lista skrótów na pasku bocznym tabletu oraz **zawartość i kolejność menu „Więcej”**. Widoki wyłączonych modułów lub bez wymaganej integracji (np. Vulcan) są wyszarzone z podaniem powodu.
 7. **Zapis** – utworzenie lub aktualizacja dashboardu (adres `/aurora-…`) z widokami **Dom** i **Wygaszacz**. Można go potem w każdej chwili otworzyć ponownie w konfiguratorze i poprawić.
 
+### Swobodny układ ekranu głównego (4.0)
+Bloki ekranu głównego (zegar, pogoda, szkoła, Teraz, puls domu, światła, pokoje) przeciągasz po siatce 24 kolumn i zmieniasz im rozmiar narożnikiem, z przyciąganiem do siatki, ukrywaniem bloków i cofaniem. Osobny układ dla tabletu, komputera i telefonu (na telefonie kolejność i widoczność). Edytujesz w samym dashboardzie (Ustawienia → *Edytuj układ ekranu głównego*, na komputerze klawisz **E**; tylko administrator) albo w Managerze (przycisk **Układ**). Układ zapisuje się w Home Assistant i wszystkie otwarte ekrany przestawiają się od razu.
+
 ### Motywy
 Standardowy (18 zestawów kolorystycznych), Auto (świąteczny od 1 grudnia do 6 stycznia), Świąteczny, Matrix (deszcz znaków), Jarvis (HUD w stylu Iron Mana), Vice City (neonowy zachód słońca), Wiosna (płatki), Lato (słońce i świetliki), Jesień (liście), Zima (śnieg), Kosmos (gwiazdy), Zorza polarna i Głębia (bąbelki). Motyw wybrany w Managerze jest wartością domyślną – każdy użytkownik może zmienić swój w Ustawieniach dashboardu. Wygaszacz dopasowuje zegar i kafelki do motywu; efekty pogody są wspólne.
 
@@ -90,6 +93,9 @@ Urządzenia dodane kreatorem można z tej samej zakładki usunąć (razem z tym,
 5. **Home screen** – which blocks are visible (clock, weather, home pulse, “Now”, school, rooms, lights) and in what order, with a phone preview. On tablets the grid is arranged automatically.
 6. **Dock & menu** – up to 3 shortcuts in the phone dock (next to the fixed “Home” and “More”), a separate shortcut list for the tablet sidebar, and the **content and order of the “More” menu**. Views whose integration is missing (e.g. Vulcan, F1, Radio PL, TV Guide) are greyed out with the reason.
 7. **Save** – creates or updates the dashboard (URL `/aurora-…`) with the **Home** and **Screensaver** views. You can reopen it in the configurator at any time and adjust it.
+
+### Free main-screen layout (4.0)
+Drag the main-screen blocks (clock, weather, school, Now, house pulse, lights, rooms) around a 24-column grid and resize them by the corner, with snapping, hiding blocks and undo. Separate layouts for tablet, desktop and phone (order and visibility on phones). Edit in the dashboard itself (Settings → *Edit main screen layout*, key **E** on a desktop; admins only) or in the Manager (**Layout** button). The layout is stored in Home Assistant and every open screen updates straight away.
 
 ### Themes
 Standard (18 colour schemes), Auto (Christmas from 1 Dec to 6 Jan), Christmas, Matrix (digital rain), Jarvis (Iron-Man-style HUD), Vice City (neon sunset), Spring (petals), Summer (sun and fireflies), Autumn (leaves), Winter (snow), Space (stars), Northern lights and Deep sea (bubbles). The theme chosen in the Manager is the default – every user can change theirs in the dashboard Settings. The screensaver adapts its clock and tiles to the theme; weather effects are shared.

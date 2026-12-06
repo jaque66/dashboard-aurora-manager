@@ -1948,12 +1948,36 @@ ${MD_VARS_CSS}
 #root.tb #dock #orbw { order: 13; margin: 6px 0 0; } #root.tb #dock .tbs { order: 12; }
 /* ===== uklad z konfiguracji (config.layout; kreator Aurora Manager) ===== */
 #root.cl #lc { display: contents !important; }
+/* tryb edycji ukladu (Aurora 4) */
+#root.ed #dock, #root.ed .tbs, #root.ed #orbw { display: none !important; }
+#root.ed #scroll { padding-bottom: 96px !important; }
+#edgrid { display: grid; grid-template-columns: repeat(var(--ec), minmax(0, 1fr)); grid-template-rows: repeat(var(--er), minmax(0, 1fr)); gap: inherit; pointer-events: none; z-index: 40; position: relative; }
+#edgrid i { border-radius: 6px; background: rgba(103,232,249,.045); outline: 1px dashed rgba(103,232,249,.16); }
+.edf { position: relative; z-index: 50; border: 2px solid rgba(103,232,249,.75); border-radius: 20px; background: rgba(8,14,28,.42); touch-action: none; cursor: grab; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.edf.drag { cursor: grabbing; border-color: #ffc24b; background: rgba(8,14,28,.25); }
+.edn { font-weight: 700; font-size: 14px; background: rgba(8,14,28,.8); padding: 6px 10px; border-radius: 10px; } .edn small { margin-left: 8px; opacity: .6; font-weight: 500; }
+.edx { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(8,14,28,.8); --mdc-icon-size: 18px; }
+.edz { position: absolute; right: 4px; bottom: 4px; width: 26px; height: 26px; cursor: nwse-resize; border-right: 4px solid #67e8f9; border-bottom: 4px solid #67e8f9; border-radius: 0 0 14px 0; }
+#edbar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); transform: translateX(-50%); z-index: 200; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; max-width: calc(100% - 24px); padding: 10px 14px; border-radius: 22px; background: linear-gradient(160deg, rgba(20,28,48,.96), rgba(10,14,28,.97)); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+#edbar .edt { display: flex; align-items: center; gap: 8px; } #edbar .edt small { opacity: .6; font-size: 12px; }
+#edbar .edh, #edbar .edb { display: flex; flex-wrap: wrap; gap: 6px; }
+#edbar button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 13px; --mdc-icon-size: 18px; }
+#edbar button:disabled { opacity: .35; } #edbar button.pri { background: #67e8f9; color: #07131f; font-weight: 700; border: 0; }
+#edbar .edh button { border-style: dashed; }
+#edph { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); z-index: 199; padding: 14px; border-radius: 20px; background: linear-gradient(160deg, rgba(20,28,48,.97), rgba(10,14,28,.98)); border: 1px solid rgba(255,255,255,.14); }
+#edph h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; opacity: .6; font-weight: 500; }
+#edph .edr { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.07); } #edph .edr b { flex: 1; } #edph .edr.off b { opacity: .4; text-decoration: line-through; }
+#edph .edr button { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.07); } #edph .edr button:disabled { opacity: .3; }
+#root.ed:not(.tb) #scroll { padding-top: 330px !important; }
+#root.ed:not(.tb) #edbar { left: 12px; right: 12px; transform: none; max-width: none; } #root.ed:not(.tb) #edbar .edt small { display: none; }
 #root.cl .lyb { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #root.cl.tb #scroll { display: grid !important; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)) !important; grid-template-rows: repeat(var(--rows, 8), minmax(0, 1fr)) !important; gap: 12px !important; padding: 16px 18px 16px 8px; overflow: hidden; }
 #root.cl.tb #hero, #root.cl.tb #wxt, #root.cl.tb #schl, #root.cl.tb #pulse, #root.cl.tb .lyb { margin: 0 !important; min-width: 0; min-height: 0; overflow: hidden; }
 #root.cl.tb #hero { display: flex; justify-content: center; align-items: center; } #root.cl.tb #hero .wxo { display: none; }
 #root.cl.tb #wxt { display: flex !important; } #root.cl.tb #wxt .wxo { height: 100%; min-height: 0; margin: 0; }
 #root.cl.tb #pulse { width: auto !important; height: 100% !important; max-width: 100%; aspect-ratio: 1; justify-self: center; align-self: center; }
+#root.cl.tb:not(.nat) #pulse.pcd { overflow: hidden !important; }
+#root.cl.tb:not(.nat) #pulse { width: 100% !important; height: 100% !important; max-width: none; aspect-ratio: auto; justify-self: stretch; align-self: stretch; }   /* swobodny uklad (Aurora 4): puls wypelnia swoje pole, wstega rysuje sie w kole o boku = krotszy wymiar */
 #root.cl .lyb > .sec { padding: 0 22px; margin: 18px 0 8px; flex: none; align-self: stretch !important; width: auto; }   /* align-self:start z ukladu natywnego skracal linie opisu sekcji (np. Pokoje) */
 #root.cl.tb .lyb > .sec { padding: 0; margin: 0 0 8px; }
 #root.cl.tb .lyb .chips, #root.cl.tb .lyb .rooms, #root.cl.tb .lyb .lts { flex: 1; min-height: 0; max-height: none; padding: 0 !important; overflow-y: auto; }
@@ -2094,6 +2118,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pKiosk() { try { return localStorage.getItem('pulse_hdr') !== '1'; } catch (e) { return true; } }   /* domyslnie belka HA ukryta; ustawienie 'pulse_hdr=1' ja przywraca */
   _pStart() {
+    if (!this._edKey) { this._edKey = (e) => { if ((e.key !== 'e' && e.key !== 'E') || e.ctrlKey || e.metaKey || e.altKey || this._ed || this._vw || !this.isConnected || this.offsetParent === null) return; const t = e.composedPath ? e.composedPath()[0] : e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return; if (this._pDev() !== 'desktop') return; this._pEdOpen(); }; window.addEventListener('keydown', this._edKey); }
     if (!this._tk) this._tk = setInterval(() => { this._pClock(); if (this._vw && ['klimat', 'pokoj', 'powietrze'].indexOf(this._vw.k) >= 0) this._pVRender(); }, 15000);
     this._vsHide(true);
     if (!document.getElementById('pulse-vs-btn')) { const st = document.createElement('style'); st.id = 'pulse-vs-btn'; st.textContent = '#voice-satellite-ui .vs-start-btn { bottom: 112px !important; right: 16px !important; width: 44px !important; height: 44px !important; opacity: .9; }'; document.head.appendChild(st); }   /* przycisk startu sesji glosowej nie moze zaslaniac doku */
@@ -2109,7 +2134,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pApplyLayout() {
     /* uklad z konfiguracji (kreator Aurora Manager): config.layout = {tablet: {cols, rows, blocks: {id: {x, y, w, h}}, hide: []}, phone: {order: [], hide: []}} */
-    const L = this._config && this._config.layout, sr = this.shadowRoot, root = sr && sr.getElementById('root'); if (!root) return;
+    const L = this._pLay(), sr = this.shadowRoot, root = sr && sr.getElementById('root'); if (!root) return;
     const nat = !!(L && this._tb && L.tablet && L.tablet.native);   /* tablet: uklad natywny (3 kolumny: pogoda/szkola/teraz | zegar/puls/swiatla | pokoje) z ukrywaniem blokow; telefon i uklad wlasny: siatka/kolejnosc */
     root.classList.toggle('cl', !!L); root.classList.toggle('nat', nat); if (!L) return; const R = (id) => sr.getElementById(id), scr = R('scroll'); if (!scr) return;
     if (!this._lyDom) {
@@ -2129,6 +2154,99 @@ class AuroraPulseCard extends AuroraBase {
       all.forEach((k) => { const el = R(map[k]); if (!el) return; el.style.gridColumn = ''; el.style.gridRow = ''; const i = ord.indexOf(k); el.style.order = i < 0 ? 99 : i + 1; if (k === 'weather' || hide.indexOf(k) >= 0) el.style.setProperty('display', 'none', 'important'); else el.style.removeProperty('display'); });
       const wx = scr.querySelector('#hero .wxo'); if (wx) wx.style.display = hide.indexOf('weather') >= 0 ? 'none' : '';
     }
+    if (this._tb && !nat) requestAnimationFrame(() => { const pu = R('pulse'); if (pu && pu.offsetWidth) pu.style.setProperty('--pcw', pu.offsetWidth + 'px'); });   /* swobodny uklad: tlo pulsu na jego szerokosc od razu po zmianie ukladu */
+  }
+  /* ===== Aurora 4: swobodny uklad ekranu glownego (tryb edycji) =====
+     Uklad zapisany w HA (frontend system_data, klucz aurora_layout:<sciezka dashboardu>) ma pierwszenstwo przed config.layout z Managera;
+     wszystkie ekrany subskrybuja zmiany (frontend/subscribe_system_data), wiec zapis widac od razu. Osobne uklady: tablet, desktop (komputer), phone. */
+  _pDev() { let q = ''; try { q = new URLSearchParams(location.search).get('device') || ''; } catch (e) { /* ignore */ } if (['tablet', 'desktop', 'phone'].indexOf(q) >= 0) return q;
+    const w = window.innerWidth; if (w < 900) return 'phone'; return window.matchMedia && window.matchMedia('(pointer: fine)').matches && w >= 1100 ? 'desktop' : 'tablet'; }
+  _pLay() {
+    const L0 = this._config && this._config.layout, base = L0 && typeof L0 === 'object' ? L0 : (L0 ? {force: L0} : null), E = this._ed, ov = this._lyOv;
+    if (E) { const o = Object.assign({}, base || {}); if (E.dev === 'phone') o.phone = {order: E.order, hide: E.hide}; else o.tablet = {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide}; return o; }
+    if (!ov || typeof ov !== 'object') return L0;
+    const o = Object.assign({}, base || {}), t = (this._pDev() === 'desktop' && ov.desktop) || ov.tablet; if (t) o.tablet = t; if (ov.phone) o.phone = ov.phone; return o;
+  }
+  _pLyKey() { return 'aurora_layout:' + ((location.pathname.split('/')[1]) || 'default'); }
+  _pLySub() {
+    const c = this._hass && this._hass.connection; if (this._lySub || !c || !c.subscribeMessage) return; this._lySub = 1;
+    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
+      .then((u) => { this._lyUn = u; }).catch(() => { this._lySub = 0; }); } catch (e) { this._lySub = 0; }
+  }
+  _pEdDef(rows) {   /* domyslny swobodny uklad (24 kolumny) - odpowiada klasycznemu ukladowi Pulse */
+    const R = rows, ch = Math.max(2, Math.round(R * .2)), lh = Math.max(2, Math.round(R * .27)), ph = Math.max(3, R - ch - lh), wh = Math.max(2, Math.round(R * .2)), sh = Math.max(2, Math.round((R - wh) * .45)), nh = Math.max(2, R - wh - sh);
+    return {weather: {x: 0, y: 0, w: 6, h: wh}, school: {x: 0, y: wh, w: 6, h: sh}, now: {x: 0, y: wh + sh, w: 6, h: nh}, clock: {x: 6, y: 0, w: 12, h: ch}, pulse: {x: 6, y: ch, w: 12, h: ph}, lights: {x: 6, y: ch + ph, w: 12, h: lh}, rooms: {x: 18, y: 0, w: 6, h: R}};
+  }
+  _pEdOpen() {
+    if (!this._hass || !(this._hass.user || {}).is_admin) { this._pToast('Układ może zmieniać tylko administrator'); return; }
+    if (this._tb && this._pStyle() === 'bento') { this._pToast('Edycja układu działa w układzie Pulse'); return; }
+    this._pCloseV(); const dev = this._pDev(), cur = this._pLay(), ids = ['clock', 'weather', 'school', 'now', 'pulse', 'lights', 'rooms'];
+    if (!this._tb) { const P = (cur && cur.phone) || {}, ord = (P.order || []).filter((k) => ids.indexOf(k) >= 0); ids.forEach((k) => { if (ord.indexOf(k) < 0) ord.push(k); }); this._ed = {dev: 'phone', order: ord, hide: (P.hide || []).slice(), hist: []}; }
+    else {
+      const sc = this.shadowRoot.getElementById('scroll'), W = sc ? sc.clientWidth : window.innerWidth, H = sc ? sc.clientHeight : window.innerHeight, R = Math.max(8, Math.min(24, Math.round(24 * H / Math.max(W, 1))));
+      const T = cur && cur.tablet && !cur.tablet.native && cur.tablet.blocks ? cur.tablet : null; let B, rows = R, hide = T ? (T.hide || []).slice() : ((cur && cur.tablet && cur.tablet.hide) || []).slice();
+      if (T) { const kx = 24 / (T.cols || 24), ky = R / (T.rows || R); B = {}; Object.keys(T.blocks).forEach((k) => { const b = T.blocks[k]; B[k] = {x: Math.round(b.x * kx), y: Math.round(b.y * ky), w: Math.max(2, Math.round(b.w * kx)), h: Math.max(2, Math.round(b.h * ky))}; }); }
+      else B = this._pEdDef(rows);
+      ids.forEach((k) => { if (!B[k]) { B[k] = this._pEdDef(rows)[k]; if (hide.indexOf(k) < 0) hide.push(k); } });
+      this._ed = {dev, cols: 24, rows, blocks: B, hide, hist: []};
+    }
+    this._ed.orig = JSON.stringify([this._ed.blocks, this._ed.order, this._ed.hide]);
+    this.shadowRoot.getElementById('root').classList.add('ed'); this._pTb(); this._pEdDraw();
+  }
+  _pEdSnap() { const E = this._ed; E.hist.push(JSON.stringify([E.blocks, E.order, E.hide])); if (E.hist.length > 50) E.hist.shift(); }
+  _pEdClose() { const sr = this.shadowRoot; this._ed = null; sr.querySelectorAll('.edf, #edgrid, #edbar, #edph').forEach((x) => x.remove()); sr.getElementById('root').classList.remove('ed'); this._pTb(); }
+  _pEdSave(clear) {
+    const E = this._ed; if (!E) return; const k = E.dev === 'phone' ? 'phone' : E.dev, v = Object.assign({}, this._lyOv || {}, {v: 2});
+    if (clear) delete v[k]; else v[k] = E.dev === 'phone' ? {order: E.order, hide: E.hide} : {native: false, cols: E.cols, rows: E.rows, blocks: E.blocks, hide: E.hide};
+    const val = ['tablet', 'desktop', 'phone'].some((x) => v[x]) ? v : null;
+    this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: val}).then(() => { this._lyOv = val; this._pEdClose(); this._pToast(clear ? 'Przywrócono układ klasyczny' : 'Układ zapisany – widać go na wszystkich ekranach'); })
+      .catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e)));
+  }
+  _pEdDraw() {
+    const E = this._ed, sr = this.shadowRoot; if (!E) return; const NM = {clock: 'Zegar', weather: 'Pogoda', school: 'Szkoła', now: 'Teraz', pulse: 'Puls domu', lights: 'Światła', rooms: 'Pokoje'}, DV = {tablet: 'tablet', desktop: 'komputer', phone: 'telefon'};
+    sr.querySelectorAll('.edf, #edgrid, #edbar, #edph').forEach((x) => x.remove()); const root = sr.getElementById('root'), sc = sr.getElementById('scroll');
+    const hid = Object.keys(NM).filter((k) => E.hide.indexOf(k) >= 0), dirty = JSON.stringify([E.blocks, E.order, E.hide]) !== E.orig;
+    const bar = document.createElement('div'); bar.id = 'edbar';
+    bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:pencil-ruler"></ha-icon><b>Układ · ${DV[E.dev]}</b><small>${E.dev === 'phone' ? 'kolejność i widoczność bloków' : 'przeciągnij blok, rozmiar zmienisz narożnikiem'}</small></div>${hid.length ? `<div class="edh">${hid.map((k) => `<button data-ed="show" data-k="${k}"><ha-icon icon="mdi:plus"></ha-icon>${NM[k]}</button>`).join('')}</div>` : ''}<div class="edb"><button data-ed="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button>${E.dev === 'phone' ? '' : '<button data-ed="def"><ha-icon icon="mdi:view-grid-outline"></ha-icon>Siatka domyślna</button>'}<button data-ed="classic"><ha-icon icon="mdi:backup-restore"></ha-icon>Klasyczny</button><button data-ed="cancel">Anuluj</button><button class="pri" data-ed="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
+    root.appendChild(bar); bar.onclick = (ev) => this._pEdAct(ev);
+    if (E.dev === 'phone') {
+      const ph = document.createElement('div'); ph.id = 'edph';
+      ph.innerHTML = `<h4>Kolejność na telefonie</h4>${E.order.filter((k) => NM[k] && k !== 'weather').map((k, i, a) => `<div class="edr${E.hide.indexOf(k) >= 0 ? ' off' : ''}"><b>${NM[k]}</b><button data-ed="up" data-k="${k}"${i ? '' : ' disabled'} aria-label="W górę"><ha-icon icon="mdi:arrow-up"></ha-icon></button><button data-ed="down" data-k="${k}"${i < a.length - 1 ? '' : ' disabled'} aria-label="W dół"><ha-icon icon="mdi:arrow-down"></ha-icon></button><button data-ed="eye" data-k="${k}" aria-label="Pokaż / ukryj"><ha-icon icon="${E.hide.indexOf(k) >= 0 ? 'mdi:eye-off-outline' : 'mdi:eye-outline'}"></ha-icon></button></div>`).join('')}`;
+      root.appendChild(ph); ph.onclick = (ev) => this._pEdAct(ev); return;
+    }
+    const g = document.createElement('div'); g.id = 'edgrid'; g.style.gridColumn = '1 / span ' + E.cols; g.style.gridRow = '1 / span ' + E.rows; g.style.setProperty('--ec', E.cols); g.style.setProperty('--er', E.rows); g.innerHTML = '<i></i>'.repeat(E.cols * E.rows); sc.appendChild(g);
+    Object.keys(E.blocks).forEach((k) => { if (E.hide.indexOf(k) >= 0 || !NM[k]) return; const b = E.blocks[k], f = document.createElement('div'); f.className = 'edf'; f.dataset.k = k;
+      f.style.gridColumn = (b.x + 1) + ' / span ' + b.w; f.style.gridRow = (b.y + 1) + ' / span ' + b.h;
+      f.innerHTML = `<span class="edn">${NM[k]}<small>${b.w}×${b.h}</small></span><button class="edx" data-ed="hide" data-k="${k}" aria-label="Ukryj"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button><i class="edz" aria-label="Zmień rozmiar"></i>`;
+      sc.appendChild(f); f.addEventListener('pointerdown', (ev) => this._pEdDown(ev, k)); f.querySelector('.edx').onclick = (ev) => { ev.stopPropagation(); this._pEdAct(ev); }; });
+  }
+  _pEdFits(k, x, y, w, h) { const E = this._ed; if (x < 0 || y < 0 || x + w > E.cols || y + h > E.rows) return false;
+    return !Object.keys(E.blocks).some((j) => { if (j === k || E.hide.indexOf(j) >= 0) return false; const b = E.blocks[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
+  _pEdDown(ev, k) {
+    if (ev.target.closest('.edx')) return; ev.preventDefault(); const E = this._ed, sc = this.shadowRoot.getElementById('scroll'), cs = getComputedStyle(sc), gap = parseFloat(cs.columnGap) || 12, rgap = parseFloat(cs.rowGap) || gap;
+    const r = sc.getBoundingClientRect(), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    const cw = (r.width - pl - pr - gap * (E.cols - 1)) / E.cols + gap, rh = (r.height - pt - pb - rgap * (E.rows - 1)) / E.rows + rgap, b0 = Object.assign({}, E.blocks[k]), rz = !!ev.target.closest('.edz'), x0 = ev.clientX, y0 = ev.clientY, f = ev.currentTarget;
+    let moved = false; try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } f.classList.add('drag');
+    const mv = (e) => { const dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / rh), b = E.blocks[k];
+      const n = rz ? {x: b0.x, y: b0.y, w: Math.max(2, b0.w + dx), h: Math.max(2, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h};
+      if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && this._pEdFits(k, n.x, n.y, n.w, n.h)) { if (!moved) { E.blocks[k] = b0; this._pEdSnap(); moved = true; } E.blocks[k] = n; f.style.gridColumn = (n.x + 1) + ' / span ' + n.w; f.style.gridRow = (n.y + 1) + ' / span ' + n.h; const sm = f.querySelector('.edn small'); if (sm) sm.textContent = n.w + '×' + n.h; this._pApplyLayout(); } };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) this._pEdDraw(); };
+    f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  }
+  _pEdAct(ev) {
+    const b = ev.target.closest('[data-ed]'); if (!b || b.disabled) return; const E = this._ed, a = b.dataset.ed, k = b.dataset.k; if (!E) return;
+    if (a === 'cancel') { this._pEdClose(); return; }
+    if (a === 'save') { this._pEdSave(false); return; }
+    if (a === 'classic') { if (!this._edCf) { this._edCf = 1; b.innerHTML = '<ha-icon icon="mdi:alert-outline"></ha-icon>Na pewno?'; setTimeout(() => { this._edCf = 0; if (this._ed) this._pEdDraw(); }, 3000); return; } this._edCf = 0; this._pEdSave(true); return; }
+    if (a === 'undo') { const h = E.hist.pop(); if (h) { const x = JSON.parse(h); E.blocks = x[0]; if (x[1]) E.order = x[1]; E.hide = x[2]; } }
+    else { this._pEdSnap();
+      if (a === 'def') { E.blocks = this._pEdDef(E.rows); E.hide = []; }
+      else if (a === 'hide' || (a === 'eye' && E.hide.indexOf(k) < 0)) E.hide.push(k);
+      else if (a === 'eye') E.hide = E.hide.filter((x) => x !== k);
+      else if (a === 'show') { E.hide = E.hide.filter((x) => x !== k); if (E.blocks && E.blocks[k]) { const b = E.blocks[k]; if (!this._pEdFits(k, b.x, b.y, b.w, b.h)) { let done = false; for (let h = Math.min(b.h, E.rows); h >= 2 && !done; h--) for (let w = Math.min(b.w, E.cols); w >= 2 && !done; w--) for (let y = 0; y + h <= E.rows && !done; y++) for (let x = 0; x + w <= E.cols && !done; x++) if (this._pEdFits(k, x, y, w, h)) { E.blocks[k] = {x, y, w, h}; done = true; } if (!done) { E.hide.push(k); E.hist.pop(); this._pToast('Brak miejsca – zmniejsz inne bloki'); } } } }
+      else if (a === 'up' || a === 'down') { const vis = E.order.filter((x) => x !== 'weather'), i = vis.indexOf(k), j = a === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < vis.length) { vis.splice(i, 1); vis.splice(j, 0, k); E.order = vis.concat('weather'); } }   /* pogoda nie jest na liscie telefonu */
+    }
+    this._pApplyLayout(); this._pEdDraw();
   }
   _pNav() { return (this._config && this._config.nav) || {}; }
   _pDockIds() { const nv = this._pNav(), tb = this._tb; const L = tb ? (nv.tdock || ['rooms', 'szkola', 'klimat', 'multimedia', 'radio', 'events', 'pogoda', 'powietrze', 'historia']) : (nv.dock || ['lights', 'events']).slice(0, 3); return L.map((x) => x === 'events' ? 'kalendarz' : x); }
@@ -2142,11 +2260,11 @@ class AuroraPulseCard extends AuroraBase {
     if (tb) { if (ob) ob.style.order = String(seq.length + 2); } else { const pp = Math.ceil(seq.length / 2); if (ob) ob.style.order = String(pp * 2 + 1); h += mk('more', 998); }
     dk.insertAdjacentHTML('afterbegin', h);
   }
-  _pTb() { const L = this._config && this._config.layout, F = L && typeof L === 'object' ? L.force : L, tb = F === 'tablet' || (F !== 'phone' && window.innerWidth >= 900); const r = this.shadowRoot && this.shadowRoot.getElementById('root'); if (r) { r.classList.toggle('tb', !!tb); r.classList.toggle('vside', !!tb && this._pVwm() === 'side'); r.classList.toggle('rm2', !!tb && this._pRm2()); r.classList.toggle('bn', !!tb && this._pStyle() === 'bento'); r.style.setProperty('--zf', String(tb ? this._pZf() : 1)); r.classList.toggle('zs', !!tb && this._pZf() < 1); let lt = false; try { lt = localStorage.getItem('pulse_lite') === '1' || localStorage.getItem('pastel_lite') === '1'; } catch (x) { /* ignore */ } r.classList.toggle('lt', !!(tb && (lt || (this._config && this._config.lite)))); } this._tb = !!tb; this._pDockBuild(); this._pApplyLayout(); }
+  _pTb() { const L = this._pLay(), F = L && typeof L === 'object' ? L.force : L, tb = F === 'tablet' || (F !== 'phone' && window.innerWidth >= 900); const r = this.shadowRoot && this.shadowRoot.getElementById('root'); if (r) { r.classList.toggle('tb', !!tb); r.classList.toggle('vside', !!tb && this._pVwm() === 'side'); r.classList.toggle('rm2', !!tb && this._pRm2()); r.classList.toggle('bn', !!tb && this._pStyle() === 'bento'); r.style.setProperty('--zf', String(tb ? this._pZf() : 1)); r.classList.toggle('zs', !!tb && this._pZf() < 1); let lt = false; try { lt = localStorage.getItem('pulse_lite') === '1' || localStorage.getItem('pastel_lite') === '1'; } catch (x) { /* ignore */ } r.classList.toggle('lt', !!(tb && (lt || (this._config && this._config.lite)))); } this._tb = !!tb; this._pDockBuild(); this._pApplyLayout(); }
   connectedCallback() { if (this._built) this._pStart(); }
-  disconnectedCallback() { this._pClay(false); this._pRib(false); if (this._tdSub) { Object.keys(this._tdSub).forEach((k) => { const u = this._tdSub[k]; if (typeof u === 'function') { try { u(); } catch (e) { /* ignore */ } } }); this._tdSub = null; } if (this._tk) { clearInterval(this._tk); this._tk = null; } if (this._rsT) { clearInterval(this._rsT); this._rsT = null; } this._vsHide(false); const pb = document.getElementById('pulse-vs-btn'); if (pb) pb.remove(); }
+  disconnectedCallback() { if (this._lyUn) { try { this._lyUn(); } catch (e) { /* ignore */ } this._lyUn = null; } this._lySub = 0; this._pClay(false); this._pRib(false); if (this._tdSub) { Object.keys(this._tdSub).forEach((k) => { const u = this._tdSub[k]; if (typeof u === 'function') { try { u(); } catch (e) { /* ignore */ } } }); this._tdSub = null; } if (this._tk) { clearInterval(this._tk); this._tk = null; } if (this._rsT) { clearInterval(this._rsT); this._rsT = null; } this._vsHide(false); const pb = document.getElementById('pulse-vs-btn'); if (pb) pb.remove(); }
   set hass(h) {
-    this._hass = h; if (!this._built) return;
+    this._hass = h; if (!this._built) return; this._pLySub();
     if (this._gdMapEl) { try { this._gdMapEl.hass = h; this._pGdMapAcc(); } catch (e) { /* ignore */ } }
     if (this._rq) return; this._rq = setTimeout(() => { this._rq = null; try { this._pRender(); } catch (e) { console.error('aurora-pulse', e); } }, 120);
   }
@@ -2172,7 +2290,7 @@ class AuroraPulseCard extends AuroraBase {
   _pXm() { const t = this._pRaw(); if (t === 'xmas') return true; if (t !== 'auto') return false; const d = new Date(), m = d.getMonth(), dd = d.getDate(); return m === 11 || (m === 0 && dd <= 6); }   /* auto: 1 grudnia - 6 stycznia */
   _pMx() { return this._pRaw() === 'matrix'; }
   _pGt() { return this._pRaw() === 'vice'; }
-  _pTbNow() { const L = this._config && this._config.layout, F = L && typeof L === 'object' ? L.force : L; return F === 'tablet' || (F !== 'phone' && window.innerWidth >= 900); }
+  _pTbNow() { const L = this._pLay(), F = L && typeof L === 'object' ? L.force : L; return F === 'tablet' || (F !== 'phone' && window.innerWidth >= 900); }
   _pMdv() { return mdVId(this._config); }
   _pMdHs() { const v = MD_V.find((x) => x.id === this._pMdv()) || MD_V[0]; return {a: v.a, b: v.b, c: v.c}; }
   _pTh() { const t = this._pRaw(); if (PTHEMES[t] && PTHEMES[t].mob && this._pTbNow()) return ''; return PTHEMES[t] ? t : ''; }   /* motywy "mob" (Glina 3D) tylko na telefonie */
@@ -2375,7 +2493,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._tb) this._pSet('wxt', wxTile);
     this._pSchool();
     this._pClock();
-    if (this._tb) { const hc = this.shadowRoot.querySelector('#hero .hcl'), pu = this.shadowRoot.getElementById('pulse'); if (hc && pu && hc.offsetWidth) pu.style.setProperty('--pcw', hc.offsetWidth + 'px'); }   /* tablet: tlo kafelka Pulsu na szerokosc kolumny (jak kafelek zegara) */
+    if (this._tb) { const hc = this.shadowRoot.querySelector('#hero .hcl'), pu = this.shadowRoot.getElementById('pulse'); const rt = this.shadowRoot.getElementById('root'), free = rt && rt.classList.contains('cl') && !rt.classList.contains('nat'); if (pu && free && pu.offsetWidth) pu.style.setProperty('--pcw', pu.offsetWidth + 'px'); else if (hc && pu && hc.offsetWidth) pu.style.setProperty('--pcw', hc.offsetWidth + 'px'); }   /* swobodny uklad: tlo i ikony pulsu na jego wlasna szerokosc */   /* tablet: tlo kafelka Pulsu na szerokosc kolumny (jak kafelek zegara) */
     /* puls domu */
     const iss = this._issues(), alOn = this._pAlOn(), maxSev = iss.reduce((m, i) => Math.max(m, i.sev), 0), air = this._pPm();
     const lAll = (PC.lightsOff || []), lOn = lAll.filter((e) => this._s(e) === 'on').length;
@@ -3435,6 +3553,7 @@ class AuroraPulseCard extends AuroraBase {
       ${(() => { const pe = this._pipe(), po = pe && this._hass.states[pe]; if (!po) return ''; return `<div class="vc gl"><h4>Potok asystenta</h4><div class="note" style="font-size:12px;opacity:.65;margin:-4px 0 8px">Dotyczy tego urządzenia (${esc(po.attributes.friendly_name || pe)}).</div><div class="ppl">${(po.attributes.options || []).map((x) => `<button class="${x === po.state ? 'on' : ''}" data-a="pipe" data-v="${esc(x)}">${esc(x.charAt(0).toUpperCase() + x.slice(1))}</button>`).join('')}</div></div>`; })()}
       <div class="vc gl"><h4>Progi alarmów klimatu</h4><div class="note" style="font-size:12px;opacity:.65;margin:-4px 0 8px">Poza tymi widełkami pokój trafia do uwag (Puls domu, kafelki „Teraz”).</div>${[['tMin', 'Temperatura – minimum', '°C', .5, 5, 35], ['tMax', 'Temperatura – maksimum', '°C', .5, 10, 40], ['hMin', 'Wilgotność – minimum', '%', 1, 10, 70], ['hMax', 'Wilgotność – maksimum', '%', 1, 30, 90]].map((x) => { const th = this._th(), v = th[x[0]]; return `<div class="thr"><span>${x[1]}</span><button data-a="thr" data-k="${x[0]}" data-d="-${x[3]}" data-lo="${x[4]}" data-hi="${x[5]}" aria-label="Mniej">−</button><b>${String(v).replace('.', ',')}${x[2]}</b><button data-a="thr" data-k="${x[0]}" data-d="${x[3]}" data-lo="${x[4]}" data-hi="${x[5]}" aria-label="Więcej">+</button></div>`; }).join('')}</div>
       <div class="vc gl"><h4>Informacje</h4><div class="bt"><div class="nm">Użytkownik</div><b style="width:auto">${esc(u || '—')}</b></div><div class="bt"><div class="nm">Aurora Pulse</div><b style="width:auto">v${esc(PVER)}</b></div><div class="bt"><div class="nm">Home Assistant</div><b style="width:auto">${esc((this._hass.config && this._hass.config.version) || '—')}</b></div></div>
+      ${(this._hass.user || {}).is_admin ? `<button class="row" data-a="edlay"><ha-icon icon="mdi:pencil-ruler"></ha-icon><div><b>Edytuj układ ekranu głównego</b><small>${this._tb ? 'przeciągaj bloki i zmieniaj ich rozmiar' : 'kolejność i widoczność bloków na telefonie'}; na komputerze także klawisz E</small></div></button>` : ''}
       <button class="row" data-a="reload"><ha-icon icon="mdi:refresh"></ha-icon><div><b>Odśwież dashboard</b><small>przeładuj stronę</small></div></button>`;
   }
   _pGo(go) {
@@ -3572,6 +3691,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'tvg') { try { localStorage.setItem('pulse_tvg', b.dataset.g); } catch (x) { /* ignore */ } this._pTvApply(); return; }
     if (a === 'lite') { try { localStorage.setItem('pastel_lite', this._liteU() ? '0' : '1'); localStorage.removeItem('pulse_lite'); } catch (x) { /* ignore */ } this._pTb(); this._pRender(); this._pVRender(true); return; }
     if (a === 'hdr') { try { localStorage.setItem('pulse_hdr', localStorage.getItem('pulse_hdr') === '1' ? '0' : '1'); } catch (x) { /* ignore */ } this._pHideHdr(); this._pVRender(true); return; }
+    if (a === 'edlay') { this._pEdOpen(); return; }
     if (a === 'reload') { location.reload(); }
   }
   getCardSize() { return 12; }

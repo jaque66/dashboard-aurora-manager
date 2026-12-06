@@ -461,6 +461,64 @@ def save(body):
     return {'record': {k: rec[k] for k in ('id', 'name', 'path')}, 'messages': msgs}
 
 
+LAYOUT_KEY = 'aurora_layout:'
+
+
+def _lay_path(path):
+    path = str(path or '').strip().strip('/')
+    if not re.match(r'^[a-z0-9][a-z0-9_-]*$', path):
+        raise ValueError('nieprawidłowa ścieżka dashboardu')
+    return path
+
+
+async def _sysdata(msg):
+    ws = await dp.ws_connect(); c = dp.Conn(ws)
+    try:
+        r = await c.call(msg)
+        if not r.get('success'):
+            raise RuntimeError('Home Assistant: %s' % ((r.get('error') or {}).get('message') or r.get('error')))
+        return r.get('result') or {}
+    finally:
+        await ws.close()
+
+
+def layout_get(path):
+    """Swobodny uklad ekranu glownego (Aurora 4) zapisany w HA dla dashboardu: {tablet, desktop, phone} albo None (uklad z kreatora)."""
+    path = _lay_path(path)
+    return {'path': path, 'value': asyncio.run(_sysdata({'type': 'frontend/get_system_data', 'key': LAYOUT_KEY + path})).get('value')}
+
+
+def layout_set(path, value):
+    """Zapis ukladu - karta subskrybuje ten klucz, wiec wszystkie ekrany pokazuja zmiane od razu. value None = powrot do ukladu z kreatora."""
+    path = _lay_path(path)
+    if value is not None:
+        if not isinstance(value, dict):
+            raise ValueError('nieprawidłowy układ')
+        out = {'v': 2}
+        for dev in ('tablet', 'desktop'):
+            t = value.get(dev)
+            if isinstance(t, dict):
+                cols, rows = int(t.get('cols') or 24), int(t.get('rows') or 15)
+                if not (4 <= cols <= 48 and 4 <= rows <= 48):
+                    raise ValueError('nieprawidłowa siatka')
+                blocks = {}
+                for k, b in (t.get('blocks') or {}).items():
+                    if k not in dict((x[0], 1) for x in BLOCKS):
+                        continue
+                    x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
+                    if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > rows:
+                        raise ValueError('blok %s poza siatką' % k)
+                    blocks[k] = {'x': x, 'y': y, 'w': w, 'h': h}
+                out[dev] = {'native': False, 'cols': cols, 'rows': rows, 'blocks': blocks, 'hide': [h for h in (t.get('hide') or []) if h in blocks or h in dict((x[0], 1) for x in BLOCKS)]}
+        p = value.get('phone')
+        if isinstance(p, dict):
+            ids = [x[0] for x in BLOCKS]
+            out['phone'] = {'order': [k for k in (p.get('order') or []) if k in ids], 'hide': [k for k in (p.get('hide') or []) if k in ids]}
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone')) else None
+    asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
+    return {'path': path, 'value': value}
+
+
 def delete(rid, remove_ha):
     r = get(rid)
     if remove_ha:
