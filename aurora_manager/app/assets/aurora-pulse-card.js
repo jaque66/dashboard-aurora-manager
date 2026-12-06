@@ -1950,6 +1950,10 @@ ${MD_VARS_CSS}
 #root.cl #lc { display: contents !important; }
 /* tryb edycji ukladu (Aurora 4) */
 #root.ed #dock, #root.ed .tbs, #root.ed #orbw { display: none !important; }
+/* tryb edycji: tresc dashboardu nieklikalna - dzialaja tylko ramki blokow, pasek edycji i lista; przewijanie zostaje */
+#root.ed *, #root.ved *, #root.bed * { pointer-events: none !important; }
+#root.ed #scroll, #root.ved #vw .vb, #root.bed #scroll, #root.bed #bento { pointer-events: auto !important; }
+#root .edf, #root .edf *, #root #edbar, #root #edbar *, #root #edph, #root #edph * { pointer-events: auto !important; }
 #root.ed #scroll { padding-bottom: 96px !important; }
 #edgrid { display: grid; grid-template-columns: repeat(var(--ec), minmax(0, 1fr)); grid-template-rows: repeat(var(--er), minmax(0, 1fr)); gap: inherit; pointer-events: none; z-index: 40; position: relative; }
 #edgrid i { border-radius: 6px; background: rgba(103,232,249,.045); outline: 1px dashed rgba(103,232,249,.16); }
@@ -3815,6 +3819,7 @@ class AuroraPulseCard extends AuroraBase {
   _pclick(e) {
     if (this._lpFired) { this._lpFired = false; return; }
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if ((this._ed || this._ved || this._bed) && !b.closest('#edbar, #edph, .edf')) return;   /* tryb edycji ukladu: dashboard nieklikalny */
     if (a === 'closeov') { this._pOv(null); return; }
     if (a === 'style') { try { if (b.dataset.v) localStorage.setItem('pulse_style', b.dataset.v); else localStorage.setItem('pulse_style', 'pulse'); } catch (x) { /* ignore */ } this._pTb(); this._pRender(); this._pVRender(true); return; }
     if (a === 'zf') { try { localStorage.setItem('pulse_zf', b.dataset.v); } catch (x) { /* ignore */ } this._pTb(); this._pVRender(true); return; }
@@ -4046,6 +4051,7 @@ function auroraLySub(card, cb) {
   try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(card._lyOv || null)) return; card._lyOv = v; cb(); }, {type: 'frontend/subscribe_system_data', key: auroraLyKey()}).then((u) => { card._lyUn = u; }).catch(() => { card._lySub = 0; }); } catch (e) { card._lySub = 0; }
 }
 const SV_ED_CSS = `
+.sved * { pointer-events: none !important; } .sved .edf, .sved .edf *, #edbar, #edbar * { pointer-events: auto !important; }
 .pvw.svfree { display: grid; grid-template-columns: repeat(var(--vc, 24), minmax(0, 1fr)); grid-template-rows: repeat(var(--vr, 15), minmax(0, 1fr)); gap: 10px; padding: 3vh 3vw; align-items: stretch; justify-items: stretch; }
 .svfree > .svb { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
 .svfree > .svb > .tl, .svfree > .svb > .al { margin-top: 0; } .svfree > .svb[data-sb="alarms"] { contain: paint; justify-content: center; } .svfree > .svb[data-sb="alarms"] .al { max-width: 100%; } .svfree > .svb .al.mq { width: 100%; } .svfree > .svb .dt { margin-top: 4px; }
@@ -4097,7 +4103,7 @@ class AuroraPulseSaver extends AuroraSaverBase {
       ids.forEach((id) => { const b = bl[id]; put.forEach((o) => { if (!ov(b, o)) return; const dx = o.x + o.w - b.x, dy = o.y + o.h - b.y; if (b.x > o.x && dx > 0 && dx < b.w && (dy >= b.h || dx <= dy)) { b.x += dx; b.w -= dx; } else if (dy > 0 && dy < b.h) { b.y += dy; b.h -= dy; } });
         let g = 0; while (put.some((o) => ov(b, o)) && g++ < 60) { if (b.y + b.h < R) b.y++; else break; } put.push(b); });
     }
-    this._sed = {dev, cols: 24, rows: R, blocks: bl, hide: ((cur && cur.hide) || []).slice(), hist: []}; this._sed.orig = JSON.stringify([bl, this._sed.hide]);
+    this._sed = {dev, cols: 24, rows: R, blocks: bl, hide: ((cur && cur.hide) || []).slice(), hist: []}; this._sed.orig = JSON.stringify([bl, this._sed.hide]); const svR = this.shadowRoot.getElementById('sv'); if (svR) svR.classList.add('sved');
     this._sg = ''; this.hass = this._hass;
   }
   _svName(id) { return ({hello: 'Powitanie', clock: 'Zegar i data', temp: 'Temperatura', weather: 'Pogoda', hum: 'Wilgotność', alarms: 'Alarmy'})[id] || id; }
@@ -4120,7 +4126,7 @@ class AuroraPulseSaver extends AuroraSaverBase {
     const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); f.classList.remove('drag'); if (moved) { this._sg = ''; this.hass = this._hass; } };
     f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
   }
-  _svEdClose() { this._sed = null; this.shadowRoot.querySelectorAll('.edf, #edbar').forEach((x) => x.remove()); this._sg = ''; if (this._hass) this.hass = this._hass; }
+  _svEdClose() { this._sed = null; const svR = this.shadowRoot.getElementById('sv'); if (svR) svR.classList.remove('sved'); this.shadowRoot.querySelectorAll('.edf, #edbar').forEach((x) => x.remove()); this._sg = ''; if (this._hass) this.hass = this._hass; }
   _svEdAct(ev) {
     ev.stopPropagation(); const b = ev.target.closest('[data-sed]'); if (!b || b.disabled) return; const E = this._sed, a = b.dataset.sed, k = b.dataset.k; if (!E) return;
     if (a === 'cancel') { this._svEdClose(); return; }
