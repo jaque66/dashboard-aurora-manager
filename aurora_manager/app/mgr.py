@@ -391,7 +391,7 @@ def list_records():
             if old and (r.get('style') != 'pulse' or r['id'] in seen):
                 continue
             seen.add(r['id'])
-            out.append({'id': r['id'], 'name': r.get('name'), 'path': r.get('path'), 'theme': r.get('theme', 'auto'), 'created': r.get('created'), 'rooms': len((r.get('cfg') or {}).get('rooms') or []), 'legacy': old})
+            out.append({'id': r['id'], 'name': r.get('name'), 'path': r.get('path'), 'theme': r.get('theme', 'auto'), 'created': r.get('created'), 'adopted': bool(r.get('adopted')), 'rooms': len((r.get('cfg') or {}).get('rooms') or []), 'legacy': old})
     return out
 
 
@@ -455,7 +455,13 @@ def save(body):
     msgs = ensure_cards()
     rec = {'id': rid, 'name': name, 'path': path, 'theme': th, 'scheme': body.get('scheme') or '', 'w': body.get('w') or 1280, 'h': body.get('h') or 800, 'cfg': cfg,
            'blocks': body.get('blocks') or {}, 'nav': body.get('nav') or {}, 'ui': {k: str(v) for k, v in (body.get('ui') or {}).items() if (k == 'roomCols' and str(v) in ('', '1', '2')) or (k == 'style' and str(v) in ('', 'bento'))}, 'modules': body.get('modules') if isinstance(body.get('modules'), list) else [], 'created': (old or {}).get('created') or time.strftime('%Y-%m-%d %H:%M')}
-    asyncio.run(_ha_save(path, name, dashboard_config(rec), create=old is None))
+    if old and old.get('adopted'):
+        rec['adopted'] = True; rec['orig'] = old.get('orig') or {}
+        card = adopted_card(rec, body.get('touched'))
+        asyncio.run(_ha_save_card(path, card))
+        rec['orig'] = card   # kolejne zmiany liczone wzgledem tego, co jest teraz w dashboardzie
+    else:
+        asyncio.run(_ha_save(path, name, dashboard_config(rec), create=old is None))
     os.makedirs(DIR, exist_ok=True)
     json.dump(rec, open(_file(rid), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return {'record': {k: rec[k] for k in ('id', 'name', 'path')}, 'messages': msgs}
@@ -489,6 +495,148 @@ def external_dashboards():
         return asyncio.run(run())
     except Exception:
         return []
+
+
+# ===== Aurora 4.2: przejmowanie dashboardow zrobionych poza Managerem (np. glowny /aurora-pulse) =====
+# Rekord dostaje kopie oryginalnej karty (orig). Zapis zmienia TYLKO karte Aurory w dashboardzie i tylko to, co uzytkownik
+# zmienil w kreatorze (touched: nav / blocks / theme / scheme / modules / ui); pozostale klucze karty (np. tv) i reszta dashboardu zostaja.
+
+def _walk_card(o, fn):
+    """Znajduje pierwsza karte Aurora Pulse w konfiguracji dashboardu; fn(card) moze zwrocic zamiennik."""
+    if isinstance(o, dict):
+        for k, v in list(o.items()):
+            if isinstance(v, dict) and v.get('type') == 'custom:aurora-pulse-card':
+                n = fn(v)
+                if n is not None:
+                    o[k] = n
+                return True
+            if _walk_card(v, fn):
+                return True
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            if isinstance(v, dict) and v.get('type') == 'custom:aurora-pulse-card':
+                n = fn(v)
+                if n is not None:
+                    o[i] = n
+                return True
+            if _walk_card(v, fn):
+                return True
+    return False
+
+
+def _infer_modules(cfg, card):
+    on = []
+    if cfg.get('radioPlayers'): on.append('radio')
+    if card.get('tv') or cfg.get('tvHome'): on.append('tv')
+    if cfg.get('climates') or any(r.get('climate') for r in cfg.get('rooms') or []): on.append('termostaty')
+    if cfg.get('energy'): on.append('energia')
+    if cfg.get('vacuums') or 'vacuums' not in cfg: on.append('odkurzacz')
+    if cfg.get('covers'): on.append('bramy')
+    if cfg.get('todo'): on.append('zadania')
+    if (cfg.get('f1') or {}).get('on'): on.append('f1')
+    if cfg.get('guard'): on.append('guard')
+    known = {m['id'] for m in MODULES}
+    return [m for m in on if m in known]
+
+
+def adopt(path):
+    path = _lay_path(path)
+    for r in list_records():
+        if r.get('path') == path:
+            return {'record': {'id': r['id'], 'name': r['name'], 'path': path}}
+
+    async def run():
+        ws = await dp.ws_connect(); c = dp.Conn(ws)
+        try:
+            ds = (await c.call({'type': 'lovelace/dashboards/list'})).get('result') or []
+            title = next((d.get('title') for d in ds if d.get('url_path') == path), path)
+            r = await c.call({'type': 'lovelace/config', 'url_path': path})
+            return title, (r.get('result') if r.get('success') else None)
+        finally:
+            await ws.close()
+    title, conf = asyncio.run(run())
+    found = []
+    _walk_card(conf or {}, lambda k: found.append(k))
+    if not found or not isinstance(found[0].get('cfg'), dict) or not found[0]['cfg'].get('rooms'):
+        raise ValueError('ten dashboard nie ma konfiguracji Aurory (pokoi), którą można przejąć')
+    card = json.loads(json.dumps(found[0])); cfg = json.loads(json.dumps(card['cfg']))
+    ui = {}
+    if str(card.get('roomCols')) == '2': ui['roomCols'] = '2'
+    if card.get('style') == 'bento': ui['style'] = 'bento'
+    th = card.get('theme') if card.get('theme') in THEMES else 'auto'
+    rid = 'ha-' + path
+    rec = {'id': rid, 'name': (title or path)[:40], 'path': path, 'theme': th, 'scheme': card.get('scheme') or '', 'w': 1280, 'h': 800, 'cfg': cfg,
+           'blocks': {'order': [b[0] for b in BLOCKS], 'hide': []}, 'nav': card.get('nav') or json.loads(json.dumps(DEF_NAV)), 'ui': ui,
+           'modules': _infer_modules(cfg, card), 'created': time.strftime('%Y-%m-%d %H:%M'), 'adopted': True, 'orig': card}
+    os.makedirs(DIR, exist_ok=True)
+    json.dump(rec, open(_file(rid), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return {'record': {'id': rid, 'name': rec['name'], 'path': path}}
+
+
+def adopted_card(rec, touched):
+    """Karta dla przejetego dashboardu: oryginal + zmienione czesci."""
+    card = json.loads(json.dumps(rec.get('orig') or {'type': 'custom:aurora-pulse-card'}))
+    t = set(touched or [])
+    if 'modules' in t:
+        cfg0, nav0 = apply_modules(rec)
+    else:
+        cfg0, nav0 = json.loads(json.dumps(rec['cfg'])), rec.get('nav')
+    # tylko faktyczne zmiany wzgledem oryginalu (bez dopisywania pustych domyslnych pol, ktore nadpisalyby wbudowana konfiguracje karty)
+    oc = (rec.get('orig') or {}).get('cfg') or {}
+    out = json.loads(json.dumps(oc))
+    for k, v in cfg0.items():
+        if json.dumps(v, sort_keys=True) != json.dumps(oc.get(k), sort_keys=True) and not (k not in oc and v in (None, [], {}, '')):
+            out[k] = v
+    if json.dumps(cfg0.get('rooms'), sort_keys=True) != json.dumps(oc.get('rooms'), sort_keys=True):   # zmienione pokoje -> przelicz listy pochodne
+        dv = _derive(out)
+        for k in ('rooms', 'temps', 'hums', 'offline'):
+            out[k] = dv[k]
+    card['cfg'] = out
+    if 'nav' in t or 'modules' in t: card['nav'] = nav0
+    if 'blocks' in t: card['layout'] = layout(rec.get('blocks') or {}, rec.get('w'), rec.get('h'))
+    if 'theme' in t: card['theme'] = rec.get('theme') or 'auto'
+    if 'scheme' in t:
+        if rec.get('scheme'): card['scheme'] = rec['scheme']
+        else: card.pop('scheme', None)
+    if 'ui' in t:
+        ui = rec.get('ui') or {}
+        if str(ui.get('roomCols')) == '2': card['roomCols'] = '2'
+        else: card.pop('roomCols', None)
+        if ui.get('style') == 'bento': card['style'] = 'bento'
+        else: card.pop('style', None)
+    return card
+
+
+async def _ha_save_card(path, card):
+    """Podmienia tylko karte Aurory w dashboardzie; poprzednia konfiguracja trafia do kopii (ostatnie 10)."""
+    ws = await dp.ws_connect(); c = dp.Conn(ws)
+    try:
+        r = await c.call({'type': 'lovelace/config', 'url_path': path})
+        conf = r.get('result') if r.get('success') else None
+        if not conf:
+            raise RuntimeError('nie udało się odczytać dashboardu /%s' % path)
+        bk = os.path.join(DATA, 'adopt_backups'); os.makedirs(bk, exist_ok=True)
+        json.dump(conf, open(os.path.join(bk, '%s-%s.json' % (path, time.strftime('%Y%m%d-%H%M%S'))), 'w', encoding='utf-8'), ensure_ascii=False)
+        old = sorted(f for f in os.listdir(bk) if f.startswith(path + '-'))
+        for f in old[:-10]:
+            os.remove(os.path.join(bk, f))
+        if not _walk_card(conf, lambda k: card):
+            raise RuntimeError('w dashboardzie /%s nie ma już karty Aurora Pulse' % path)
+        r = await c.call({'type': 'lovelace/config/save', 'url_path': path, 'config': conf})
+        if not r.get('success'):
+            raise RuntimeError('nie udało się zapisać dashboardu: %s' % r.get('error'))
+    finally:
+        await ws.close()
+
+
+def preview_card(body):
+    """Konfiguracja karty dla podgladu na zywo (bez zapisu)."""
+    d = dict(body)
+    d.setdefault('nav', {}); d.setdefault('blocks', {}); d.setdefault('ui', {})
+    if d.get('adopted'):
+        return adopted_card(d, d.get('touched'))
+    d.setdefault('name', 'Podgląd')
+    return dashboard_config(d)['views'][0]['cards'][0]
 
 
 LAYOUT_KEY = 'aurora_layout:'
@@ -551,7 +699,7 @@ def layout_set(path, value):
 
 def delete(rid, remove_ha):
     r = get(rid)
-    if remove_ha:
+    if remove_ha and not r.get('adopted'):   # przejety dashboard (np. glowny) nigdy nie jest usuwany z HA - tylko odlaczany od Managera
         asyncio.run(_ha_delete(r['path']))
     for d in (DIR, OLD_DIR):
         f = os.path.join(d, re.sub(r'[^A-Za-z0-9_.-]', '', rid) + '.json')

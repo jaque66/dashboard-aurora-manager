@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.2.0 – 2026-12-06
+
+**PL**
+- **Edycja z podglądem na żywo**: każda zmiana w Konfiguracji (nazwy, ikony, kolory i encje pokoi, urządzenia, moduły, dock, motyw) od razu pokazuje się w prawdziwym dashboardzie w podglądzie – jeszcze przed zapisem. Nowy dashboard też widać na żywo przed utworzeniem.
+- **Wskaż element**: przycisk „Wskaż” na dolnym pasku – klik w podglądzie (pokój, światło, pogoda, Teraz, Puls domu, dock) otwiera jego ustawienia w panelu.
+- **Układ w podglądzie**: zakładka Układ uruchamia tryb edycji samej karty w podglądzie (przeciąganie, rozmiar, ukrywanie bloków); Zapisz i Cofnij działają też z dolnego paska. Siatka schematyczna zostaje jako opcja.
+- **Przejmij do Managera**: dashboardy zrobione poza Managerem (np. główny /aurora-pulse) można przejąć i edytować w kreatorze. Zapis zmienia tylko kartę Aurory i tylko to, co zmienisz (pozostałe ustawienia karty, np. program TV, i reszta dashboardu zostają); poprzednia wersja trafia do kopii (ostatnie 10). Przejęty dashboard można tylko odłączyć od Managera – nigdy nie jest usuwany z Home Assistant.
+- Podgląd pilnuje swojego adresu (polecenia Browser Mod nie przenoszą go na inną stronę).
+
+**EN**
+- **Live-preview editing**: every change in Configuration (room names, icons, colours and entities, devices, modules, dock, theme) shows straight away in the real dashboard in the preview – before saving. A new dashboard is also previewed live before it is created.
+- **Pick an element**: the “Pick” button on the bottom bar – clicking in the preview (room, light, weather, Now, house pulse, dock) opens its settings in the panel.
+- **Layout in the preview**: the Layout tab starts the card's own edit mode in the preview (drag, resize, hide blocks); Save and Undo also work from the bottom bar. The schematic grid stays as an option.
+- **Adopt into the Manager**: dashboards made outside the Manager (e.g. the main /aurora-pulse) can be adopted and edited in the wizard. Saving changes only the Aurora card and only what you change (other card settings, e.g. the TV guide, and the rest of the dashboard stay); the previous version is backed up (last 10). An adopted dashboard can only be detached from the Manager – it is never deleted from Home Assistant.
+- The preview keeps its address (Browser Mod commands do not move it to another page).
+
 ## 4.1.0 – 2026-12-06
 
 **PL**

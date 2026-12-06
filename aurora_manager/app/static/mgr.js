@@ -32,13 +32,15 @@ async function showList() {
   try { await loadList(true); } catch (e) { app.innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; return; }
   app.innerHTML = `<h1>Dashboardy Aurora Pulse</h1><div class="sub">Tu tworzysz i poprawiasz dashboardy Aurora Pulse. Każdy ma własne pokoje, ekran główny, dock, menu „Więcej” i motyw.</div>
     <div class="row" style="margin:14px 0"><button id="new">+ Nowy dashboard</button></div>
-    <div class="grid">${LIST.map((r) => `<div class="card pick${CUR && CUR.id === r.id ? ' sel' : ''}" data-pick="${esc(r.id)}"><h3>${esc(r.name)}</h3><div class="sub">/${esc(r.path)}${r.external ? '' : ` · ${r.rooms} pomieszczeń · motyw: ${esc((THEMES[r.theme] || [r.theme])[0])}`}${r.legacy ? ' · <span class="warn">z kreatora 2.x</span>' : ''}</div>
-      ${r.external ? '<div class="sub" style="margin-top:4px">utworzony poza Managerem – podgląd i układ ekranu</div>' : ''}<div class="row" style="margin-top:10px">${r.external ? '' : `<button class="s" data-edit="${esc(r.id)}">Konfiguruj</button>`}<button class="s g" data-lay="${esc(r.id)}">Układ</button><a class="btn g s" href="/${esc(r.path)}/home" target="_top">Otwórz</a>${r.external ? '' : `<button class="s d" data-del="${esc(r.id)}">Usuń</button>`}</div></div>`).join('') || '<div class="card sub">Nie masz jeszcze dashboardów. Kliknij „Nowy dashboard”.</div>'}</div>
+    <div class="grid">${LIST.map((r) => `<div class="card pick${CUR && CUR.id === r.id ? ' sel' : ''}" data-pick="${esc(r.id)}"><h3>${esc(r.name)}</h3><div class="sub">/${esc(r.path)}${r.adopted ? ' · przejęty' : ''}${r.external ? '' : ` · ${r.rooms} pomieszczeń · motyw: ${esc((THEMES[r.theme] || [r.theme])[0])}`}${r.legacy ? ' · <span class="warn">z kreatora 2.x</span>' : ''}</div>
+      ${r.external ? '<div class="sub" style="margin-top:4px">utworzony poza Managerem – przejmij go, aby edytować pokoje i elementy</div>' : ''}<div class="row" style="margin-top:10px">${r.external ? `<button class="s" data-adopt="${esc(r.path)}">Przejmij do Managera</button>` : `<button class="s" data-edit="${esc(r.id)}">Konfiguruj</button>`}<button class="s g" data-lay="${esc(r.id)}">Układ</button><a class="btn g s" href="/${esc(r.path)}/home" target="_top">Otwórz</a>${r.external ? '' : r.adopted ? `<button class="s g" data-unadopt="${esc(r.id)}" title="Usuwa tylko rekord z Managera – dashboard w Home Assistant zostaje">Odłącz</button>` : `<button class="s d" data-del="${esc(r.id)}">Usuń</button>`}</div></div>`).join('') || '<div class="card sub">Nie masz jeszcze dashboardów. Kliknij „Nowy dashboard”.</div>'}</div>
     <h2>Karty Aurory w Home Assistant</h2><div class="card" id="cardsbox"><span class="sub">Sprawdzanie…</span></div>`;
   $('#new').onclick = () => { TAB = 'cfg'; tabsDraw(); startNew(); };
   $$('[data-edit]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); selectDash(b.dataset.edit); setTab('cfg'); });
   $$('[data-lay]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); selectDash(b.dataset.lay); setTab('lay'); });
   $$('[data-pick]').forEach((c) => c.onclick = (e) => { if (e.target.closest('button, a')) return; selectDash(c.dataset.pick); showList(); });
+  $$('[data-adopt]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); adoptDash(b.dataset.adopt); });
+  $$('[data-unadopt]').forEach((b) => b.onclick = async (e) => { e.stopPropagation(); const r = LIST.find((x) => x.id === b.dataset.unadopt); if (!confirm('Odłączyć „' + r.name + '” od Managera?\n\nDashboard w Home Assistant zostaje bez zmian – znika tylko z kreatora.')) return; try { await api('api/dashboards/' + encodeURIComponent(r.id) + '?ha=0', {method: 'DELETE', body: {}}); toast('Odłączono.'); showList(); } catch (x) { toast('Błąd: ' + x.message); } });
   barDraw(); canvasDraw();
   $$('[data-del]').forEach((b) => b.onclick = async () => { const r = LIST.find((x) => x.id === b.dataset.del); if (!confirm('Usunąć dashboard „' + r.name + '” z Home Assistanta i z Managera?')) return; try { await api('api/dashboards/' + encodeURIComponent(r.id) + '?ha=1', {method: 'DELETE', body: {}}); toast('Usunięto.'); showList(); } catch (e) { toast('Błąd: ' + e.message); } });
   cardsBox();
@@ -59,7 +61,7 @@ const UI0 = () => ({roomCols: '', style: ''});
 const blank = () => ({id: '', name: '', path: '', theme: 'auto', scheme: '', ui: UI0(), w: 1280, h: 800, areas: [], cfg: null, blocks: {order: INFO.blocks.map((b) => b.id), hide: []}, modules: [], nav: {dock: ['lights', 'events'], tdock: ['rooms', 'klimat', 'multimedia', 'events', 'pogoda', 'powietrze'], menu: INFO.views.map((v) => v.id).filter((v) => !['ustawienia', 'asystent'].includes(v) && !modViews().includes(v))}});
 async function loadCat() { if (!CAT || !CAT.areas) CAT = await api('api/catalog'); else { try { CAT = await api('api/catalog'); } catch (e) { /* zostaw stary */ } } }
 async function startNew() { D = blank(); STEP = 'start'; $('#app').innerHTML = '<div class="card">Wczytywanie obszarów Home Assistanta…</div>'; try { await loadCat(); } catch (e) { toast('Błąd: ' + e.message); return showList(); } render(); }
-async function startEdit(id) { try { D = await api('api/dashboards/' + encodeURIComponent(id)); } catch (e) { return toast('Błąd: ' + e.message); } D.areas = D.areas || []; D.blocks = D.blocks || blank().blocks; D.ui = Object.assign(UI0(), D.ui || {}); D.nav = Object.assign(blank().nav, D.nav || {}); D.scheme = D.scheme || ''; if (!Array.isArray(D.modules)) { const all = [].concat(D.nav.menu || [], D.nav.dock || [], D.nav.tdock || []); D.modules = INFO.modules.filter((m) => m.views.some((v) => all.includes(v)) || (m.id === 'f1' && D.cfg.f1 && D.cfg.f1.on) || (m.id === 'guard' && (D.cfg.guard || []).length)).map((m) => m.id); } STEP = 'start'; $('#app').innerHTML = '<div class="card">Wczytywanie…</div>'; try { await loadCat(); } catch (e) { toast('Błąd: ' + e.message); return showList(); } render(); }
+async function startEdit(id) { try { D = await api('api/dashboards/' + encodeURIComponent(id)); } catch (e) { return toast('Błąd: ' + e.message); } setTimeout(() => { if (D && D.id === id) D._snap = snapOf(D); }, 0); D.areas = D.areas || []; D.blocks = D.blocks || blank().blocks; D.ui = Object.assign(UI0(), D.ui || {}); D.nav = Object.assign(blank().nav, D.nav || {}); D.scheme = D.scheme || ''; if (!Array.isArray(D.modules)) { const all = [].concat(D.nav.menu || [], D.nav.dock || [], D.nav.tdock || []); D.modules = INFO.modules.filter((m) => m.views.some((v) => all.includes(v)) || (m.id === 'f1' && D.cfg.f1 && D.cfg.f1.on) || (m.id === 'guard' && (D.cfg.guard || []).length)).map((m) => m.id); } STEP = 'start'; $('#app').innerHTML = '<div class="card">Wczytywanie…</div>'; try { await loadCat(); } catch (e) { toast('Błąd: ' + e.message); return showList(); } render(); }
 
 function render() {
   const idx = STEPS.findIndex((s) => s[0] === STEP), app = $('#app');
@@ -284,7 +286,7 @@ function stepSave(el) {
 }
 async function doSave() {
   const b = $('#save'); b.disabled = true; b.textContent = 'Zapisywanie…';
-  try { const r = await api('api/save', {body: D}); D.id = r.record.id; D.path = r.record.path; try { await loadList(); } catch (e2) { /* ignore */ } selectDash(r.record.id); LIVE = null; canvasDraw(); barStatus('Zapisano'); $('#res').innerHTML = `<div class="card ok"><b>Gotowe.</b> Dashboard: <a href="/${esc(r.record.path)}/home" target="_top" style="color:var(--a)">/${esc(r.record.path)}</a>${r.messages.length ? '<div class="sub">' + r.messages.map(esc).join('<br>') + '</div>' : ''}</div>`; toast('Zapisano dashboard.'); b.textContent = 'Zapisz zmiany'; }
+  try { D.touched = touchedOf(D); const r = await api('api/save', {body: D}); PVD = false; D.id = r.record.id; D.path = r.record.path; try { await loadList(); } catch (e2) { /* ignore */ } selectDash(r.record.id); LIVE = null; canvasDraw(); barStatus('Zapisano'); $('#res').innerHTML = `<div class="card ok"><b>Gotowe.</b> Dashboard: <a href="/${esc(r.record.path)}/home" target="_top" style="color:var(--a)">/${esc(r.record.path)}</a>${r.messages.length ? '<div class="sub">' + r.messages.map(esc).join('<br>') + '</div>' : ''}</div>`; toast('Zapisano dashboard.'); b.textContent = 'Zapisz zmiany'; }
   catch (e) { $('#res').innerHTML = '<div class="card err">Błąd: ' + esc(e.message) + '</div>'; b.textContent = D.id ? 'Zapisz zmiany' : 'Utwórz dashboard'; }
   b.disabled = false;
 }
@@ -404,10 +406,11 @@ function lyRender() {
     ${ctl ? '<h3 class="lbl">Ukryte bloki</h3>' + (ctl.indexOf('data-lshow') >= 0 ? ctl : '<div class="sub">Brak – wszystkie bloki są na ekranie. Ukryjesz blok krzyżykiem w jego rogu.</div>') : ''}
     <h3 class="lbl">Siatka</h3><div class="row"><button class="g" id="lundo"${LY.hist.length ? '' : ' disabled'}>${ic('undo')}Cofnij</button>${dev === 'phone' ? '' : `<button class="g" id="ldef">${ic('view-grid-outline')}Siatka domyślna</button>`}<button class="g" id="lcls">${ic('backup-restore')}Klasyczny: ${LY_DEV[dev][0].toLowerCase()}</button></div>
     <div class="sub" style="margin-top:10px">Urządzenie zmienisz też na dolnym pasku. ● = urządzenie ma własny zapisany układ.</div>
-    <div class="row" style="margin-top:14px"><button id="lsave"${LY.dirty ? '' : ' disabled'}>${ic('check')}Zapisz układ</button><button class="g" id="lback">Wróć do listy</button></div>`;
+    <div class="row" style="margin-top:14px"><button id="lsave"${LY.dirty ? '' : ' disabled'}>${ic('check')}Zapisz układ</button><button class="g" id="lback">Wróć do listy</button><button class="g" id="llive">${ic('pencil-outline')}Edycja na żywo</button></div>`;
   barDraw();
   $$('[data-ldev]').forEach((b) => b.onclick = () => { LY.dev = DEV = b.dataset.ldev; lyRender(); });
   $('#lback').onclick = () => { if (LY.dirty && !confirm('Wyjść bez zapisu zmian układu?')) return; showList(); };
+  if ($('#llive')) $('#llive').onclick = () => { LAYM = 'live'; layLive(); };
   $('#lundo').onclick = () => { const h = LY.hist.pop(); if (h) { LY.cur = JSON.parse(h); lyRender(); } };
   if ($('#ldef')) $('#ldef').onclick = () => { lySnap(); T.blocks = lyDef(T.rows); T.hide = []; T.own = true; lyRender(); };
   $('#lcls').onclick = () => { lySnap(); LY.cur[dev] = dev === 'phone' ? {order: LY_IDS.slice(), hide: [], clear: true} : {native: false, cols: 24, rows: lyGrid(dev).rows, blocks: lyDef(lyGrid(dev).rows), hide: [], clear: true}; toast('Po zapisie ' + LY_DEV[dev][0].toLowerCase() + ' wróci do układu z kreatora.'); lyRender(); };
@@ -453,43 +456,112 @@ function selectDash(id) { CUR = LIST.find((r) => r.id === id) || CUR; try { loca
 function tabsDraw() { const t = $('#tabs'); if (!t) return; t.innerHTML = TABS.map((x) => `<button class="${TAB === x[0] ? 'on' : ''}" data-tab="${x[0]}">${ic(x[2])}<span>${x[1]}</span></button>`).join('') + `<span class="ver">v${esc(INFO.version)}</span>`;
   $$('[data-tab]', t).forEach((b) => b.onclick = () => setTab(b.dataset.tab)); }
 async function setTab(t) {
+  if (PVD || PICK) { PVD = false; pickSet(false); LIVE = null; }   /* niezapisany szkic w podgladzie - wroc do zapisanej wersji */
+  if (TAB === 'lay' && t !== 'lay') LIVE = null;
   TAB = t; tabsDraw(); const app = $('#app');
   if (t === 'dash') return showList();
-  if (t === 'cfg') { if (D && (!D.id || (CUR && D.id === CUR.id))) return render(); if (CUR && CUR.external) { D = null; app.innerHTML = `<h2 class="pt">Konfiguracja</h2><div class="card"><b>${esc(CUR.name)}</b> powstał poza Aurora Managerem, więc kreator go nie zmienia. Możesz zmienić jego <b>układ ekranu</b> (zakładka Układ) albo utworzyć nowy dashboard w Managerze.</div><div class="row"><button id="cfgnew">${ic('plus')}Nowy dashboard</button><button class="g" id="cfglay">${ic('view-grid-outline')}Układ</button></div>`; $('#cfgnew').onclick = () => startNew(); $('#cfglay').onclick = () => setTab('lay'); barDraw(); return canvasDraw(); } if (!CUR) { app.innerHTML = '<div class="card">Nie masz jeszcze dashboardu.</div>'; return startNew(); } app.innerHTML = '<div class="card">Wczytywanie konfiguracji…</div>'; await loadCat().catch(() => {}); return startEdit(CUR.id); }
-  if (t === 'lay') { if (!CUR) { app.innerHTML = '<div class="card">Najpierw utwórz dashboard (zakładka Dashboardy).</div>'; barDraw(); return canvasDraw(); } return showLayout(CUR); }
+  if (t === 'cfg') { if (D && (!D.id || (CUR && D.id === CUR.id))) return render(); if (CUR && CUR.external) { D = null; app.innerHTML = `<h2 class="pt">Konfiguracja</h2><div class="card"><b>${esc(CUR.name)}</b> powstał poza Aurora Managerem. Po <b>przejęciu</b> edytujesz w kreatorze jego pokoje, urządzenia, moduły, dock i motyw – z podglądem na żywo. Zapis zmienia tylko kartę Aurory i tylko to, co zmienisz; reszta dashboardu zostaje, a poprzednia wersja trafia do kopii.</div><div class="row"><button id="cfgadopt">${ic('check')}Przejmij do Managera</button><button class="g" id="cfglay">${ic('view-grid-outline')}Tylko układ</button></div>`; $('#cfgadopt').onclick = () => adoptDash(CUR.path); $('#cfglay').onclick = () => setTab('lay'); barDraw(); return canvasDraw(); } if (!CUR) { app.innerHTML = '<div class="card">Nie masz jeszcze dashboardu.</div>'; return startNew(); } app.innerHTML = '<div class="card">Wczytywanie konfiguracji…</div>'; await loadCat().catch(() => {}); return startEdit(CUR.id); }
+  if (t === 'lay') { if (!CUR) { app.innerHTML = '<div class="card">Najpierw utwórz dashboard (zakładka Dashboardy).</div>'; barDraw(); return canvasDraw(); } return LAYM === 'live' ? layLive() : showLayout(CUR); }
   if (t === 'guard') return showGuard();
   if (t === 'cards') { D = null; app.innerHTML = `<h2 class="pt">Karty i kopie</h2><div class="sub">Karty Aurory, których potrzebują dashboardy, oraz kopie zapasowe ustawień.</div><h3 class="lbl">Karty w Home Assistant</h3><div class="card" id="cardsbox"><span class="sub">Sprawdzanie…</span></div><h3 class="lbl">Kopie zapasowe</h3><div class="card"><div class="sub" style="margin-bottom:10px">Kopie konfiguracji dashboardów i przywracanie.</div><a class="btn g" href="manager/">${ic('backup-restore')}Otwórz kopie zapasowe</a></div>`; cardsBox(); barDraw(); return canvasDraw(); }
 }
 function barStatus(s) { STAT = s; const e = $('#bstat'); if (e) e.textContent = s; }
 function barDraw() {
-  const b = $('#bar'); if (!b) return; const lay = TAB === 'lay' && LY, cfg = TAB === 'cfg' && D, can = lay ? LY.dirty : !!cfg;
+  const b = $('#bar'); if (!b) return; const ll = TAB === 'lay' && LAYM === 'live', lay = TAB === 'lay' && LAYM !== 'live' && LY, cfg = TAB === 'cfg' && D, can = ll || (lay ? LY.dirty : !!cfg);
   b.innerHTML = `<button class="done" id="bsave"${can ? '' : ' disabled'}>${ic('check')}${cfg && !D.id ? 'Utwórz' : 'Zapisz'}</button>
-    <button id="bundo" title="Cofnij"${lay && LY.hist.length ? '' : ' disabled'}>${ic('undo')}</button>
+    <button id="bundo" title="Cofnij"${ll || (lay && LY.hist.length) ? '' : ' disabled'}>${ic('undo')}</button>${cfg && D.cfg ? `<button id="bpick" class="${PICK ? 'on' : ''}" title="Wskaż element w podglądzie">${ic('pencil-outline')}Wskaż</button>` : ''}
     <select id="bdash" title="Dashboard">${LIST.map((r) => `<option value="${esc(r.id)}"${CUR && CUR.id === r.id ? ' selected' : ''}>${esc(r.name)}</option>`).join('') || '<option>— brak dashboardów —</option>'}</select>
     <select id="bdev" title="Urządzenie">${Object.keys(DEVS).map((d) => `<option value="${d}"${d === DEV ? ' selected' : ''}>${DEVS[d][0]}</option>`).join('')}</select>
     <span class="docks">${['left', 'bottom', 'right'].map((d) => `<button data-dock="${d}" class="${document.body.classList.contains('dock-' + d) ? 'on' : ''}" title="Panel: ${({left: 'z lewej', bottom: 'na dole', right: 'z prawej'})[d]}">${ic('dock-' + d)}</button>`).join('')}</span>
     ${CUR ? `<a class="btn g" id="bopen" href="/${esc(CUR.path)}/home" target="_top" title="Otwórz dashboard">${ic('open-in-new')}</a>` : ''}<span id="bstat">${esc(STAT)}</span>`;
-  $('#bsave').onclick = async () => { if (lay) return $('#lsave') && $('#lsave').click(); if (cfg) { if (STEP !== 'save') await go('save'); if ($('#save')) doSave(); } };
-  $('#bundo').onclick = () => { if (lay && $('#lundo')) $('#lundo').click(); };
+  $('#bsave').onclick = async () => { if (ll) return edCard('save'); if (lay) return $('#lsave') && $('#lsave').click(); if (cfg) { if (STEP !== 'save') await go('save'); if ($('#save')) doSave(); } };
+  $('#bundo').onclick = () => { if (ll) return edCard('undo'); if (lay && $('#lundo')) $('#lundo').click(); };
+  if ($('#bpick')) $('#bpick').onclick = () => pickSet(!PICK);
   $('#bdash').onchange = (e) => { selectDash(e.target.value); LIVE = null; if (TAB === 'cfg') { D = null; setTab('cfg'); } else if (TAB === 'lay') setTab('lay'); else { if (TAB === 'dash') showList(); canvasDraw(); barDraw(); } };
-  $('#bdev').onchange = (e) => { DEV = e.target.value; try { localStorage.setItem('am_dev', DEV); } catch (x) { /* ignore */ } if (TAB === 'lay' && LY) { LY.dev = DEV; lyRender(); } else canvasDraw(); };
+  $('#bdev').onchange = (e) => { DEV = e.target.value; try { localStorage.setItem('am_dev', DEV); } catch (x) { /* ignore */ } if (TAB === 'lay' && LAYM === 'live') return layLive(); if (TAB === 'lay' && LY) { LY.dev = DEV; lyRender(); } else canvasDraw(); };
   $$('[data-dock]', b).forEach((x) => x.onclick = () => { dockSet(x.dataset.dock); barDraw(); });
 }
 /* podglad: zywy dashboard (prawdziwa karta z danymi z HA) w ramce urzadzenia; nowy, niezapisany dashboard - podglad schematyczny */
 function canvasDraw() {
-  const c = $('#canvas'); if (!c || TAB === 'lay') return;
+  const c = $('#canvas'); if (!c || (TAB === 'lay' && LAYM !== 'live')) return;
+  if (D && !D.id && D.cfg && STEP !== 'start' && LIST.length) { const host = LIST[0], key = 'draft|' + host.path + '|' + DEV; if (LIVE !== key || !c.querySelector('iframe')) { LIVE = key; const d = DEVS[DEV]; c.innerHTML = `<div class="devf ${DEV}"><div class="devs" style="width:${d[2]}px;height:${d[3]}px"><iframe src="/${esc(host.path)}/home?device=${DEV}" title="Podgląd szkicu"></iframe></div><div class="devl">${ic(d[1])}Szkic: ${esc(D.name || 'nowy dashboard')} · ${d[0]} · przed utworzeniem</div></div>`; const f = c.querySelector('iframe'); f.onload = () => { hideSide(f); pvQueue(); }; } fitLive(); return pvQueue(); }
   if (D && !D.id) { if (STEP === 'start' || !D.cfg) { c.innerHTML = `<div class="ph">${ic('view-dashboard-outline')}<b>Nowy dashboard</b><span>Podgląd pojawi się po wybraniu pokoi.</span></div>`; LIVE = null; return; }
     const vis = D.blocks.order.filter((id) => !D.blocks.hide.includes(id)); c.innerHTML = `<div class="schem ${DEV}">${DEV === 'phone' ? previewPhone(vis) : previewTablet(D.blocks.hide)}<div class="sub" style="text-align:center;margin-top:8px">Podgląd schematyczny – prawdziwy dashboard zobaczysz po zapisie.</div></div>`; LIVE = null; return; }
   if (!CUR) { c.innerHTML = `<div class="ph">${ic('view-dashboard-outline')}<b>Brak dashboardu</b><span>Utwórz pierwszy dashboard w zakładce Dashboardy.</span></div>`; LIVE = null; return; }
   const key = CUR.path + '|' + DEV; if (LIVE === key && c.querySelector('iframe')) return fitLive(); LIVE = key; const d = DEVS[DEV];
   c.innerHTML = `<div class="devf ${DEV}"><div class="devs" style="width:${d[2]}px;height:${d[3]}px"><iframe src="/${esc(CUR.path)}/home?device=${DEV}" title="Podgląd ${esc(CUR.name)}"></iframe></div><div class="devl">${ic(d[1])}${esc(CUR.name)} · ${d[0]} · na żywo</div></div>`;
-  const f = c.querySelector('iframe'); f.onload = () => hideSide(f); fitLive();
+  const f = c.querySelector('iframe'); f.onload = () => { hideSide(f); PVC = null; if (TAB === 'cfg' && D && D.cfg) pvQueue(); if (TAB === 'lay' && LAYM === 'live') edOpenSoon(); }; fitLive();
+  if (TAB === 'cfg' && D && D.cfg) pvQueue();
 }
 function fitLive() { const s = $('#stage'), w = s && s.querySelector('.devs'); if (!w) return; const d = DEVS[DEV], k = Math.min((s.clientWidth - 40) / d[2], (s.clientHeight - 70) / d[3], 1); w.style.transform = 'scale(' + Math.max(.15, k) + ')'; w.parentNode.style.width = (d[2] * k) + 'px'; w.parentNode.style.height = (d[3] * k + 30) + 'px'; }
 /* w podgladzie chowamy pasek boczny Home Assistanta (tylko w tej ramce, bez zmiany ustawien uzytkownika) */
-function hideSide(f) { let n = 0, fixed = false; const want = (f.getAttribute('src') || '').split('?')[0]; const t = setInterval(() => { n++; try { if (!fixed && want && f.contentWindow.location.pathname !== want) { fixed = true; f.contentWindow.location.replace(f.getAttribute('src')); return; }   /* HA w ramce czasem otwiera ostatnia strone zamiast podgladu */
+function hideSide(f) {
+  /* straznik adresu: polecenia Browser Mod (np. „przejdz na strone”) trafiaja tez do HA w ramce podgladu - wracamy na podgladany dashboard */
+  if (!f.__amWatch) { const want = '/' + ((f.getAttribute('src') || '').split('/')[1] || ''); f.__amWatch = setInterval(() => { if (!f.isConnected) { clearInterval(f.__amWatch); return; } try { const p = f.contentWindow.location.pathname; if (want.length > 1 && p !== want && !p.startsWith(want + '/')) { PVC = null; f.contentWindow.location.replace(f.getAttribute('src')); } } catch (e) { /* ignore */ } }, 1500); }
+  let n = 0; const t = setInterval(() => { n++; try {
   const d = f.contentDocument, ha = d && d.querySelector('home-assistant'), mn = ha && ha.shadowRoot && ha.shadowRoot.querySelector('home-assistant-main'), r = mn && mn.shadowRoot, dr = r && r.querySelector('ha-drawer');
   if (dr && dr.shadowRoot) { const add = (root, css) => { if (root.querySelector('#amhide')) return; const s = d.createElement('style'); s.id = 'amhide'; s.textContent = css; root.appendChild(s); };
     add(r, 'ha-sidebar{display:none!important}'); add(dr.shadowRoot, '.mdc-drawer{display:none!important}.mdc-drawer-app-content{margin-left:0!important;padding-left:0!important;width:100%!important;--mdc-drawer-width:0px}'); dr.style.setProperty('--mdc-drawer-width', '0px'); clearInterval(t); } } catch (e) { clearInterval(t); } if (n > 60) clearInterval(t); }, 400); }
 
 async function loadList() { const own = await api('api/dashboards'); let ext = []; try { ext = await api('api/dashboards/external'); } catch (e) { /* ignore */ } LIST = own.concat(ext); }
+
+
+/* ===== Aurora Manager 4.2: edycja z podgladem na zywo ===== */
+let PVD = false, PVC = null, PVT = null, PICK = false, LAYM = 'live';
+const SNAPK = ['nav', 'blocks', 'theme', 'scheme', 'modules', 'ui'];
+function snapOf(d) { const o = {}; SNAPK.forEach((k) => { o[k] = JSON.stringify(d[k] === undefined ? null : d[k]); }); return o; }
+function touchedOf(d) { const s = d._snap; if (!s) return SNAPK.slice(); return SNAPK.filter((k) => JSON.stringify(d[k] === undefined ? null : d[k]) !== s[k]); }
+/* karta Aurory w ramce podgladu (ten sam adres co Manager - dostep bezposredni) */
+function pvCard() {
+  const f = $('#canvas iframe'); if (!f) return null; if (PVC && PVC.isConnected) return PVC;
+  try { const find = (root) => { const x = root.querySelector('aurora-pulse-card'); if (x) return x; for (const e of root.querySelectorAll('*')) { if (e.shadowRoot) { const y = find(e.shadowRoot); if (y) return y; } } return null; }; PVC = f.contentDocument ? find(f.contentDocument) : null; } catch (e) { PVC = null; }
+  return PVC;
+}
+/* szkic z kreatora -> prawdziwa karta w podgladzie (bez zapisu); odswiezane po kazdej zmianie w panelu */
+function pvQueue() { if (TAB !== 'cfg' || !D || !D.cfg) return; clearTimeout(PVT); PVT = setTimeout(pvApply, 450); }
+async function pvApply(n) {
+  const card = pvCard(); if (!card || !card._hass) { if ((n || 0) < 40) PVT = setTimeout(() => pvApply((n || 0) + 1), 500); return; }
+  let conf; try { conf = await api('api/preview', {body: Object.assign({}, D, {touched: touchedOf(D), name: D.name || 'Podgląd'})}); } catch (e) { return barStatus('Podgląd: ' + e.message); }
+  if (TAB !== 'cfg' || !D) return; const key = JSON.stringify(conf); if (card.__amKey === key) return; card.__amKey = key;
+  try { const h = card._hass; card.setConfig(conf); card.hass = h; PVD = true; barStatus(D.id ? 'Podgląd zmian – niezapisane' : 'Podgląd szkicu'); if (PICK) pickStyle(true); } catch (e) { barStatus('Podgląd: ' + e.message); }
+}
+document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('#app')) pvQueue(); }, true);
+document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#app')) pvQueue(); }, true);
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#app')) pvQueue(); }, true);
+/* Wskaz element: klik w podgladzie otwiera jego ustawienia w panelu */
+const PICK_SEL = '[data-a="room"][data-r], [data-e], #wxt, #hero, #schl, #chips, #sect, #pulse, #dock, #bnav, .bn-c';
+function pickStyle(on) { const c = pvCard(); if (!c || !c.shadowRoot) return; let s = c.shadowRoot.getElementById('ampick'); if (!on) { if (s) s.remove(); return; } if (!s) { s = document.createElement('style'); s.id = 'ampick'; c.shadowRoot.appendChild(s); }
+  s.textContent = PICK_SEL.split(', ').join(':hover, ') + ':hover { outline: 2px solid #7aa2ff !important; outline-offset: 3px; cursor: crosshair !important; border-radius: 16px; } #root { cursor: crosshair; }'; }
+function pickSet(on) {
+  PICK = !!on; const c = pvCard(); pickStyle(PICK);
+  if (c && c.shadowRoot && !c.__amPick) { c.__amPick = (ev) => { if (!PICK) return; ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); pickHit(ev); }; c.shadowRoot.addEventListener('click', c.__amPick, true); }
+  if (PICK && !c) toast('Podgląd jeszcze się wczytuje…'); barDraw();
+}
+async function pickHit(ev) {
+  const t = ev.composedPath ? ev.composedPath()[0] : ev.target, el = t && t.closest ? t : null; if (!el || !D || !D.cfg) return;
+  const R = D.cfg.rooms || [], rm = el.closest('[data-a="room"][data-r]'), en = el.closest('[data-e]');
+  let i = -1;
+  if (rm) i = R.findIndex((r) => (r.id || '') === rm.dataset.r || slugId(r.name) === rm.dataset.r);
+  if (i < 0 && en) { const e = en.dataset.e; i = R.findIndex((r) => (r.dev || []).some((d) => d[0] === e) || (r.mp || []).includes(e) || [r.t, r.h, r.lux, r.occ, r.climate].includes(e)); }
+  if (i >= 0) { await go('rooms'); const rows = $$('.room'); rows.forEach((x) => x.classList.toggle('open', +x.dataset.i === i)); const row = rows.find((x) => +x.dataset.i === i); if (row) row.scrollIntoView({block: 'start', behavior: 'smooth'}); return toast('Pokój: ' + R[i].name); }
+  if (el.closest('#dock, #bnav')) { await go('nav'); return toast('Dock i menu'); }
+  if (el.closest('#wxt, #hero, #schl, #chips, #sect, #pulse, .bn-c')) { await go('home'); const pos = el.closest('#chips, #sect, #pulse') ? $$('#app h2').find((h) => /sprawdza/i.test(h.textContent)) : $$('#app h2')[0]; if (pos) pos.scrollIntoView({block: 'start', behavior: 'smooth'}); return toast(el.closest('#chips, #sect, #pulse') ? 'Alarmy i uwagi (Teraz, Puls domu)' : 'Pogoda i dom'); }
+  toast('Ten element nie ma osobnych ustawień – wybierz pokój, światło, pogodę, Teraz albo dock.');
+}
+/* przejecie dashboardu spoza Managera */
+async function adoptDash(path) {
+  if (!confirm('Przejąć dashboard /' + path + ' do Aurora Managera?\n\nKreator będzie mógł zmieniać jego pokoje, urządzenia, moduły, dock i motyw. Zapis zmienia tylko kartę Aurory i tylko to, co zmienisz; poprzednia wersja trafia do kopii.')) return;
+  try { const r = await api('api/adopt', {body: {path}}); await loadList(); selectDash(r.record.id); toast('Przejęto – możesz edytować.'); LIVE = null; setTab('cfg'); } catch (e) { toast('Błąd: ' + e.message); }
+}
+/* Uklad: tryb edycji samej karty w zywym podgladzie */
+function layLive() {
+  const app = $('#app'); LIVE = null; canvasDraw();
+  app.innerHTML = `<div class="ph2"><h2 class="pt">Układ · ${esc(CUR.name)}</h2><div class="segs">${Object.keys(DEVS).map((d) => `<button class="seg${d === DEV ? ' on' : ''}" data-ldv="${d}">${DEVS[d][0]}</button>`).join('')}</div></div>
+    <div class="sub">Edytujesz bezpośrednio w podglądzie na żywo: przeciągnij blok, narożnikiem zmienisz rozmiar, oko ukrywa blok. Pasek edycji jest też na dole podglądu. Zapis widać od razu na wszystkich ekranach.</div>
+    <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button><button class="g" id="lyschem">${ic('view-grid-outline')}Siatka schematyczna</button></div>`;
+  $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
+  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyschem').onclick = () => { LAYM = 'schem'; LIVE = null; showLayout(CUR); };
+  barDraw();
+}
+function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; } if (!c._ed) c._pEdOpen(); if (!c.__amEdHook) { c.__amEdHook = 1; const o = c._pEdClose.bind(c); c._pEdClose = () => { o(); barStatus('Układ zapisany lub zamknięty'); }; } barStatus('Edycja układu w podglądzie'); }
+function edCard(a) { const c = pvCard(), b = c && c.shadowRoot && c.shadowRoot.querySelector('#edbar [data-ed="' + a + '"]'); if (b && !b.disabled) b.click(); else if (a === 'save') toast('Brak zmian do zapisania'); }

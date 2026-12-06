@@ -10,7 +10,7 @@ import mgr
 import guard_setup
 
 STATIC = os.path.join(HERE, 'static')
-UI_VERSION = '4.1.0'
+UI_VERSION = '4.2.0'
 TYPES = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png'}
 
 
@@ -79,6 +79,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, mgr.save(self._body()))
             if p == '/api/layout':
                 b = self._body(); return self._send(200, mgr.layout_set(b.get('path'), b.get('value')))
+            if p == '/api/adopt':
+                return self._send(200, mgr.adopt(self._body().get('path')))
+            if p == '/api/preview':
+                return self._send(200, mgr.preview_card(self._body()))
             if p == '/api/guard/create':
                 return self._send(200, guard_setup.create(self._body()))
             if p == '/api/guard/remove':
