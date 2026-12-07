@@ -2224,7 +2224,11 @@ class AuroraPulseCard extends AuroraBase {
     try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); if (!this._bed && this._pg) { this._pg.bento = null; if (this._hass) this._pRender(); } }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
       .then((u) => { this._lyUn = u; }).catch(() => { this._lySub = 0; }); } catch (e) { this._lySub = 0; }
   }
-  _pEdDef(rows) {   /* domyslny swobodny uklad (24 kolumny) - odpowiada klasycznemu ukladowi Pulse */
+  _pEdDef(rows) {   /* domyslny uklad na gestej siatce 48 kolumn: uklad 24-kolumnowy w podwojnej rozdzielczosci, ostatni rzad dociagniety do dolu */
+    const r = Math.max(8, Math.floor(rows / 2)), b = this._pEdDef24(r), o = {};
+    Object.keys(b).forEach((k) => { const x = b[k]; o[k] = {x: x.x * 2, y: x.y * 2, w: x.w * 2, h: x.h * 2}; if (x.y + x.h === r) o[k].h = rows - o[k].y; }); return o;
+  }
+  _pEdDef24(rows) {   /* domyslny swobodny uklad (24 kolumny) - odpowiada klasycznemu ukladowi Pulse */
     const R = rows, ch = Math.max(2, Math.round(R * .2)), lh = Math.max(2, Math.round(R * .27)), ph = Math.max(3, R - ch - lh), wh = Math.max(2, Math.round(R * .2)), sh = Math.max(2, Math.round((R - wh) * .45)), nh = Math.max(2, R - wh - sh);
     return {weather: {x: 0, y: 0, w: 6, h: wh}, school: {x: 0, y: wh, w: 6, h: sh}, now: {x: 0, y: wh + sh, w: 6, h: nh}, clock: {x: 6, y: 0, w: 12, h: ch}, pulse: {x: 6, y: ch, w: 12, h: ph}, lights: {x: 6, y: ch + ph, w: 12, h: lh}, rooms: {x: 18, y: 0, w: 6, h: R}};
   }
@@ -2234,15 +2238,15 @@ class AuroraPulseCard extends AuroraBase {
     this._pCloseV(); const dev = this._pDev(), cur = this._pLay(), ids = ['clock', 'weather', 'school', 'now', 'pulse', 'lights', 'rooms'];
     if (!this._tb) { const P = (cur && cur.phone) || {}, ord = (P.order || []).filter((k) => ids.indexOf(k) >= 0); ids.forEach((k) => { if (ord.indexOf(k) < 0) ord.push(k); }); this._ed = {dev: 'phone', order: ord, hide: (cur && cur.phone ? (P.hide || []) : ['lights']).slice(), size: JSON.parse(JSON.stringify(P.size || {})), hist: []}; }
     else {
-      const sc = this.shadowRoot.getElementById('scroll'), W = sc ? sc.clientWidth : window.innerWidth, H = sc ? sc.clientHeight : window.innerHeight, R = Math.max(8, Math.min(24, Math.round(24 * H / Math.max(W, 1))));
+      const sc = this.shadowRoot.getElementById('scroll'), W = sc ? sc.clientWidth : window.innerWidth, H = sc ? sc.clientHeight : window.innerHeight, R = Math.max(16, Math.min(48, Math.round(48 * H / Math.max(W, 1))));   /* gesta siatka: 48 kolumn, wiersze wg proporcji ekranu */
       const T = cur && cur.tablet && !cur.tablet.native && cur.tablet.blocks ? cur.tablet : null; let B, rows = R, hide = T ? (T.hide || []).slice() : ((cur && cur.tablet && cur.tablet.hide) || []).slice();
-      if (T) { const kx = 24 / (T.cols || 24), ky = R / (T.rows || R); B = {}; Object.keys(T.blocks).forEach((k) => { const b = T.blocks[k]; B[k] = {x: Math.round(b.x * kx), y: Math.round(b.y * ky), w: Math.max(2, Math.round(b.w * kx)), h: Math.max(2, Math.round(b.h * ky))}; }); }
+      if (T) { const kx = 48 / (T.cols || 24), ky = R / (T.rows || R); B = {}; Object.keys(T.blocks).forEach((k) => { const b = T.blocks[k]; B[k] = {x: Math.round(b.x * kx), y: Math.round(b.y * ky), w: Math.max(2, Math.round(b.w * kx)), h: Math.max(2, Math.round(b.h * ky))}; }); }
       else B = this._pEdDef(rows);
       const tiles = !!(T && T.tiles), base = tiles ? ['clock', 'weather', 'school', 'now', 'pulse'] : ids;
       base.forEach((k) => { if (!B[k]) { B[k] = this._pEdDef(rows)[k]; if (hide.indexOf(k) < 0) hide.push(k); } });
-      this._ed = {dev, cols: 24, rows, blocks: B, hide, hist: [], tiles: true};
+      this._ed = {dev, cols: 48, rows, blocks: B, hide, hist: [], tiles: true};
       if (!tiles) { const t = this._pEdTiles(B, hide); this._ed.blocks = t.B; this._ed.hide = t.H; this._ed.opt0 = t.O; this._ed.conv = true; }   /* uklad sekcji -> kafelki (pokoje i swiatla osobno) */
-      else this._roomsL().forEach((r) => { const k = 'room:' + r.id; if (!B[k]) { B[k] = {x: 0, y: 0, w: 6, h: 2}; hide.push(k); } });   /* nowy pokoj: ukryty, do pokazania */
+      else this._roomsL().forEach((r) => { const k = 'room:' + r.id; if (!B[k]) { B[k] = {x: 0, y: 0, w: 12, h: 4}; hide.push(k); } });   /* nowy pokoj: ukryty, do pokazania */
     }
     this._ed.opt = JSON.parse(JSON.stringify(this._pOptSaved())); if (this._ed.opt0) { Object.assign(this._ed.opt, this._ed.opt0); delete this._ed.opt0; } this._ed.lim = JSON.parse(JSON.stringify((this._lyOv || {}).lim || {}));
     this._ed.orig = this._ed.conv ? '' : this._pEdKey();   /* przejscie z sekcji na kafelki mozna od razu zapisac */
@@ -2261,11 +2265,11 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pEdTiles(B, hide) {   /* uklad sekcji -> uklad kafelkowy: pole Pokoje dzielone na kafelki pokoi, pole Swiatla na kafelki swiatel */
     const out = {}, H = hide.filter((k) => k !== 'rooms' && k !== 'lights'), O = {}; ['clock', 'weather', 'school', 'now', 'pulse'].forEach((k) => { if (B[k]) out[k] = Object.assign({}, B[k]); });
-    const rooms = this._roomsL(), rb = B.rooms && hide.indexOf('rooms') < 0 ? B.rooms : null, ra = rb ? this._pEdArea(rb, rooms.length, 3, 2) : [];
-    rooms.forEach((r, i) => { const k = 'room:' + r.id; if (ra[i]) out[k] = ra[i]; else { out[k] = {x: 0, y: 0, w: 6, h: 2}; H.push(k); } });
+    const rooms = this._roomsL(), rb = B.rooms && hide.indexOf('rooms') < 0 ? B.rooms : null, ra = rb ? this._pEdArea(rb, rooms.length, 6, 4) : [];
+    rooms.forEach((r, i) => { const k = 'room:' + r.id; if (ra[i]) out[k] = ra[i]; else { out[k] = {x: 0, y: 0, w: 12, h: 4}; H.push(k); } });
     const lb = B.lights && hide.indexOf('lights') < 0 ? B.lights : null;
-    if (lb) { const LP = this._pLP || [], c = Math.max(1, Math.floor(lb.w / 4)), ww = Math.floor(lb.w / c), cap = c * Math.max(1, Math.floor(lb.h / 2));
-      LP.slice(0, cap).forEach((x, i) => { const k = 'light:' + (i + 1); out[k] = {x: lb.x + (i % c) * ww, y: lb.y + Math.floor(i / c) * 2, w: ww, h: 2}; O[k] = {e: x[0]}; }); }
+    if (lb) { const LP = this._pLP || [], c = Math.max(1, Math.floor(lb.w / 8)), ww = Math.floor(lb.w / c), cap = c * Math.max(1, Math.floor(lb.h / 4));
+      LP.slice(0, cap).forEach((x, i) => { const k = 'light:' + (i + 1); out[k] = {x: lb.x + (i % c) * ww, y: lb.y + Math.floor(i / c) * 4, w: ww, h: 4}; O[k] = {e: x[0]}; }); }
     return {B: out, H, O};
   }
   _pEdSpot(k, w, h) { const E = this._ed; for (let hh = h; hh >= 2; hh--) for (let ww = w; ww >= 2; ww--) for (let y = 0; y + hh <= E.rows; y++) for (let x = 0; x + ww <= E.cols; x++) if (this._pEdFits(k, x, y, ww, hh)) return {x, y, w: ww, h: hh}; return null; }
@@ -2273,7 +2277,7 @@ class AuroraPulseCard extends AuroraBase {
   _pEdSel(k) { const E = this._ed; if (!E) return; E.sel = k || null; this._pEdDraw(); }
   _pEdOptSet(k, patch) { const E = this._ed; if (!E) return; this._pEdSnap(); const o = Object.assign({}, E.opt[k] || {}, patch); Object.keys(o).forEach((x) => { if (o[x] === undefined || o[x] === null || (Array.isArray(o[x]) && !o[x].length && x !== 'show')) delete o[x]; }); if (Object.keys(o).length) E.opt[k] = o; else delete E.opt[k]; this._pRender(); this._pApplyLayout(); this._pEdDraw(); }
   _pEdLimSet(k, n) { const E = this._ed; if (!E) return; this._pEdSnap(); const d = Object.assign({}, E.lim[E.dev] || {}); if (n > 0) d[k] = n; else delete d[k]; if (Object.keys(d).length) E.lim[E.dev] = d; else delete E.lim[E.dev]; this._pRender(); this._pEdDraw(); }
-  _pEdAddLight(e) { const E = this._ed; if (!E || !E.tiles) return false; let n = 1; while (E.blocks['light:' + n]) n++; const k = 'light:' + n, sp = this._pEdSpot(k, 4, 2); if (!sp) { this._pToast('Brak miejsca – zmniejsz inne kafelki'); return false; }
+  _pEdAddLight(e) { const E = this._ed; if (!E || !E.tiles) return false; let n = 1; while (E.blocks['light:' + n]) n++; const k = 'light:' + n, sp = this._pEdSpot(k, 8, 4); if (!sp) { this._pToast('Brak miejsca – zmniejsz inne kafelki'); return false; }
     this._pEdSnap(); E.blocks[k] = sp; E.opt[k] = {e}; E.sel = k; this._pRender(); this._pApplyLayout(); this._pEdDraw(); return true; }
   _pEdShow(k) { const b = document.createElement('button'); b.dataset.ed = 'show'; b.dataset.k = k; this._pEdAct({target: b}); }
   _pEdClose() { const sr = this.shadowRoot; this._ed = null; sr.querySelectorAll('.edf, #edgrid, #edbar, #edph').forEach((x) => x.remove()); if (typeof this._edOnDraw === 'function') this._edOnDraw(); sr.getElementById('root').classList.remove('ed'); this._pTb(); if (this._hass) this._pRender(); }

@@ -493,7 +493,7 @@ function canvasDraw() {
   const f = c.querySelector('iframe'); f.onload = () => { hideSide(f); PVC = null; if (TAB === 'cfg' && D && D.cfg) pvQueue(); if (TAB === 'lay' && LAYM === 'live') edOpenSoon(); }; fitLive();
   if (TAB === 'cfg' && D && D.cfg) pvQueue();
 }
-function fitLive() { const s = $('#stage'), w = s && s.querySelector('.devs'); if (!w) return; const d = DEVS[DEV], k = Math.min((s.clientWidth - 40) / d[2], (s.clientHeight - 70) / d[3], 1); w.style.transform = 'scale(' + Math.max(.15, k) + ')'; w.parentNode.style.width = (d[2] * k) + 'px'; w.parentNode.style.height = (d[3] * k + 30) + 'px'; }
+function fitLive() { const s = $('#stage'), w = s && s.querySelector('.devs'); if (!w) return; const d = DEVS[DEV], k = DEV === 'phone' ? Math.min((s.clientWidth - 16) / d[2], (s.clientHeight - 40) / d[3], 1) : (s.clientWidth - 16) / d[2];   /* tablet / komputer: zawsze cala dostepna szerokosc (proporcje ekranu zachowane, przy niskim oknie podglad sie przewija) */   /* tablet / komputer: podglad na cala dostepna szerokosc (takze powiekszony) */ w.style.transform = 'scale(' + Math.max(.15, k) + ')'; w.parentNode.style.width = (d[2] * k) + 'px'; w.parentNode.style.height = (d[3] * k + 30) + 'px'; }
 /* w podgladzie chowamy pasek boczny Home Assistanta (tylko w tej ramce, bez zmiany ustawien uzytkownika) */
 function hideSide(f) {
   /* straznik adresu: polecenia Browser Mod (np. „przejdz na strone”) trafiaja tez do HA w ramce podgladu - wracamy na podgladany dashboard */
