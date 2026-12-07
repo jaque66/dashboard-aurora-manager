@@ -729,7 +729,7 @@ def layout_set(path, value):
             t = value.get(dev)
             if isinstance(t, dict):
                 cols, rows = int(t.get('cols') or 24), int(t.get('rows') or 15)
-                if not (4 <= cols <= 48 and 4 <= rows <= 48):
+                if not (4 <= cols <= 128 and 4 <= rows <= 128):
                     raise ValueError('nieprawidłowa siatka')
                 blocks = {}
                 for k, b in (t.get('blocks') or {}).items():
@@ -741,7 +741,9 @@ def layout_set(path, value):
                     blocks[k] = {'x': x, 'y': y, 'w': w, 'h': h}
                 out[dev] = {'native': False, 'cols': cols, 'rows': rows, 'blocks': blocks, 'hide': [h for h in (t.get('hide') or []) if h in blocks or h in dict((x[0], 1) for x in BLOCKS)]}
                 if t.get('tiles'):
-                    out[dev]['tiles'] = True   # uklad kafelkowy: pokoje i swiatla jako osobne kafelki
+                    out[dev]['tiles'] = True
+                if t.get('g') == 2:
+                    out[dev]['g'] = 2   # gesta siatka: odstepy marginesami   # uklad kafelkowy: pokoje i swiatla jako osobne kafelki
         p = value.get('phone')
         if isinstance(p, dict):
             ids = [x[0] for x in BLOCKS]
@@ -765,17 +767,19 @@ def layout_set(path, value):
                     t = ent.get(dev)
                     if isinstance(t, dict):
                         cols = int(t.get('cols') or 24)
-                        if not 4 <= cols <= 48:
+                        if not 4 <= cols <= 128:
                             raise ValueError('nieprawidłowa siatka widoku %s' % key)
                         bl = {}
                         for bid, b in list((t.get('blocks') or {}).items())[:80]:
                             if not re.match(r'^[a-z0-9-]{1,48}$', str(bid)):
                                 continue
                             x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
-                            if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 400:
+                            if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 2000:
                                 raise ValueError('blok %s poza siatką widoku %s' % (bid, key))
                             bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
                         e2[dev] = {'native': False, 'cols': cols, 'blocks': bl, 'hide': [str(h)[:48] for h in (t.get('hide') or [])][:80]}
+                        if t.get('g') == 2:
+                            e2[dev]['g'] = 2
                 p2 = ent.get('phone')
                 if isinstance(p2, dict):
                     e2['phone'] = {'order': [str(x)[:48] for x in (p2.get('order') or [])][:80], 'hide': [str(x)[:48] for x in (p2.get('hide') or [])][:80]}
@@ -790,17 +794,19 @@ def layout_set(path, value):
                 t = Bn.get(dev)
                 if isinstance(t, dict):
                     cols = int(t.get('cols') or 24)
-                    if not 4 <= cols <= 48:
+                    if not 4 <= cols <= 128:
                         raise ValueError('nieprawidłowa siatka Kafelek')
                     bl = {}
                     for bid, b in list((t.get('blocks') or {}).items())[:120]:
                         if not re.match(r'^[A-Za-z0-9_.-]{1,64}$', str(bid)):
                             continue
                         x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
-                        if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 400:
+                        if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 2000:
                             raise ValueError('kafelek %s poza siatką' % bid)
                         bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
                     bo[dev] = {'native': False, 'cols': cols, 'blocks': bl, 'hide': [str(h)[:64] for h in (t.get('hide') or [])][:120]}
+                    if t.get('g') == 2:
+                        bo[dev]['g'] = 2
             if bo:
                 out['bento'] = bo
         Sv = value.get('saver')
@@ -810,7 +816,7 @@ def layout_set(path, value):
                 t = Sv.get(dev)
                 if isinstance(t, dict):
                     cols, rows = int(t.get('cols') or 24), int(t.get('rows') or 30)
-                    if not (4 <= cols <= 48 and 4 <= rows <= 64):
+                    if not (4 <= cols <= 128 and 4 <= rows <= 128):
                         raise ValueError('nieprawidłowa siatka wygaszacza')
                     bl = {}
                     for bid, b in (t.get('blocks') or {}).items():
@@ -821,6 +827,8 @@ def layout_set(path, value):
                             raise ValueError('element %s poza ekranem wygaszacza' % bid)
                         bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
                     so[dev] = {'native': False, 'cols': cols, 'rows': rows, 'blocks': bl, 'hide': [h for h in (t.get('hide') or []) if h in bl or h in ('hello', 'clock', 'temp', 'weather', 'hum', 'alarms')]}
+                    if t.get('g') == 2:
+                        so[dev]['g'] = 2
             if so:
                 out['saver'] = so
         Lm = value.get('lim')

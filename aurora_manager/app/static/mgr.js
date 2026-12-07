@@ -564,7 +564,7 @@ function layLive() {
     <div class="row" style="margin-top:12px"><button id="lyreopen">${ic('pencil-outline')}Edytuj w podglądzie</button></div>`;
   lyViews();
   $$('[data-ldv]').forEach((b) => b.onclick = () => { DEV = b.dataset.ldv; try { localStorage.setItem('am_dev', DEV); } catch (e) { /* ignore */ } layLive(); });
-  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => { svPanel(); edOpenSoon(); }; 
+  $('#lyreopen').onclick = () => edOpenSoon(); $('#lyview').onchange = () => { svPanel(); tilePanel(); edOpenSoon(); }; 
   barDraw();
 }
 function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { if ((n || 0) < 40) setTimeout(() => edOpenSoon((n || 0) + 1), 500); return; }
@@ -620,7 +620,7 @@ function phList() {
 
 /* ustawienia wybranego kafelka (klikniecie kafelka w podgladzie) + dodawanie kafelkow swiatel i ukrytych kafelkow */
 function tilePanel() {
-  const box = $('#tilebox'), c = pvCard(); if (!box) return; const E = c && c._ed; if (!E) { box.innerHTML = ''; return; }
+  const box = $('#tilebox'), c = pvCard(); if (!box) return; const E = c && c._ed; if (!E || (($('#lyview') || {}).value || 'home') !== 'home') { box.innerHTML = ''; return; }
   const h = c._hass, k = E.sel, O = (E.opt || {})[k] || {}, phone = E.dev === 'phone', dv = DEVS[DEV][0].toLowerCase();
   const cb = (f, lbl, on) => `<label class="c"><input type="checkbox" data-tf="${f}"${on ? ' checked' : ''}>${esc(lbl)}</label>`;
   let body = '';
