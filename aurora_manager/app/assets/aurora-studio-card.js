@@ -4358,7 +4358,15 @@ const SAVER_CSS = `
 /*<STUDIO>*/
 .sv.so-sv { background: linear-gradient(160deg, #cfe2f3 0%, #e8eef6 50%, #f4ece3 100%) !important; color: #101d2b; font-family: Inter, Roboto, 'Segoe UI', sans-serif; }
 .sv.so-sv.so-svd { background: linear-gradient(160deg, #0a1422 0%, #0d1520 55%, #18120d 100%) !important; color: #e6edf5; }
-.sv.so-sv:not(.so-svd) .fxl { filter: brightness(1.7) saturate(.9); opacity: .75; }
+.sv.so-sv:not(.so-svd) .fxl { filter: none; opacity: 1; }
+.sv.so-sv:not(.so-svd).c-sunny { background: linear-gradient(165deg, #7db7ec 0%, #b8d8f4 55%, #f6dcc0 100%) !important; }
+.sv.so-sv:not(.so-svd).c-partlycloudy, .sv.so-sv:not(.so-svd).c-windy { background: linear-gradient(165deg, #86b0da 0%, #bfd3ea 55%, #e8ddd0 100%) !important; }
+.sv.so-sv:not(.so-svd).c-cloudy { background: linear-gradient(165deg, #8e9db2 0%, #b7c2d0 55%, #d9dee5 100%) !important; }
+.sv.so-sv:not(.so-svd).c-rain, .sv.so-sv:not(.so-svd).c-pouring { background: linear-gradient(165deg, #6b7e96 0%, #8fa1b6 55%, #b6c2cf 100%) !important; }
+.sv.so-sv:not(.so-svd).c-snow { background: linear-gradient(165deg, #8298b3 0%, #a9bbcf 55%, #d2dce7 100%) !important; }
+.sv.so-sv:not(.so-svd).c-fog { background: linear-gradient(165deg, #a7b1bd 0%, #c6ccd4 55%, #e2e5e9 100%) !important; }
+.sv.so-sv:not(.so-svd).c-storm { background: linear-gradient(165deg, #5d6880 0%, #7e8aa0 55%, #a3acbc 100%) !important; }
+.sv.so-sv:not(.so-svd) .fxl .cl { filter: blur(7px) brightness(1.08); }
 .sv.so-sv:not(.so-svd) .ssv, .sv.so-sv:not(.so-svd) .ssv .tm, .sv.so-sv:not(.so-svd) .ssv .dt { color: #101d2b !important; -webkit-text-fill-color: #101d2b; } .sv.so-sv.so-svd .ssv, .sv.so-sv.so-svd .ssv .tm { color: #e6edf5 !important; -webkit-text-fill-color: #e6edf5; }
 .sv.so-sv:not(.so-svd) .ssv-clk .tm { text-shadow: 0 2px 30px rgba(255,255,255,.6); }
 .ssv { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: 4vh; padding: 6vh 7vw; }
