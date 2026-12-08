@@ -849,7 +849,7 @@ def layout_set(path, value):
         for SK in ('studio', 'studioSv'):
           Sd = value.get(SK)
           if isinstance(Sd, dict) and isinstance(Sd.get('tiles'), dict):   # Aurora Studio: kafelki (typ + wlasciwosci) i ich polozenie na urzadzeniach
-              ok_t = ('house', 'alerts', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
+              ok_t = ('banner', 'house', 'alerts', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
               tl = {}
               for tid, t in list(Sd['tiles'].items())[:120]:
                   if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
