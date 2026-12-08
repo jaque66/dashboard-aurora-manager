@@ -1926,7 +1926,14 @@ ${MD_VARS_CSS}
 #root.bn.sto #vw .chlog .m.a, #root.bn.sto #vw .chlog .m:not(.u) { background: var(--s-soft) !important; color: var(--s-ink) !important; } #root.bn.sto #vw .chlog .m.u { background: var(--s-grn) !important; color: #fff !important; }
 #root.bn.sto #vw .askf input { background: var(--s-card) !important; color: var(--s-ink) !important; border: 1px solid var(--s-bd) !important; box-shadow: var(--s-sh); } #root.bn.sto #vw .askf button { background: var(--s-grn) !important; color: #fff !important; border: 0 !important; } #root.bn.sto #vw .askf .mic { background: var(--s-or) !important; color: #2b1606 !important; }
 #root.sto #bnav .bi.bo.st-l, #root.sto #bnav .bi.bo.st-p, #root.sto #bnav .bi.bo.st-r { background: var(--s-or); color: #2b1606; animation: sohl 1.2s ease-in-out infinite; opacity: 1; }
-#root.sto .so-pop.mob { max-height: calc(100vh - 140px); overflow-y: auto; } #root.sto .so-pop.mob button { padding: 9px 10px; }
+#root.sto .so-pop { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; width: min(420px, 80vw); padding: 14px !important; transform-origin: 0 100%; animation: sopopin .28s cubic-bezier(.2,.9,.3,1.15) both; }
+#root.sto .so-pop > b { grid-column: 1 / -1; font-size: 15px !important; color: var(--s-ink) !important; padding: 2px 4px 4px !important; }
+#root.sto .so-pop button { flex-direction: column; align-items: flex-start !important; gap: 8px !important; padding: 12px !important; border-radius: 16px !important; background: var(--s-soft) !important; font-size: 13.5px !important; font-weight: 600; min-height: 74px; animation: sopopit .32s cubic-bezier(.2,.9,.3,1) both; }
+#root.sto .so-pop button:hover { background: var(--s-mint2) !important; } #root.sto .so-pop button ha-icon { width: 34px; height: 34px; border-radius: 11px; background: var(--s-card); display: grid; place-items: center; --mdc-icon-size: 20px; }
+#root.sto .so-pop button:nth-of-type(2) { animation-delay: .02s; } #root.sto .so-pop button:nth-of-type(3) { animation-delay: .04s; } #root.sto .so-pop button:nth-of-type(4) { animation-delay: .06s; } #root.sto .so-pop button:nth-of-type(5) { animation-delay: .08s; } #root.sto .so-pop button:nth-of-type(6) { animation-delay: .1s; } #root.sto .so-pop button:nth-of-type(n+7) { animation-delay: .12s; }
+#root.sto .so-popbd { background: rgba(8,16,28,.28); animation: sobd .25s ease both; } @keyframes sobd { from { opacity: 0; } }
+@keyframes sopopin { from { opacity: 0; transform: translateY(16px) scale(.92); } } @keyframes sopopit { from { opacity: 0; transform: translateY(8px); } }
+#root.sto .so-pop.mob { left: 10px !important; right: 10px !important; width: auto; max-height: calc(100vh - 140px); overflow-y: auto; transform-origin: 50% 100%; } #root.sto .so-pop.mob button { min-height: 68px; }
 /*</STUDIO>*/
 /* widoki na caly ekran tabletu: karty w kilku kolumnach zamiast jednej waskiej */
 #root.bn #vw .vh, #root.bn #vw .vb { max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; padding-left: 44px; padding-right: 44px; }
