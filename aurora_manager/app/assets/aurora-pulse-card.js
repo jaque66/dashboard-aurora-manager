@@ -772,6 +772,11 @@ class AuroraBase extends HTMLElement {
     if (ch) { try { localStorage.setItem('pastel_sk_seen', JSON.stringify(seen)); } catch (e) { /* ignore */ } }
     return cnt;
   }
+  _skNewD() {
+    let seen = null; try { seen = JSON.parse(localStorage.getItem('pastel_sk_seen') || 'null'); } catch (e) { seen = null; } seen = seen || {}; const cur = this._skSnap(), out = {};
+    Object.keys(cur).forEach((k) => { const c = cur[k], b = seen[k] || Object.assign({}, c, {u: 0}); out[k] = {u: Math.max(0, c.u - (b.u || 0)), j: c.j, n: Math.max(0, c.n - b.n), z: Math.max(0, c.z - b.z), e: Math.max(0, c.e - b.e), g: !!(c.g && b.g && c.g !== b.g)}; });
+    return out;
+  }
   _skSeen() { try { localStorage.setItem('pastel_sk_seen', JSON.stringify(this._skSnap())); } catch (e) { /* ignore */ } this._skNv = 0; }
   async _skLoad(k, force) {
     this._skCal = this._skCal || {}; const c = this._skCal[k]; if (c && c.busy) return; if (!force && c && Date.now() - c.t < 300000) return;
@@ -1739,7 +1744,7 @@ ${MD_VARS_CSS}
 /* widoki na caly ekran tabletu: karty w kilku kolumnach zamiast jednej waskiej */
 #root.bn #vw .vh, #root.bn #vw .vb { max-width: none !important; width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; padding-left: 44px; padding-right: 44px; }
 #root.bn #vw .vb:not(.tvm) { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; align-content: flex-start; padding-bottom: 124px; }
-#root.bn #vw .vb:not(.tvm) > .vc { flex: 1 1 400px; min-width: 0; margin-bottom: 0; } #root.bn #vw .vb:not(.tvm) > :not(.vc) { flex: 1 1 100%; min-width: 0; }
+#root.bn #vw .vb:not(.tvm) > .vc, #root.bn #vw .vb #vb1 > .vc, #root.bn #vw .vb #vb2 > .vc { flex: 1 1 400px; min-width: 0; margin-bottom: 0; } #root.bn #vw .vb #vb1 > :not(.vc), #root.bn #vw .vb #vb2 > :not(.vc) { flex: 1 1 100%; min-width: 0; }   /* odkurzacz z kamera na zywo: karty sa w #vb1/#vb2 (display: contents) */ #root.bn #vw .vb #vb1 > .vc, #root.bn #vw .vb #vb2 > .vc { max-width: calc(50% - 8px); } #root.bn #vw .vb > #vcw { flex: 1 1 100% !important; max-width: none !important; } #root.bn #vw .vb > #vcw img, #root.bn #vw .vb > #vcw #vch { max-height: 46vh; } #root.bn #vw .vb:not(.tvm) > :not(.vc) { flex: 1 1 100%; min-width: 0; }
 /* Kafelki: karty widokow najwyzej pol szerokosci, gdy jest ich kilka (ostatnia nieparzysta nie rozciaga sie, np. wykres wilgotnosci); wykresy nizsze */
 #root.bn #vw .vb:has(> .vc ~ .vc) > .vc { max-width: calc(50% - 8px); }
 #root.bn #vw .vc svg { max-height: 240px; }
@@ -3936,7 +3941,8 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'bdadd') { const sr = this.shadowRoot, n = (sr.getElementById('bdn').value || '').trim(), dd = +sr.getElementById('bdD').value, mm = +sr.getElementById('bdM').value, y = parseInt(sr.getElementById('bdy').value, 10); if (!n) { this._pToast('Podaj imię'); return; } const L = (this._bdays || []).concat([Object.assign({n, d: String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0')}, y > 1900 && y < 2100 ? {y} : {})]); this._pStoBdSave(L); return; }
     if (a === 'bddel') { const B = (this._bdays || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d))), it = B[+b.dataset.i]; if (!it) return; this._pStoBdSave((this._bdays || []).filter((x) => x !== it)); return; }
     if (a === 'stoday') { const p2 = (b.dataset.d || '').split('-').map(Number); this._stoDay = p2.length === 3 ? new Date(p2[0], p2[1] - 1, p2[2]).getTime() : null; this._pg.bento = null; this._pRender(); return; }
-    if (a === 'stotab') { this._stoTab = b.dataset.t || 'all'; if (this._stoTab === 'fu') { try { localStorage.setItem('sto_fu_seen', this._pStoFuSig()); } catch (x) { /* ignore */ } } this._pg.bento = null; this._pRender(); return; }
+    if (a === 'stotab') { if (b.dataset.t === 'sk') { try { this._stoSkD = this._skNewD(); this._skSeen(); this._stoSkNew = 0; } catch (x) { /* ignore */ } }   /* otwarcie zakladki Szkola = nowosci przeczytane (lista zostaje widoczna do zmiany zakladki) */
+      this._stoTab = b.dataset.t || 'all'; if (this._stoTab === 'fu') { try { localStorage.setItem('sto_fu_seen', this._pStoFuSig()); } catch (x) { /* ignore */ } } this._pg.bento = null; this._pRender(); return; }
     if (a === 'top') { if (this._vw) { this._vst = []; this._pBack(); } this._scr.scrollTo({top: 0}); this._pOv(null); this.shadowRoot.querySelectorAll('#dock .di, #bnav .bi').forEach((x) => x.classList.toggle('on', x.dataset.a === 'top')); return; }
     if (a === 'rmenu') { if (this._ovK === 'rmenu') this._pOv(null); else this._pRoomsMenu(); return; }
     if (a === 'orb') { const st = this._s(this._sat()), bz = ['listening', 'processing', 'responding'].includes(st); if (this._pAlOn()) return;
