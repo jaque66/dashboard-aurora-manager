@@ -1874,6 +1874,44 @@ ${MD_VARS_CSS}
 #root.sto .so-wx > span.so-wh { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 6px; margin-left: auto; position: relative; z-index: 1; } #root.sto .so-wx { align-self: stretch; max-height: none; height: auto; } #root.sto .so-ban { align-items: stretch !important; } #root.sto .so-ban > .so-hb, #root.sto .so-ban > .so-clk, #root.sto .so-ban > .so-thm { align-self: center; } #root.sto .so-wh i { font-style: normal; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.08); } #root.sto .so-wh small { font-size: 11px; opacity: .7; margin: 0; } #root.sto .so-wh ha-icon { --mdc-icon-size: 20px; width: 22px; height: 22px; color: #ffd38a; animation: none; } #root.sto .so-wh em { font-style: normal; font-size: 14px; font-weight: 600; }
 #root.sto.sto-m .so-wh i:nth-child(n+4) { display: none; }
 #root.sto .so-gt small { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; line-height: 16px; } #root.sto .so-gb { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; line-height: 16px; } #root.sto .so-gb ha-icon { --mdc-icon-size: 14px; width: 14px; height: 14px; display: inline-flex; align-items: center; }
+/* ===== Aurora Studio: kafelki ===== */
+#root.sto .so.so-t { display: flex !important; flex-direction: column; gap: 12px; height: 100%; min-height: 0; grid-template-columns: none !important; }
+#root.sto .st-al { flex: none; }
+#root.sto .st-g { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-template-rows: repeat(var(--r), minmax(0, 1fr)); gap: 12px; }
+#root.sto .st-g.m { flex: none; grid-template-rows: none; grid-auto-rows: 44px; }
+#root.sto .st { position: relative; min-width: 0; min-height: 0; container-type: size; }
+#root.sto .st > .so-k { position: absolute; inset: 0; margin: 0 !important; box-sizing: border-box; overflow: hidden; }
+#root.sto .st-dk { background: var(--s-grn) !important; color: #f2f7fc; border: 0 !important; }
+#root.sto .st-house { display: grid; place-items: center; padding: 6px !important; } #root.sto .st-house .so-hb { width: 100%; height: 100%; display: grid; place-items: center; } #root.sto .st-house .so-hs { width: min(92cqw, 120cqh) !important; height: auto !important; max-height: 92cqh; }
+#root.sto .st-clk { display: flex; align-items: center; justify-content: center; gap: 4cqw; padding: 8px !important; } #root.sto .st-cc { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+#root.sto .st-tm { font-size: min(48cqh, 24cqw); font-weight: 200; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } #root.sto .st-clk.wx .st-tm { font-size: min(44cqh, 15cqw); }
+#root.sto .st-hl, #root.sto .st-dt { font-size: clamp(10px, min(12cqh, 6cqw), 24px); opacity: .8; } #root.sto .st-dt { margin-top: 1cqh; }
+#root.sto .st-clk .st-wb { flex: none; }
+#root.sto .st-wx { display: flex; align-items: center; gap: 4cqw; padding: 8px 4cqw !important; } #root.sto .st-wx .wfx { position: absolute; inset: 0; pointer-events: none; }
+#root.sto .st-wb { position: relative; z-index: 1; display: flex; align-items: center; gap: 3cqw; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: left; min-width: 0; }
+#root.sto .st-wi { --mdc-icon-size: min(52cqh, 22cqw); width: min(56cqh, 24cqw); height: min(56cqh, 24cqw); color: #ffd38a; flex: none; } #root.sto .st-clk .st-wi { --mdc-icon-size: min(36cqh, 12cqw); width: min(40cqh, 13cqw); height: min(40cqh, 13cqw); }
+#root.sto .st-wv { display: flex; flex-direction: column; min-width: 0; } #root.sto .st-wv b { font-size: min(36cqh, 14cqw); font-weight: 300; line-height: 1; } #root.sto .st-clk .st-wv b { font-size: min(28cqh, 9cqw); } #root.sto .st-wv small { font-size: clamp(10px, min(11cqh, 4cqw), 18px); opacity: .75; margin-top: 4px; }
+#root.sto .st-fc { position: relative; z-index: 1; display: flex; gap: 1.5cqw; margin-left: auto; height: 80cqh; } #root.sto .st-fc i { font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqh; min-width: min(12cqw, 60px); padding: 0 1cqw; border-radius: 14px; background: rgba(255,255,255,.08); } #root.sto .st-fc small { font-size: clamp(9px, 9cqh, 13px); opacity: .7; } #root.sto .st-fc ha-icon { --mdc-icon-size: min(22cqh, 6cqw); color: #ffd38a; } #root.sto .st-fc em { font-style: normal; font-size: clamp(10px, 12cqh, 16px); font-weight: 600; }
+#root.sto .st-lt { display: flex; flex-direction: column; } #root.sto .st-lt .so-lg { flex: 1 1 auto; overflow: auto; grid-template-columns: repeat(auto-fill, minmax(min(160px, 46cqw), 1fr)); grid-auto-rows: minmax(min(52px, 22cqh), 1fr); }
+#root.sto .st-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } #root.sto .st-hd b { font-size: clamp(14px, min(10cqh, 6cqw), 20px); font-weight: 600; } #root.sto .st-hd .so-off { margin-left: auto; }
+#root.sto .st-room { display: flex; flex-direction: column; gap: 1.5cqh; padding: min(10px, 6cqh) min(14px, 5cqw) !important; cursor: pointer; }
+#root.sto .st-ra { position: absolute; right: 0; bottom: 0; width: min(60cqh, 45cqw); height: min(60cqh, 45cqw); opacity: .35; color: var(--rc); pointer-events: none; } #root.sto .st-ra svg, #root.sto .st-ra .art { width: 100% !important; height: 100% !important; }
+#root.sto .st-rh { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; } #root.sto .st-rh b { font-size: clamp(13px, min(18cqh, 9cqw), 24px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #root.sto .st-rh small { display: flex; align-items: center; gap: 4px; font-size: clamp(10px, 10cqh, 13px); color: var(--s-mut); white-space: nowrap; } #root.sto .st-rh small i { width: 7px; height: 7px; border-radius: 50%; background: #9aa5b0; } #root.sto .st-rh small i.on { background: var(--s-on); } #root.sto .st-rh .so-lo { margin-left: auto; }
+#root.sto .st-rt { position: relative; display: flex; align-items: baseline; gap: 10px; } #root.sto .st-rt b { font-size: clamp(18px, min(34cqh, 15cqw), 52px); font-weight: 300; line-height: 1; } #root.sto .st-rt small { font-size: clamp(11px, 12cqh, 16px); color: var(--s-on); }
+#root.sto .st-rl, #root.sto .st-rv { position: relative; display: flex; gap: 6px; flex-wrap: wrap; } #root.sto .st-rb, #root.sto .st-rv button, #root.sto .st-rc button, #root.sto .st-rm button { border: 0; border-radius: 12px; background: var(--s-soft); color: var(--s-mut); width: clamp(28px, 18cqh, 40px); height: clamp(28px, 18cqh, 40px); display: grid; place-items: center; cursor: pointer; padding: 0; font: inherit; font-size: 16px; } #root.sto .st-rb.on { background: var(--s-mint2); color: var(--s-or); }
+#root.sto .st-rc, #root.sto .st-rm { position: relative; display: flex; align-items: center; gap: 6px; font-size: clamp(11px, 11cqh, 14px); min-width: 0; } #root.sto .st-rm span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #root.sto .st-rc span { font-weight: 600; margin-right: auto; }
+#root.sto .st-cal { padding: 14px !important; overflow: auto !important; scrollbar-width: none; }
+#root.sto .st > .so-nt, #root.sto .st > .so-gd, #root.sto .st > .so-air { display: flex; flex-direction: column; } #root.sto .st > .so-vc { display: flex; flex-direction: row; align-items: center; }
+@container (max-width: 430px) { #root.sto .st-fc { display: none; } } @container (max-width: 300px) { #root.sto .st-ra { display: none; } } @container (max-height: 150px) { #root.sto .so-air .so-ap { display: none; } }
+#root.sto .st > .so-nt .so-nl { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* edytor */
+#root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
+#root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
+#root.sto .st-g.m .st-grid { background-size: calc((100% + 12px) / var(--c)) 56px; }
+#root.sto .st-f { position: absolute; inset: 0; z-index: 5; border: 2px solid rgba(103,170,249,.85); border-radius: 22px; background: rgba(10,20,40,.18); cursor: grab; touch-action: none; pointer-events: auto !important; } #root.sto .st.sel .st-f { border-color: #ffc861; box-shadow: 0 0 0 2px #ffc861; background: rgba(255,200,97,.08); }
+#root.sto .st-f span { position: absolute; left: 8px; top: 8px; background: rgba(8,16,30,.85); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 10px; display: flex; gap: 6px; align-items: center; max-width: calc(100% - 16px); overflow: hidden; white-space: nowrap; } #root.sto .st-f small { opacity: .7; font-weight: 500; }
+#root.sto .st-z { position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; border-right: 4px solid #67c8f9; border-bottom: 4px solid #67c8f9; border-radius: 0 0 14px 0; cursor: nwse-resize; }
+#root.sted #bnav { display: none !important; } #root.sto.sted:not(.sto-m) #bento { padding-left: 16px !important; } #root.sto.sted #bento { padding-bottom: 100px !important; }
 #root.sto .so-ndo { display: block; font-size: 13px; font-weight: 400; opacity: .7; margin-top: 6px; font-family: inherit; }
 /* Aurora Studio na telefonie: jedna kolumna, dolny pasek nawigacji */
 #root.sto.sto-m #bento { position: absolute; inset: 0; display: block !important; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 96px) !important; overflow-y: auto !important; overflow-x: hidden; z-index: 2; }
@@ -2347,6 +2385,7 @@ class AuroraPulseCard extends AuroraBase {
     r.addEventListener('click', (e) => this._pclick(e));
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('[data-a="tg"]'); if (!t || !/^light\./.test(t.dataset.e || '')) return; const o = this._hass && this._hass.states[t.dataset.e], M = (o && o.attributes.supported_color_modes) || []; if (!M.some((m) => m !== 'onoff')) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._lE = t.dataset.e; this._pSheet('light'); }, 480); });
     r.addEventListener('pointerdown', (e) => { if (e.target.type === 'range') this._lDrag = 1; });
+    r.addEventListener('pointerdown', (e) => { if (this._stEd && e.target.closest && e.target.closest('.st-f')) this._stEdDown(e); });   /* edytor Studio */
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('#bnav .bo'); if (!t) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._pOpen('asystent'); }, 480); });   /* pasek Kafelek / Studio: przytrzymanie asystenta = jego widok */
     r.addEventListener('pointerup', () => { setTimeout(() => { this._lDrag = 0; }, 300); });
     r.addEventListener('pointermove', (e) => { if (this._lpT && Math.hypot(e.clientX - this._lx, e.clientY - this._ly) > 10) this._lpUp(); });
@@ -2733,7 +2772,8 @@ class AuroraPulseCard extends AuroraBase {
     if (this._rq) return; this._rq = setTimeout(() => { this._rq = null; try { this._pRender(); if (this._ed && this._ed.dev === 'phone' && !this.shadowRoot.querySelector('#hero .edpf')) this._pEdDraw(); } catch (e) { console.error('aurora-pulse', e); } }, 120);
   }
   _pSet(id, html) { if (this._pg[id] === html) return false; this._pg[id] = html; const el = this.shadowRoot.getElementById(id); if (el) el.innerHTML = html; return true; }
-  _pClock() { const b1 = this.shadowRoot.getElementById('bnTm'), b2 = this.shadowRoot.getElementById('bnDt'); if (b1) { const d = new Date(); b1.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); if (b2) b2.textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; } const el = this.shadowRoot.getElementById('tm'), dt = this.shadowRoot.getElementById('dt'); if (!el) return; const d = new Date(); el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); dt.textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  _pClock() { { const q = this.shadowRoot.querySelectorAll('.st-tm, .st-dt'); if (q.length) { const d = new Date(); q.forEach((e) => { e.textContent = e.classList.contains('st-tm') ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (e.dataset.s ? ':' + String(d.getSeconds()).padStart(2, '0') : '') : DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }); } }
+    const b1 = this.shadowRoot.getElementById('bnTm'), b2 = this.shadowRoot.getElementById('bnDt'); if (b1) { const d = new Date(); b1.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); if (b2) b2.textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; } const el = this.shadowRoot.getElementById('tm'), dt = this.shadowRoot.getElementById('dt'); if (!el) return; const d = new Date(); el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); dt.textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
   _pSchool() {
     let S = []; try { S = this._skS(); } catch (e) { S = []; } const el = this.shadowRoot.getElementById('schl'); if (!el) return; if (!S.length) { this._pSet('schl', ''); return; }
     S.forEach((q) => { try { this._skLoad(q.k); } catch (e) { /* ignore */ } }); const d0 = new Date(), it = []; d0.setHours(0, 0, 0, 0);
@@ -3055,7 +3095,7 @@ class AuroraPulseCard extends AuroraBase {
     const ch = (PC.fuel || []).some(([nm, dd, jj]) => { const a = this._n(dd), b = this._n(jj); return a !== null && b !== null && Math.abs(a - b) > 0.004; }); if (!ch) return false; let seen = ''; try { seen = localStorage.getItem('sto_fu_seen') || ''; } catch (e) { seen = ''; } return seen !== this._pStoFuSig();
   }
   _pStoFit() {   /* tablet / komputer: gdy kafelki nie mieszcza sie na ekranie, cala strona lekko sie oddala (bez przewijania) */
-    const sr = this.shadowRoot, so = sr && sr.querySelector('#bento .so'), rt = sr && sr.getElementById('root'); if (!so) return; this._stoFitW = window.innerWidth + 'x' + window.innerHeight;
+    const sr = this.shadowRoot, so = sr && sr.querySelector('#bento .so'), rt = sr && sr.getElementById('root'); if (!so) return; this._stoFitW = window.innerWidth + 'x' + window.innerHeight; if (so.classList.contains('so-t')) { so.style.transform = ''; so.style.width = ''; so.style.height = ''; return; }
     so.style.transform = ''; so.style.transformOrigin = ''; so.style.width = ''; so.style.height = ''; if (rt.classList.contains('sto-m')) return;
     const m = so.querySelector('.so-main'), sd = so.querySelector('.so-side'), need = Math.max(m ? m.scrollHeight / Math.max(1, m.clientHeight) : 1, sd ? sd.scrollHeight / Math.max(1, sd.clientHeight) : 1);
     if (need <= 1.01) return; const z = Math.max(.78, Math.floor(100 / need) / 100); so.style.transformOrigin = '0 0'; so.style.transform = 'scale(' + z + ')'; so.style.width = (100 / z) + '%'; so.style.height = (100 / z) + '%';   /* transform zamiast zoom: CSS zoom liczy sie inaczej w nowych WebView (Android 15) i rozciagal strone poza ekran */
@@ -3089,6 +3129,116 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pStoPop(h) {   /* menu Wiecej poza #bento - widoczne takze nad otwartym widokiem */
     const rt = this.shadowRoot.getElementById('root'); let el = this.shadowRoot.getElementById('stopop'); if (!el) { el = document.createElement('div'); el.id = 'stopop'; rt.appendChild(el); } if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  }
+  /* ===== Aurora Studio: silnik kafelkow =====
+     zapis: aurora_layout:<sciezka>.studio = {tiles: {id: {t: typ, p: wlasciwosci}}, tablet|desktop: {cols, rows, pos: {id: {x,y,w,h}}}, phone: {cols, pos}};
+     wlasciwosci wspolne dla wszystkich urzadzen, polozenie i rozmiar osobno; kafelka bez pozycji na danym urzadzeniu nie widac. */
+  _pStoKey() { const E = this._stEd; if (E) return E.dev; return this._tb ? (this._pDev() === 'desktop' ? 'desktop' : 'tablet') : 'phone'; }
+  _pStoCfg() { if (this._stEd) return this._stEd.cfg; const v = this._lyOv && this._lyOv.studio; if (v && v.tiles) return v; return this._stDefC || (this._stDefC = this._pStoDef()); }
+  _pStoDef() {
+    const T = {}, add = (id, t, p) => { T[id] = {t, p: p || {}}; }, R = this._roomsL();
+    add('house', 'house'); add('clock', 'clock'); add('weather', 'weather', {fc: 'h', n: 4}); R.forEach((r) => add('room-' + r.id, 'room', {r: r.id}));
+    add('vac', 'vac'); add('air', 'air'); add('guard', 'guard'); add('lights', 'lights'); add('cal', 'cal'); add('notes', 'notes');
+    const tab = {cols: 24, rows: 16, pos: {house: {x: 0, y: 0, w: 3, h: 3}, clock: {x: 3, y: 0, w: 5, h: 3}, weather: {x: 8, y: 0, w: 10, h: 3}, vac: {x: 0, y: 7, w: 5, h: 2}, air: {x: 0, y: 9, w: 5, h: 3}, guard: {x: 0, y: 12, w: 5, h: 4}, lights: {x: 5, y: 7, w: 13, h: 9}, cal: {x: 18, y: 0, w: 6, h: 6}, notes: {x: 18, y: 6, w: 6, h: 10}}};
+    const n = R.length, rc = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 4, rw = Math.floor(18 / rc), rh = n > rc ? 2 : 4;
+    R.forEach((r, i) => { const y = 3 + Math.floor(i / rc) * rh; if (y + rh <= 7) tab.pos['room-' + r.id] = {x: (i % rc) * rw, y, w: rw, h: rh}; });
+    const ph = {cols: 4, pos: {house: {x: 0, y: 0, w: 1, h: 3}, clock: {x: 1, y: 0, w: 3, h: 3}, weather: {x: 0, y: 3, w: 4, h: 3}, notes: {x: 0, y: 6, w: 4, h: 9}}}; let y = 15;
+    R.forEach((r, i) => { ph.pos['room-' + r.id] = {x: (i % 2) * 2, y: y + Math.floor(i / 2) * 3, w: 2, h: 3}; }); y += Math.ceil(n / 2) * 3;
+    ph.pos.air = {x: 0, y, w: 4, h: 4}; ph.pos.guard = {x: 0, y: y + 4, w: 4, h: 5}; ph.pos.cal = {x: 0, y: y + 9, w: 4, h: 8};
+    return {tiles: T, tablet: tab, desktop: JSON.parse(JSON.stringify(tab)), phone: ph};
+  }
+  _pStoTName(t) { return ({house: 'Stan domu', clock: 'Zegar', weather: 'Pogoda', lights: 'Światła', room: 'Pokój', vac: 'Odkurzacz', air: 'Powietrze', guard: 'Aurora Guard', cal: 'Kalendarz', notes: 'Powiadomienia'})[t] || t; }
+  _pStoGrid(P, X, o) {
+    const C = this._pStoCfg(), dk = this._pStoKey(), L = C[dk] || C.tablet || {pos: {}}, ph = dk === 'phone', E = this._stEd, pos = L.pos || {};
+    const ids = Object.keys(C.tiles || {}).filter((id) => pos[id]);
+    const html = ids.map((id) => { const b = pos[id], T = C.tiles[id]; let h = ''; try { h = this._pStoT(id, T.t, T.p || {}, P, X, o); } catch (e) { h = `<div class="so-k so-em">Błąd kafelka: ${esc(String(e && e.message || e))}</div>`; }
+      return `<div class="st st-${T.t}${E && E.sel === id ? ' sel' : ''}" data-tid="${id}" style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}">${h}${E ? `<div class="st-f" data-tid="${id}"><span>${esc(this._pStoTName(T.t))}${T.t === 'room' ? ' · ' + esc(((this._roomsL().find((r) => r.id === (T.p || {}).r)) || {}).name || '?') : ''}<small>${b.w}×${b.h}</small></span><i class="st-z"></i></div>` : ''}</div>`; }).join('');
+    const rows = ph ? Math.max(8, ...ids.map((id) => pos[id].y + pos[id].h)) + (E ? 4 : 0) : (L.rows || 16), cols = L.cols || (ph ? 4 : 24);
+    return `<div class="so so-t${ph ? ' m' : ''}">${P.alB ? '<div class="st-al">' + P.alB + '</div>' : ''}<div class="st-g${ph ? ' m' : ''}${E ? ' ed' : ''}" style="--c:${cols};--r:${rows}">${E ? '<div class="st-grid"></div>' : ''}${html}</div></div>`;
+  }
+  _pStoT(id, t, p, P, X, o) {   /* jeden kafelek */
+    const st = X.st, f1 = X.f1, nm = (x, d) => `<div class="st-hd"><b>${esc(p.n || x)}</b>${d || ''}</div>`;
+    if (t === 'house') return `<div class="so-k st-dk st-house">${P.hsH}</div>`;
+    if (t === 'vac') return P.pul || '<div class="so-k so-em">Brak odkurzacza</div>';
+    if (t === 'air') return P.airC; if (t === 'guard') return P.gdC || '<div class="so-k so-em">Brak Aurora Guard</div>';
+    if (t === 'cal') return `<div class="so-k st-cal">${P.week}</div>`; if (t === 'notes') return P.notes;
+    if (t === 'clock') { const wx = p.wx ? this._pStoWx(p, X, o, true) : '';
+      return `<div class="so-k st-dk st-clk${p.wx ? ' wx' : ''}"><div class="st-cc">${p.hello === false ? '' : `<small class="st-hl">${esc(P.hello)}</small>`}<b class="st-tm"${p.sec ? ' data-s="1"' : ''}>--:--</b>${p.date === false ? '' : '<small class="st-dt"></small>'}</div>${wx}</div>`; }
+    if (t === 'weather') return `<div class="so-k st-dk st-wx">${this._pStoWx(p, X, o, false)}</div>`;
+    if (t === 'lights') {
+      const LP = o.LP || this._pLP || [], ents = Array.isArray(p.e) && p.e.length ? p.e : LP.map((x) => x[0]), on = ents.filter((e) => this._s(e) === 'on');
+      const it = ents.filter((e) => st[e]).map((e) => { const lx = LP.find((x) => x[0] === e), a = st[e].attributes || {}, isOn = this._s(e) === 'on', bp = this._pBp(e); return `<button class="so-sw${isOn ? ' on' : ''}" data-a="tg" data-e="${esc(e)}"><ha-icon icon="${(lx && lx[2]) || a.icon || (/^switch\./.test(e) ? 'mdi:power-socket-eu' : 'mdi:lightbulb-outline')}"></ha-icon><span><b>${esc((lx && lx[1]) || a.friendly_name || e)}</b><small>${bp ? bp + ' · ' : ''}${esc((lx && lx[3]) || '')}</small></span><i class="so-tg"></i></button>`; }).join('');
+      return `<div class="so-k so-lt st-lt">${nm('Światła', `<span class="so-cnt">${on.length} / ${ents.length}</span>${p.off !== false && on.length ? `<button class="so-off" data-a="stoloff" data-e="${esc(on.join(','))}"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon>Zgaś</button>` : ''}`)}<div class="so-lg">${it || '<div class="so-em">Wybierz światła w Managerze</div>'}</div></div>`;
+    }
+    if (t === 'room') {
+      const r = this._roomsL().find((x) => x.id === p.r); if (!r) return '<div class="so-k so-em">Wybierz pokój w Managerze</div>';
+      const S = Array.isArray(p.show) ? p.show : ['t', 'h', 'lux', 'occ', 'light', 'art'], sh = (x) => S.indexOf(x) >= 0, pal = this._pal(r.c), t0 = r.t ? this._n(r.t) : null, h0 = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, occ = r.occ && this._s(r.occ) === 'on';
+      const LL = (r.dev || []).filter((x) => /^(light|switch)\./.test(x[0]) && !/hdmi/i.test(x[1] + ' ' + x[0]) && st[x[0]]), lo = LL.filter((x) => this._s(x[0]) === 'on').length;
+      const cl = (r.dev || []).map((x) => x[0]).concat(r.clim ? [r.clim] : []).find((e) => /^climate\./.test(e) && st[e]), cs = cl && st[cl], tg = cs && cs.attributes.temperature;
+      const mp = (r.mp || []).filter((e) => st[e]), mpl = mp.find((e) => st[e].state === 'playing') || mp.find((e) => !['off', 'unavailable', 'unknown', 'standby'].includes(st[e].state));
+      const cv = (r.dev || []).map((x) => x[0]).filter((e) => /^cover\./.test(e) && st[e]);
+      const big = sh('t') && t0 !== null ? `${f1(t0)}°` : sh('lux') && lx !== null ? Math.round(lx) + ' lx' : '';
+      const ex = [];
+      if (sh('light') && LL.length) ex.push(`<div class="st-rl">${LL.slice(0, 6).map((x) => `<button class="st-rb${this._s(x[0]) === 'on' ? ' on' : ''}" data-a="tg" data-e="${esc(x[0])}" title="${esc(x[1])}"><ha-icon icon="${x[2] || 'mdi:lightbulb-outline'}"></ha-icon></button>`).join('')}</div>`);
+      if (sh('clim') && cs) ex.push(`<div class="st-rc"><ha-icon icon="mdi:thermostat"></ha-icon><span>${tg != null ? f1(+tg) + '°' : esc(cs.state)}</span><button data-a="stoct" data-e="${esc(cl)}" data-d="-0.5">−</button><button data-a="stoct" data-e="${esc(cl)}" data-d="0.5">+</button></div>`);
+      if (sh('media') && mpl) { const a = st[mpl].attributes || {}, pl = st[mpl].state === 'playing'; ex.push(`<div class="st-rm"><ha-icon icon="${pl ? 'mdi:music-note' : 'mdi:pause'}"></ha-icon><span>${esc(a.media_title || a.app_name || a.friendly_name || '')}</span><button data-a="mpp" data-e="${esc(mpl)}"><ha-icon icon="${pl ? 'mdi:pause' : 'mdi:play'}"></ha-icon></button></div>`); }
+      if (sh('cover') && cv.length) ex.push(`<div class="st-rv">${cv.slice(0, 3).map((e) => { const cl2 = st[e].state === 'closed'; return `<button data-a="cvr" data-s="${cl2 ? 'open_cover' : 'close_cover'}" data-e="${esc(e)}"><ha-icon icon="${cl2 ? 'mdi:curtains-closed' : 'mdi:curtains'}"></ha-icon></button>`; }).join('')}</div>`);
+      return `<div class="so-k st-room" data-a="room" data-r="${esc(r.id)}" style="--rc:${pal[1]}">${sh('art') ? `<span class="st-ra">${roomArt(r)}</span>` : ''}<div class="st-rh"><b>${esc(p.n || r.name)}</b>${sh('occ') && r.occ ? `<small><i class="${occ ? 'on' : ''}"></i>${occ ? 'ktoś jest' : 'pusto'}</small>` : ''}${sh('light') && lo ? `<em class="so-lo"><ha-icon icon="mdi:lightbulb-on"></ha-icon>${lo}</em>` : ''}</div><div class="st-rt">${big ? `<b>${big}</b>` : ''}${sh('h') && h0 !== null ? `<small>${Math.round(h0)}%</small>` : ''}</div>${ex.join('')}</div>`;
+    }
+    return `<div class="so-k so-em">${esc(this._pStoTName(t))}</div>`;
+  }
+  _pStoWx(p, X, o, mini) {   /* zawartosc pogody (kafelek Pogoda albo zegar z pogoda) */
+    const st = X.st, f1 = X.f1, we = p.we || p.e || PC.out.weather, ws = st[we], dflt = we === PC.out.weather, c = ws ? ws.state : '', W = WX[c] || ['mdi:weather-cloudy', c];
+    const tE = p.te || (dflt ? PC.out.t : ''), hE = p.he || (dflt ? PC.out.h : ''), temp = tE ? this._n(tE) : (ws && ws.attributes.temperature != null ? +ws.attributes.temperature : null), hum = hE ? this._n(hE) : (ws && ws.attributes.humidity != null ? +ws.attributes.humidity : null);
+    const fc = !mini && dflt && p.fc ? (((this._fc || {})[p.fc === 'd' ? 'd' : 'h']) || []).filter((x) => p.fc === 'd' || new Date(x.datetime).getTime() >= Date.now() - 1800000).slice(p.fc === 'd' ? 0 : 1, (p.fc === 'd' ? 0 : 1) + (p.n || 4)) : [];
+    const fcH = fc.length ? `<span class="st-fc">${fc.map((x) => { const tt = new Date(x.datetime), cc = WX[x.condition] || ['mdi:weather-cloudy', '']; return `<i><small>${p.fc === 'd' ? DAYS[tt.getDay()].slice(0, 3) : String(tt.getHours()).padStart(2, '0') + ':00'}</small><ha-icon icon="${cc[0]}"></ha-icon><em>${Math.round(+x.temperature)}°</em></i>`; }).join('')}</span>` : '';
+    return `${!mini && p.fx !== false && dflt ? `<div class="wfx">${this._pWfx || ''}</div>` : ''}<button class="st-wb" data-a="go" data-go="pogoda"><ha-icon class="st-wi" icon="${W[0]}"></ha-icon><span class="st-wv"><b>${temp === null ? '—' : f1(temp) + '°'}</b>${p.desc === false && p.hum === false ? '' : `<small>${p.desc === false ? '' : esc(W[1] || '')}${p.hum === false || hum === null ? '' : (p.desc === false ? '' : ' · ') + Math.round(hum) + '%'}</small>`}</span></button>${fcH}`;
+  }
+  /* ===== edytor ukladu Studio (sterowany z Aurora Managera) ===== */
+  _stEdOpen(dev) {
+    if (!this._hass || !(this._hass.user || {}).is_admin) { this._pToast('Układ może zmieniać tylko administrator'); return; }
+    dev = dev || (this._tb ? (this._pDev() === 'desktop' ? 'desktop' : 'tablet') : 'phone'); const cur = JSON.parse(JSON.stringify(this._pStoCfg())), D = this._pStoDef();
+    if (!cur[dev]) cur[dev] = JSON.parse(JSON.stringify(dev === 'phone' ? D.phone : (cur.tablet || D.tablet)));
+    this._stEd = {dev, cfg: cur, hist: [], sel: null}; this._stEd.orig = JSON.stringify(cur); this.shadowRoot.getElementById('root').classList.add('sted'); this._pg.bento = null; this._pRender(); this._stEdBar();
+  }
+  _stEdSnap() { const E = this._stEd; E.hist.push(JSON.stringify(E.cfg)); if (E.hist.length > 60) E.hist.shift(); }
+  _stEdRe() { this._pg.bento = null; this._pRender(); this._stEdBar(); }
+  _stEdBar() {
+    const E = this._stEd, sr = this.shadowRoot; let bar = sr.getElementById('edbar'); if (!E) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'edbar'; sr.getElementById('root').appendChild(bar); bar.onclick = (ev) => { const b = ev.target.closest('[data-ed]'); if (b && !b.disabled) this._stEdAct(b.dataset.ed); }; }
+    const dirty = JSON.stringify(E.cfg) !== E.orig; bar.innerHTML = `<div class="edt"><ha-icon icon="mdi:view-dashboard-edit-outline"></ha-icon><b>Studio · ${({tablet: 'tablet', desktop: 'komputer', phone: 'telefon'})[E.dev]}</b><small>przeciągnij kafelek, rozmiar narożnikiem</small></div><div class="edb"><button data-ed="undo"${E.hist.length ? '' : ' disabled'}><ha-icon icon="mdi:undo"></ha-icon>Cofnij</button><button data-ed="def"><ha-icon icon="mdi:backup-restore"></ha-icon>Domyślny</button><button data-ed="cancel">Anuluj</button><button class="pri" data-ed="save"${dirty ? '' : ' disabled'}>Zapisz</button></div>`;
+    if (typeof this._edOnDraw === 'function') this._edOnDraw();
+  }
+  _stEdAct(a) {
+    const E = this._stEd; if (!E) return;
+    if (a === 'cancel') { this._stEd = null; this.shadowRoot.getElementById('root').classList.remove('sted'); this._stEdBar(); this._pg.bento = null; this._pRender(); return; }
+    if (a === 'undo') { const h = E.hist.pop(); if (h) E.cfg = JSON.parse(h); this._stEdRe(); return; }
+    if (a === 'def') { this._stEdSnap(); E.cfg = this._pStoDef(); this._stDefC = null; E.sel = null; this._stEdRe(); return; }
+    if (a === 'save') { const v = Object.assign({}, this._lyOv || {}, {v: 2}); v.studio = E.cfg;
+      this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: v}).then(() => { this._lyOv = v; this._stEdAct('cancel'); this._pToast('Układ Studio zapisany – widać go na wszystkich ekranach'); }).catch((e) => this._pToast('Nie udało się zapisać: ' + ((e && e.message) || e))); }
+  }
+  _stEdSel(id) { const E = this._stEd; if (!E) return; E.sel = id || null; this._stEdRe(); }
+  _stEdProp(id, patch) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; this._stEdSnap(); const p = Object.assign({}, E.cfg.tiles[id].p || {}, patch); Object.keys(p).forEach((k) => { if (p[k] === undefined || p[k] === null) delete p[k]; }); E.cfg.tiles[id].p = p; this._stEdRe(); }
+  _stEdFits(L, id, x, y, w, h, maxR) { if (x < 0 || y < 0 || x + w > (L.cols || 24) || (maxR && y + h > maxR)) return false; return !Object.keys(L.pos).some((j) => { if (j === id) return false; const b = L.pos[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
+  _stEdAdd(t, props) {
+    const E = this._stEd; if (!E) return null; const L = E.cfg[E.dev], ph = E.dev === 'phone', maxR = ph ? 0 : (L.rows || 16), sz = ph ? {w: t === 'clock' || t === 'house' ? 2 : 4, h: 3} : ({house: [3, 3], clock: [5, 3], weather: [8, 3], lights: [8, 6], room: [6, 2], vac: [5, 2], air: [5, 3], guard: [5, 4], cal: [6, 6], notes: [6, 8]})[t] || [4, 3];
+    const W = ph ? sz.w : sz[0], H = ph ? sz.h : sz[1]; let n = 1; while (E.cfg.tiles[t + '-' + n]) n++; const id = t + '-' + n; let spot = null;
+    for (let hh = H; hh >= 1 && !spot; hh--) for (let ww = W; ww >= 1 && !spot; ww--) for (let y = 0; y + hh <= (ph ? 200 : maxR) && !spot; y++) for (let x = 0; x + ww <= (L.cols || 24) && !spot; x++) if (this._stEdFits(L, id, x, y, ww, hh, maxR)) spot = {x, y, w: ww, h: hh};
+    if (!spot) { this._pToast('Brak miejsca – zmniejsz inne kafelki'); return null; }
+    this._stEdSnap(); E.cfg.tiles[id] = {t, p: props || {}}; ['tablet', 'desktop', 'phone'].forEach((d) => { if (d !== E.dev && E.cfg[d] && E.cfg[d].pos) { /* na innych urzadzeniach kafelek pojawi sie po ulozeniu */ } }); L.pos[id] = spot; E.sel = id; this._stEdRe(); return id;
+  }
+  _stEdDel(id) { const E = this._stEd; if (!E) return; this._stEdSnap(); delete E.cfg[E.dev].pos[id]; if (!['tablet', 'desktop', 'phone'].some((d) => E.cfg[d] && E.cfg[d].pos && E.cfg[d].pos[id])) delete E.cfg.tiles[id]; if (E.sel === id) E.sel = null; this._stEdRe(); }
+  _stEdPlace(id) {   /* kafelek istniejacy na innym urzadzeniu - wstaw na to */
+    const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; const t = E.cfg.tiles[id].t, tmp = this._stEdAdd(t, E.cfg.tiles[id].p); if (!tmp) return; E.cfg[E.dev].pos[id] = E.cfg[E.dev].pos[tmp]; delete E.cfg[E.dev].pos[tmp]; delete E.cfg.tiles[tmp]; E.hist.pop(); E.sel = id; this._stEdRe();
+  }
+  _stEdDown(ev) {
+    const f = ev.target.closest('.st-f'); if (!f) return; ev.preventDefault(); ev.stopPropagation(); const E = this._stEd, id = f.dataset.tid, L = E.cfg[E.dev], g = this.shadowRoot.querySelector('.st-g'), r = g.getBoundingClientRect(), cs = getComputedStyle(g), gap = parseFloat(cs.columnGap) || 12;
+    const ph = E.dev === 'phone', cw = (r.width + gap) / (L.cols || 24), rh = ph ? 44 + gap : (r.height + gap) / (L.rows || 16), b0 = Object.assign({}, L.pos[id]), rz = !!ev.target.closest('.st-z'), x0 = ev.clientX, y0 = ev.clientY, tile = f.parentElement; let moved = false;
+    try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    const mv = (e) => { const dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / rh), n = rz ? {x: b0.x, y: b0.y, w: Math.max(1, b0.w + dx), h: Math.max(1, b0.h + dy)} : {x: b0.x + dx, y: b0.y + dy, w: b0.w, h: b0.h}, b = L.pos[id];
+      if ((n.x !== b.x || n.y !== b.y || n.w !== b.w || n.h !== b.h) && this._stEdFits(L, id, n.x, n.y, n.w, n.h, ph ? 0 : (L.rows || 16))) { if (!moved) { L.pos[id] = b0; this._stEdSnap(); moved = true; } L.pos[id] = n; tile.style.gridColumn = (n.x + 1) + ' / span ' + n.w; tile.style.gridRow = (n.y + 1) + ' / span ' + n.h; const sm = f.querySelector('small'); if (sm) sm.textContent = n.w + '×' + n.h; } };
+    const up = () => { f.removeEventListener('pointermove', mv); f.removeEventListener('pointerup', up); f.removeEventListener('pointercancel', up); if (moved) this._stEdRe(); else this._stEdSel(id); };
+    f.addEventListener('pointermove', mv); f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
   }
   _pStoNav() {   /* Aurora Studio: boczny pasek = ekran glowny + wszystkie widoki z menu Wiecej (bez Swiatel - sa na ekranie glownym) */
     const L = ['home', 'szkola', 'pogoda', 'events', 'klimat', 'powietrze', 'baterie', 'multimedia'];
@@ -3171,6 +3321,7 @@ class AuroraPulseCard extends AuroraBase {
     const nav = this._pStoNav(), mob = !this._tb, ALLV = ['szkola', 'pogoda', 'events', 'klimat', 'powietrze', 'baterie', 'multimedia', 'radio', 'tv', 'zadania', 'guard', 'ogrzewanie', 'energia', 'odkurzacz', 'bramy', 'asystent', 'ustawienia'].filter((x) => nav.indexOf(x) < 0 && (x !== 'radio' || this._radioAvail()) && (x !== 'zadania' || this._pTdLists().length) && (x !== 'guard' || (PC.guard && PC.guard.length)) && (x !== 'ogrzewanie' || this._pClimates().length) && (x !== 'energia' || this._pEnOn()) && (x !== 'odkurzacz' || this._pVacs().length) && (x !== 'bramy' || this._pCovers().length));
     const MI = (x) => x === 'events' ? ['kalendarz', 'Kalendarz', 'mdi:calendar-month-outline'] : [x, PULSE_VIEWS[x][0], PULSE_VIEWS[x][1]];
     const morePop = this._stoMore ? `<div class="so-pop${mob ? ' mob' : ''}"><b>Więcej</b>${(mob ? ALLV.map(MI) : []).concat([['serwer', 'Serwer', 'mdi:server'], ['historia', 'Historia dnia', 'mdi:text-box-search-outline']]).concat(PC.f1 && PC.f1.on ? [['f1', 'Formuła 1', 'mdi:flag-checkered']] : []).concat([['hamenu', 'Menu Home Assistant', 'mdi:home-assistant']]).map((x) => `<button data-a="stogo" data-go="${x[0]}"><ha-icon icon="${x[2]}"></ha-icon>${x[1]}</button>`).join('')}</div><div class="so-popbd" data-a="stomore"></div>` : '';
+    this._pStoPop(morePop); return this._pStoGrid({hsH, alB, notes, week, pul, airC, gdC, hello, wx}, X, o);   /* Studio: ekran z kafelkow (edytowalny w Managerze) */
     if (mob) { const pn = this._stoPane === 'e' ? 'e' : 'n', sw = `<div class="so-psw"><button class="${pn === 'n' ? 'on' : ''}" data-a="stopane" data-v="n">Powiadomienia</button><button class="${pn === 'e' ? 'on' : ''}" data-a="stopane" data-v="e">Wydarzenia</button></div>`;   /* telefon: powiadomienia i wydarzenia w jednym oknie z przelacznikiem */
       const pane = pn === 'e' ? `<div class="so-k so-nt"><div class="so-sh">${sw}<button class="so-bell" data-a="go" data-go="kalendarz" aria-label="Kalendarz"><ha-icon icon="mdi:calendar-month-outline"></ha-icon></button></div>${week}</div>` : notes.replace('<h3>Powiadomienia</h3>', sw);
       this._pStoPop(morePop); return `<div class="so">${banner}${alB}${pane}${rooms}${airC}${gdC}</div>`; }
@@ -4151,6 +4302,8 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'stomore') { this._stoMore = !this._stoMore; this._pg.bento = null; this._pRender(); return; }
     if (a === 'stogo') { this._stoMore = false; this._pg.bento = null; this._pRender(); if (b.dataset.go === 'hamenu') { const m = this.shadowRoot.querySelector('[data-a="hamenu"]'); try { this.dispatchEvent(new Event('hass-toggle-menu', {bubbles: true, composed: true})); } catch (x) { /* ignore */ } void m; return; } this._pGo(b.dataset.go); return; }
     if (a === 'stoacc') { try { localStorage.setItem('pulse_sto_acc', b.dataset.v); } catch (x) { /* ignore */ } this._pTb(); this._pg.bento = null; this._pRender(); if (this._vw) this._pVRender(true); return; }
+    if (a === 'stoloff') { (b.dataset.e || '').split(',').filter(Boolean).forEach((e) => this._call(e.split('.')[0], 'turn_off', {entity_id: e})); return; }
+    if (a === 'stoct') { const e = b.dataset.e, o2 = this._hass.states[e], t0 = o2 && +o2.attributes.temperature; if (o2 && !isNaN(t0)) this._call('climate', 'set_temperature', {entity_id: e, temperature: Math.round((t0 + (+b.dataset.d)) * 2) / 2}); return; }
     if (a === 'stoset') { try { localStorage.setItem('pulse_sto', b.dataset.v); } catch (x) { /* ignore */ } this._pTb(); this._pg.bento = null; this._pRender(); if (this._vw) this._pVRender(true); return; }
     if (a === 'bdadd') { const sr = this.shadowRoot, n = (sr.getElementById('bdn').value || '').trim(), dd = +sr.getElementById('bdD').value, mm = +sr.getElementById('bdM').value, y = parseInt(sr.getElementById('bdy').value, 10); if (!n) { this._pToast('Podaj imię'); return; } const L = (this._bdays || []).concat([Object.assign({n, d: String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0')}, y > 1900 && y < 2100 ? {y} : {})]); this._pStoBdSave(L); return; }
     if (a === 'bddel') { const B = (this._bdays || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d))), it = B[+b.dataset.i]; if (!it) return; this._pStoBdSave((this._bdays || []).filter((x) => x !== it)); return; }

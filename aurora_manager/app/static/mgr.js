@@ -574,6 +574,7 @@ function edOpenSoon(n) { const c = pvCard(); if (!c || !c._hass || !c._built) { 
   if (onSv) { PVC = null; f.contentWindow.location.replace('/' + CUR.path + '/home?device=' + DEV); return setTimeout(() => edOpenSoon(), 2500); }
   if (sv !== 'home') { if (c._ed) c._pEdClose(); if (c._ved) c._pVEdClose(); const [k, a] = sv.split(':'); c._pOpen(k, a); setTimeout(() => { if (c._vw && !c._ved) c._pVEdOpen(); barStatus('Edycja widoku w podglądzie'); }, 900); return; }
   if (c._ved) c._pVEdClose(); if (c._vw) c._pCloseV();
+  if (typeof c._stEdOpen === 'function' && c._pStudio && c._pStudio()) { c._edExt = true; c._edOnDraw = stPanel; if (!c._stEd) c._stEdOpen(DEV === 'phone' ? 'phone' : DEV === 'desktop' ? 'desktop' : 'tablet'); barStatus('Edycja kafelków Studio w podglądzie'); return; }   /* Aurora Studio */
   if (!c._ed) c._pEdOpen(); if (!c.__amEdHook) { c.__amEdHook = 1; const o = c._pEdClose.bind(c); c._pEdClose = () => { o(); barStatus('Układ zapisany lub zamknięty'); }; } barStatus('Edycja układu w podglądzie'); }
 function edCard(a) { const sc = pvSaver(), c = pvCard(), b = (sc && sc._sed && sc.shadowRoot.querySelector('#edbar [data-sed="' + a + '"]')) || (c && c.shadowRoot && c.shadowRoot.querySelector('#edbar [data-ed="' + a + '"], #edbar [data-ved="' + a + '"], #edbar [data-bed="' + a + '"]')); if (b && !b.disabled) b.click(); else if (a === 'save') toast('Brak zmian do zapisania'); }
 
@@ -620,6 +621,7 @@ function phList() {
 
 /* ustawienia wybranego kafelka (klikniecie kafelka w podgladzie) + dodawanie kafelkow swiatel i ukrytych kafelkow */
 function tilePanel() {
+  { const c0 = pvCard(); if (c0 && c0._stEd) return stPanel(); }   /* Studio ma wlasny panel kafelkow */
   const box = $('#tilebox'), c = pvCard(); if (!box) return; const E = c && c._ed; if (!E || (($('#lyview') || {}).value || 'home') !== 'home') { box.innerHTML = ''; return; }
   const h = c._hass, k = E.sel, O = (E.opt || {})[k] || {}, phone = E.dev === 'phone', dv = DEVS[DEV][0].toLowerCase();
   const cb = (f, lbl, on) => `<label class="c"><input type="checkbox" data-tf="${f}"${on ? ' checked' : ''}>${esc(lbl)}</label>`;
@@ -661,4 +663,53 @@ function tilePanel() {
   const th = $('[data-tact="hide"]', box); if (th) th.onclick = () => { const b = document.createElement('button'); b.dataset.ed = 'hide'; b.dataset.k = k; c._pEdAct({target: b}); c._pEdSel(null); };
   const ab = $('#taddb', box); if (ab) ab.onclick = () => c._pEdAddLight($('#taddl').value);
   $$('[data-tshow]', box).forEach((x) => x.onclick = () => c._pEdShow(x.dataset.tshow));
+}
+
+/* ===== Aurora Studio: panel kafelkow (wlasciwosci wybranego kafelka, katalog, usuwanie) ===== */
+const ST_CAT = [['clock', 'Zegar', 'clock-outline'], ['weather', 'Pogoda', 'weather-partly-cloudy'], ['lights', 'Światła', 'lightbulb-group-outline'], ['room', 'Pokój', 'sofa-outline'], ['house', 'Stan domu', 'home-heart'], ['notes', 'Powiadomienia', 'bell-outline'], ['cal', 'Kalendarz', 'calendar-month-outline'], ['vac', 'Odkurzacz', 'robot-vacuum'], ['air', 'Powietrze', 'leaf'], ['guard', 'Aurora Guard', 'shield-lock-outline']];
+function stPanel() {
+  const box = $('#tilebox'), c = pvCard(); if (!box) return; const E = c && c._stEd; const ph = $('#phlist'); if (ph) ph.innerHTML = '';
+  if (!E) { box.innerHTML = ''; return; }
+  { const subs = $$('#app > .sub'); if (subs[0]) subs[0].innerHTML = 'Edytujesz <b>kafelki Studio</b> w podglądzie na żywo: przeciągnij kafelek po siatce, narożnikiem zmienisz rozmiar, <b>kliknij kafelek</b>, by ustawić, co pokazuje. Tablet, komputer i telefon mają osobne położenie kafelków, ustawienia kafelka są wspólne. Zapis – dolny pasek.'; if (subs[1]) subs[1].style.display = 'none'; }
+  const h = c._hass, C = E.cfg, id = E.sel, T = id && C.tiles[id], p = (T && T.p) || {}, L = C[E.dev] || {pos: {}};
+  const fn = (e) => String((h.states[e] && h.states[e].attributes.friendly_name) || e), byName = (a, b) => fn(a).localeCompare(fn(b), 'pl');
+  const ents = (re, f) => Object.keys(h.states).filter((e) => re.test(e) && (!f || f(h.states[e]))).sort(byName);
+  const cb = (k, lbl, on) => `<label class="c"><input type="checkbox" data-sp="${k}"${on ? ' checked' : ''}>${esc(lbl)}</label>`;
+  const sel = (k, opts, v, empty) => `<select data-ss="${k}">${empty !== undefined ? `<option value="">${esc(empty)}</option>` : ''}${opts.map((o) => `<option value="${esc(o[0])}"${v === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  let body = '';
+  if (!T) body = '<div class="sub">Kliknij kafelek w podglądzie, by zmienić jego ustawienia, albo dodaj nowy poniżej. Kafelki przeciągasz, a rozmiar zmieniasz narożnikiem.</div>';
+  else if (T.t === 'clock') {
+    body = cb('hello', 'Powitanie', p.hello !== false) + cb('date', 'Data', p.date !== false) + cb('sec', 'Sekundy', !!p.sec) + cb('wx', 'Z pogodą', !!p.wx)
+      + (p.wx ? `<label class="f">Encja pogody</label>${sel('we', ents(/^weather\./).map((e) => [e, fn(e)]), p.we || '', 'domyślna (z konfiguracji)')}` : '');
+  } else if (T.t === 'weather') {
+    const tS = ents(/^sensor\./, (o) => o.attributes.device_class === 'temperature'), hS = ents(/^sensor\./, (o) => o.attributes.device_class === 'humidity');
+    body = `<label class="f">Encja pogody</label>${sel('we', ents(/^weather\./).map((e) => [e, fn(e)]), p.we || '', 'domyślna (z konfiguracji)')}
+      <label class="f">Czujnik temperatury</label>${sel('te', tS.map((e) => [e, fn(e)]), p.te || '', 'z encji pogody / domyślny')}
+      <label class="f">Czujnik wilgotności</label>${sel('he', hS.map((e) => [e, fn(e)]), p.he || '', 'z encji pogody / domyślny')}
+      ${cb('desc', 'Opis pogody', p.desc !== false)}${cb('hum', 'Wilgotność', p.hum !== false)}${cb('fx', 'Animacja pogody w tle', p.fx !== false)}
+      <label class="f">Prognoza (tylko domyślna encja pogody)</label>${sel('fc', [['h', 'godzinowa'], ['d', 'dzienna']], p.fc || '', 'bez prognozy')}
+      <label class="f">Liczba pozycji prognozy</label>${sel('n', [2, 3, 4, 5, 6, 8].map((x) => [String(x), String(x)]), String(p.n || 4))}`;
+  } else if (T.t === 'lights') {
+    const all = ents(/^(light|switch)\./), on = Array.isArray(p.e) ? p.e : [];
+    body = `<label class="f">Nazwa kafelka</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="Światła">${cb('off', 'Przycisk „Zgaś”', p.off !== false)}
+      <label class="f">Wyświetlane encje (bez zaznaczenia = wszystkie światła z konfiguracji)</label><div style="max-height:260px;overflow:auto">${all.map((e) => `<label class="c"><input type="checkbox" data-se="${esc(e)}"${on.indexOf(e) >= 0 ? ' checked' : ''}>${esc(fn(e))}<small>${esc(e)}</small></label>`).join('')}</div>`;
+  } else if (T.t === 'room') {
+    const R = c._roomsL(), S = Array.isArray(p.show) ? p.show : ['t', 'h', 'lux', 'occ', 'light', 'art'];
+    const F = [['t', 'Temperatura'], ['h', 'Wilgotność'], ['lux', 'Jasność (lx)'], ['occ', 'Obecność'], ['light', 'Światła (przełączniki)'], ['clim', 'Klimat (termostat)'], ['media', 'Media (co gra, pauza)'], ['cover', 'Zasłony'], ['art', 'Grafika pokoju']];
+    body = `<label class="f">Pokój</label>${sel('r', R.map((r) => [r.id, r.name]), p.r || '', '— wybierz —')}<label class="f">Nazwa na kafelku</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="nazwa pokoju">
+      <label class="f">Co widać na kafelku</label>${F.map((f) => `<label class="c"><input type="checkbox" data-sh="${f[0]}"${S.indexOf(f[0]) >= 0 ? ' checked' : ''}>${esc(f[1])}</label>`).join('')}<div class="sub" style="margin-top:6px">Dotknięcie kafelka otwiera widok pokoju.</div>`;
+  } else body = '<div class="sub">Ten kafelek nie ma jeszcze ustawień – możesz zmienić jego położenie i rozmiar. Ustawienia pojawią się w kolejnym etapie.</div>';
+  const others = Object.keys(C.tiles).filter((x) => !L.pos[x]);
+  box.innerHTML = `<h3 class="lbl">${T ? 'Kafelek · ' + esc(c._pStoTName(T.t)) : 'Kafelki Studio'}</h3><div class="card">${body}${T ? `<div class="row" style="margin-top:10px"><button class="g s" id="stdel">${ic('delete-outline')}Usuń z tego urządzenia</button></div>` : ''}</div>
+    <h3 class="lbl">Dodaj kafelek</h3><div class="card"><div class="row" style="flex-wrap:wrap;gap:6px">${ST_CAT.map((x) => `<button class="g s" data-sadd="${x[0]}">${ic(x[2])}${esc(x[1])}</button>`).join('')}</div>
+    ${others.length ? `<label class="f">Kafelki z innych urządzeń (wstaw tutaj)</label><div class="row" style="flex-wrap:wrap;gap:6px">${others.map((x) => `<button class="g s" data-splace="${esc(x)}">${ic('plus')}${esc(c._pStoTName(C.tiles[x].t))}</button>`).join('')}</div>` : ''}</div>`;
+  const set = (patch) => c._stEdProp(id, patch);
+  $$('[data-sp]', box).forEach((x) => x.onchange = () => { const k = x.dataset.sp, dflOn = ['hello', 'date', 'desc', 'hum', 'fx', 'off'].indexOf(k) >= 0; set({[k]: dflOn ? (x.checked ? undefined : false) : (x.checked ? true : undefined)}); });
+  $$('[data-ss]', box).forEach((x) => x.onchange = () => { const k = x.dataset.ss; set({[k]: x.value ? (k === 'n' ? +x.value : x.value) : undefined}); });
+  const sn = $('[data-sn]', box); if (sn) sn.onchange = () => set({n: sn.value.trim() || undefined});
+  $$('[data-se]', box).forEach((x) => x.onchange = () => { const cur = (Array.isArray(p.e) ? p.e : []).filter((v) => v !== x.dataset.se); if (x.checked) cur.push(x.dataset.se); set({e: cur.length ? cur : undefined}); });
+  $$('[data-sh]', box).forEach((x) => x.onchange = () => { const cur = (Array.isArray(p.show) ? p.show : ['t', 'h', 'lux', 'occ', 'light', 'art']).filter((v) => v !== x.dataset.sh); if (x.checked) cur.push(x.dataset.sh); set({show: cur}); });
+  const dl = $('#stdel', box); if (dl) dl.onclick = () => c._stEdDel(id);
+  $$('[data-sadd]', box).forEach((x) => x.onclick = () => c._stEdAdd(x.dataset.sadd, x.dataset.sadd === 'weather' ? {fc: 'h', n: 4} : {}));
+  $$('[data-splace]', box).forEach((x) => x.onclick = () => c._stEdPlace(x.dataset.splace));
 }

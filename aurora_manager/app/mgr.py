@@ -843,7 +843,29 @@ def layout_set(path, value):
                     oo[k] = e
             if oo:
                 out['opt'] = oo
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt')) else None
+        Sd = value.get('studio')
+        if isinstance(Sd, dict) and isinstance(Sd.get('tiles'), dict):   # Aurora Studio: kafelki (typ + wlasciwosci) i ich polozenie na urzadzeniach
+            ok_t = ('house', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
+            tl = {}
+            for tid, t in list(Sd['tiles'].items())[:120]:
+                if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
+                    tl[tid] = {'t': t['t'], 'p': t.get('p') if isinstance(t.get('p'), dict) and len(json.dumps(t.get('p'))) < 4000 else {}}
+            so2 = {'tiles': tl}
+            for dev in ('tablet', 'desktop', 'phone'):
+                d = Sd.get(dev)
+                if not isinstance(d, dict):
+                    continue
+                cols = max(2, min(48, int(d.get('cols') or (4 if dev == 'phone' else 24))))
+                rows = max(4, min(64, int(d.get('rows') or 16)))
+                ps = {}
+                for tid, b in (d.get('pos') or {}).items():
+                    if tid in tl and isinstance(b, dict):
+                        x, y, w, h = (int(b.get(k, 0)) for k in ('x', 'y', 'w', 'h'))
+                        if w >= 1 and h >= 1 and x >= 0 and y >= 0 and x + w <= cols and (dev == 'phone' or y + h <= rows):
+                            ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
+                so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
+            out['studio'] = so2
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt', 'studio')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 
