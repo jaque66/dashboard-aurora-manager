@@ -1880,6 +1880,21 @@ ${MD_VARS_CSS}
 @keyframes sohss { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 20% { opacity: .8; } 100% { transform: translate(8px, -20px) scale(2.2); opacity: 0; } }
 #root.sto .so-nd { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 14px; background: var(--s-card); box-shadow: var(--s-sh); font-size: 13px; color: var(--s-ink); } #root.sto .so-nd ha-icon { color: var(--s-or); --mdc-icon-size: 18px; flex: none; } #root.sto .so-nd b { font-weight: 600; margin-right: 4px; } #root.sto .so-nd em { font-style: normal; font-weight: 700; color: var(--s-or); }
 #root.sto.sto-m .so-hs { width: 84px; height: 68px; } #root.sto.sto-m .so-ht h1 { font-size: 19px !important; }
+#root.sto .so-ban { grid-template-columns: auto minmax(0, 1fr) auto auto !important; }
+#root.sto .so-hb { position: relative; border: 0; background: transparent; padding: 0 6px 0 0; cursor: pointer; color: inherit; border-radius: 22px; } #root.sto .so-hb:active { transform: scale(.96); }
+#root.sto .so-hbn { position: absolute; right: 2px; top: 6px; min-width: 22px; height: 22px; border-radius: 11px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; background: #f6a56f; color: #2b1606; box-shadow: 0 0 0 3px var(--s-grn); } #root.sto .so-hb.al .so-hbn { background: #ff5d73; color: #fff; }
+#root.sto .so-clk { align-items: flex-start; } #root.sto .so-clk .so-hl { font-size: 15px; font-weight: 500; opacity: .75; margin: 0 0 2px; text-transform: none !important; }
+#root.bn.sto #sh.shs h2:first-of-type { font-size: 22px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--s-ink) !important; margin: 0 0 14px !important; }
+#root.sto .so-hs.ok .au { opacity: .45; } #root.sto .so-hs.ok .ln { stroke: rgba(255,255,255,.82); } #root.sto .so-hs.w .ln { stroke: #ffd7b0; } #root.sto .so-hs.al .ln { stroke: #ffc2ca; }
+#root.sto .so-hs.al { filter: drop-shadow(0 0 10px rgba(255,93,115,.55)); }
+#root.sto .so-alb { display: flex; align-items: center; gap: 16px; width: 100%; border: 0; border-radius: 24px; padding: 16px 22px; background: linear-gradient(135deg, #e5384f, #ff6b5a); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(229,56,79,.4); animation: soalb 1.6s ease-in-out infinite; flex: none; }
+#root.sto .so-alb > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; } #root.sto .so-alb b { font-size: 22px; letter-spacing: .12em; } #root.sto .so-alb small { font-size: 13px; opacity: .9; }
+#root.sto .so-alr { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; } #root.sto .so-alr ha-icon { --mdc-icon-size: 28px; animation: soalr .6s ease-in-out infinite alternate; }
+@keyframes soalb { 50% { box-shadow: 0 12px 40px rgba(229,56,79,.75); } } @keyframes soalr { to { transform: rotate(-12deg) scale(1.1); } }
+#root.bn.sto #sh.shs { top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important; width: min(620px, 90vw) !important; max-height: min(82vh, 720px) !important; transform: translate(-50%, -50%); border-radius: 28px !important; padding: 22px 24px 24px !important; background: var(--s-card) !important; color: var(--s-ink); box-shadow: 0 30px 80px rgba(0,0,0,.35) !important; animation: stopop .24s cubic-bezier(.2,.9,.3,1) both !important; }
+#root.bn.sto #sh.shs.out { animation: stopopo .18s ease-in both !important; } #root.bn.sto #sh.shs .shbk { display: none !important; } #root.bn.sto #sh.shs h2 { font-size: 13px !important; color: var(--s-mut) !important; opacity: 1 !important; margin: 14px 0 8px !important; letter-spacing: .08em !important; }
+#root.bn.sto.shso #ov .bd { background: rgba(10,20,35,.38) !important; -webkit-backdrop-filter: blur(4px) !important; backdrop-filter: blur(4px) !important; }
+#root.sto.sto-m .so-ban { grid-template-columns: auto 1fr auto !important; grid-template-areas: "h c th" "w w w" !important; } #root.sto.sto-m .so-hb { grid-area: h; } #root.sto.sto-m .so-clk { grid-area: c; } #root.sto.sto-m .so-alb b { font-size: 18px; }
 #root.sto .so-ndo { display: block; font-size: 13px; font-weight: 400; opacity: .7; margin-top: 6px; font-family: inherit; }
 /* Aurora Studio na telefonie: jedna kolumna, dolny pasek nawigacji */
 #root.sto.sto-m #bento { position: absolute; inset: 0; display: block !important; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 96px) !important; overflow-y: auto !important; overflow-x: hidden; z-index: 2; }
@@ -3145,7 +3160,7 @@ class AuroraPulseCard extends AuroraBase {
       ${W}<circle class="dot" cx="55" cy="27" r="3.2"/></svg>`;
     const head = alOn ? 'Alarm' : hot.length ? (hot.length === 1 ? '1 sprawa wymaga uwagi' : hot.length + (hot.length < 5 ? ' sprawy wymagają' : ' spraw wymaga') + ' uwagi') : 'W domu spokojnie';
     const sub = alOn ? esc(this._alarmSrc()) : [lOn ? lOn + (lOn === 1 ? ' światło' : lOn < 5 ? ' światła' : ' świateł') : 'światła zgaszone', nOcc ? 'ruch w ' + nOcc + (nOcc === 1 ? ' pokoju' : ' pokojach') : 'nikogo w pokojach', heat ? 'grzeje' : (X.avgT === null ? '' : X.f1(X.avgT) + '° w środku')].filter(Boolean).join(' · ');
-    return `<div class="so-hw">${svg}<div class="so-ht"><h1>${esc(head)}</h1><small>${sub}</small></div></div>`;
+    void head; void sub; return `<button class="so-hb ${lvl}" data-a="status" data-k="" title="${esc(head)}" aria-label="Uwagi i problemy: ${esc(head)}">${svg}${hot.length ? `<i class="so-hbn">${hot.length}</i>` : ''}</button>`;
   }
   _pStoNav() {   /* Aurora Studio: boczny pasek = ekran glowny + wszystkie widoki z menu Wiecej (bez Swiatel - sa na ekranie glownym) */
     const L = ['home', 'szkola', 'pogoda', 'events', 'klimat', 'powietrze', 'baterie', 'multimedia'];
@@ -3188,9 +3203,9 @@ class AuroraPulseCard extends AuroraBase {
     const wx = o.wx || ['mdi:weather-cloudy', ''];
     const ndN = ((STO_ND[String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')]) || '').split(',').filter(Boolean), hh = Object.keys(st).filter((e) => /^person\./.test(e)).map((e) => String(st[e].attributes.friendly_name || '').split(' ')[0]).filter(Boolean), ndH = ndN.filter((n) => hh.indexOf(n) >= 0);   /* imieniny dnia (kalendarz polskich imienin) + domownicy, ktorzy dzis je obchodza */
     const bdH = ndH.length ? `<span class="so-bd">🎉</span> Dziś imieniny: <em>${ndH.map(esc).join(', ')}!</em>${ndN.length > ndH.length ? `<small class="so-ndo">a także ${ndN.filter((n) => ndH.indexOf(n) < 0).slice(0, 4).map(esc).join(', ')}</small>` : ''}` : `${hello}, <em>imieniny: ${ndN.slice(0, 4).map(esc).join(', ') || '—'}</em>`;
-    const hsH = this._pStoHouse(X, o, alOn, hot);   /* zywy domek: okna = swiatla w pokojach, dym z komina = ogrzewanie, poswiata = stan domu */
-    const banner = `<div class="so-k so-ban"><div class="so-bt">${hsH}${alOn ? '<button class="so-cta" data-a="alarmoff"><ha-icon icon="mdi:alarm-light-off-outline"></ha-icon>Wyłącz alarm</button>' : ''}</div>
-      <div class="so-clk"><b id="bnTm">--:--</b><small id="bnDt"></small></div>
+    const hsH = this._pStoHouse(X, o, alOn, hot), alB = alOn ? `<button class="so-alb" data-a="alarmoff"><span class="so-alr"><ha-icon icon="mdi:alarm-light"></ha-icon></span><span><b>WYŁĄCZ ALARM</b><small>${esc(this._alarmSrc())}</small></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : '';   /* zywy domek: okna = swiatla w pokojach, dym z komina = ogrzewanie, poswiata = stan domu */
+    const banner = `<div class="so-k so-ban">${hsH}
+      <div class="so-clk"><small class="so-hl">${hello}</small><b id="bnTm">--:--</b><small id="bnDt"></small></div>
       <button class="so-wx" data-a="go" data-go="pogoda"><div class="wfx">${this._pWfx || ''}</div><ha-icon icon="${wx[0]}"></ha-icon><span><b>${o.ot === null || o.ot === undefined ? '—' : f1(o.ot) + '°'}</b><small>${esc(wx[1] || '')}${o.oh === null || o.oh === undefined ? '' : ' · ' + Math.round(o.oh) + '%'}</small></span></button>
       <button class="so-thm" data-a="stoth" title="Motyw: ${thm === 'auto' ? 'automatyczny' : thm === 'light' ? 'jasny' : 'ciemny'}"><ha-icon icon="${thm === 'auto' ? 'mdi:theme-light-dark' : thm === 'light' ? 'mdi:white-balance-sunny' : 'mdi:weather-night'}"></ha-icon></button></div>`;
     /* pokoje */
@@ -3230,8 +3245,8 @@ class AuroraPulseCard extends AuroraBase {
     const morePop = this._stoMore ? `<div class="so-pop${mob ? ' mob' : ''}"><b>Więcej</b>${(mob ? ALLV.map(MI) : []).concat([['serwer', 'Serwer', 'mdi:server'], ['historia', 'Historia dnia', 'mdi:text-box-search-outline']]).concat(PC.f1 && PC.f1.on ? [['f1', 'Formuła 1', 'mdi:flag-checkered']] : []).concat([['hamenu', 'Menu Home Assistant', 'mdi:home-assistant']]).map((x) => `<button data-a="stogo" data-go="${x[0]}"><ha-icon icon="${x[2]}"></ha-icon>${x[1]}</button>`).join('')}</div><div class="so-popbd" data-a="stomore"></div>` : '';
     if (mob) { const pn = this._stoPane === 'e' ? 'e' : 'n', sw = `<div class="so-psw"><button class="${pn === 'n' ? 'on' : ''}" data-a="stopane" data-v="n">Powiadomienia</button><button class="${pn === 'e' ? 'on' : ''}" data-a="stopane" data-v="e">Wydarzenia</button></div>`;   /* telefon: powiadomienia i wydarzenia w jednym oknie z przelacznikiem */
       const pane = pn === 'e' ? `<div class="so-k so-nt">${sw}${week}</div>` : notes.replace('<h3>Powiadomienia</h3>', sw);
-      return `${morePop}<div class="so">${banner}${pane}${rooms}${airC}${gdC}</div>`; }
-    return `${morePop}<div class="so"><div class="so-main">${banner}${rooms}<div class="so-r3"><div class="so-col">${pul}${airC}${gdC}</div>${lights}</div></div><div class="so-side">${week}${notes}</div></div>`;
+      return `${morePop}<div class="so">${banner}${alB}${pane}${rooms}${airC}${gdC}</div>`; }
+    return `${morePop}<div class="so"><div class="so-main">${banner}${alB}${rooms}<div class="so-r3"><div class="so-col">${pul}${airC}${gdC}</div>${lights}</div></div><div class="so-side">${week}${notes}</div></div>`;
   }
 /*</STUDIO>*/
   _pBento(o) {
