@@ -1915,6 +1915,10 @@ ${MD_VARS_CSS}
 #root.sto #bnav { gap: 3px; padding: 12px 0; } #root.sto #bnav .bi { width: 42px; height: 42px; flex: none; } #root.sto #bnav .bi ha-icon { --mdc-icon-size: 20px; }
 /*</STUDIO>*/
 /*<STUDIO>*/
+#root.bn.sto #sh .lp { background: var(--s-soft) !important; border: 1px solid transparent !important; box-shadow: none !important; color: var(--s-ink) !important; } #root.bn.sto #sh .lp b { color: var(--s-ink) !important; } #root.bn.sto #sh .lp small, #root.bn.sto #sh .lp small * { color: var(--s-mut) !important; } #root.bn.sto #sh .lp ha-icon { color: var(--s-mut) !important; }
+#root.bn.sto #sh .lp.on { background: var(--s-mint2) !important; border-color: color-mix(in srgb, var(--s-grn2) 30%, transparent) !important; } #root.bn.sto #sh .lp.on ha-icon { color: var(--s-or) !important; } #root.bn.sto #sh .lp::before, #root.bn.sto #sh .lp::after { display: none !important; }
+#root.bn.sto #sh.shl { background: var(--s-card) !important; color: var(--s-ink); }
+#root.sto.sto-m #sh.shl { left: 10px !important; right: 10px !important; width: auto !important; max-width: none !important; } #root.sto.sto-m #sh.shl .lts, #root.sto.sto-m #sh.shl .shg { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; display: grid !important; gap: 8px !important; } #root.sto.sto-m #sh.shl .lp { min-width: 0 !important; width: auto !important; } #root.bn.sto #sh.shl h2, #root.bn.sto #sh.shl .sec { color: var(--s-ink) !important; opacity: 1; }
 #root.bn.sto #vw .chst { font-size: 14px; font-weight: 600; opacity: 1; padding: 8px 14px; border-radius: 16px; background: var(--s-card); box-shadow: var(--s-sh); }
 #root.bn.sto #vw .chlog { background: var(--s-card); border: 1px solid var(--s-bd); box-shadow: var(--s-sh); border-radius: 24px; padding: 16px; max-height: calc(100vh - 260px); }
 #root.bn.sto #vw .chlog .m.a, #root.bn.sto #vw .chlog .m:not(.u) { background: var(--s-soft) !important; color: var(--s-ink) !important; } #root.bn.sto #vw .chlog .m.u { background: var(--s-grn) !important; color: #fff !important; }
@@ -2325,6 +2329,7 @@ class AuroraPulseCard extends AuroraBase {
     r.addEventListener('click', (e) => this._pclick(e));
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('[data-a="tg"]'); if (!t || !/^light\./.test(t.dataset.e || '')) return; const o = this._hass && this._hass.states[t.dataset.e], M = (o && o.attributes.supported_color_modes) || []; if (!M.some((m) => m !== 'onoff')) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._lE = t.dataset.e; this._pSheet('light'); }, 480); });
     r.addEventListener('pointerdown', (e) => { if (e.target.type === 'range') this._lDrag = 1; });
+    r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('#bnav .bo'); if (!t) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._pOpen('asystent'); }, 480); });   /* pasek Kafelek / Studio: przytrzymanie asystenta = jego widok */
     r.addEventListener('pointerup', () => { setTimeout(() => { this._lDrag = 0; }, 300); });
     r.addEventListener('pointermove', (e) => { if (this._lpT && Math.hypot(e.clientX - this._lx, e.clientY - this._ly) > 10) this._lpUp(); });
     ['pointerup', 'pointercancel'].forEach((ev) => r.addEventListener(ev, () => this._lpUp()));
@@ -3103,7 +3108,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._radioAvail()) L.push('radio'); L.push('tv'); if (this._pTdLists().length) L.push('zadania'); if (PC.guard && PC.guard.length) L.push('guard');
     if (this._pClimates().length) L.push('ogrzewanie'); if (this._pEnOn()) L.push('energia'); if (this._pVacs().length) L.push('odkurzacz'); if (this._pCovers().length) L.push('bramy');
     L.push('more', 'ustawienia');
-    if (!this._tb) { const nv = this._pNav(), dk = (nv.dock || ['lights', 'events']).slice(0, 3).map((x) => x === 'kalendarz' ? 'events' : x); if (dk.indexOf('lights') < 0) dk.unshift('lights'); return ['home'].concat(dk.slice(0, 3), ['more']); }   /* telefon: ikony jak w doku Pulse */
+    if (!this._tb) { const nv = this._pNav(), dk = (nv.dock || ['lights', 'events']).slice(0, 3).map((x) => x === 'kalendarz' ? 'events' : x); if (dk.indexOf('lights') < 0) dk.unshift('lights'); const ex = ['szkola'].concat(PC.guard && PC.guard.length ? ['guard'] : [], this._radioAvail() ? ['radio'] : []).filter((x) => dk.indexOf(x) < 0); return ['home'].concat(dk.slice(0, 3), ex, ['more']); }   /* telefon: ikony jak w doku Pulse */
     return L;
   }
   _pStoBdLoad() {   /* urodziny wpisane w ustawieniach Studio (wspolne dla wszystkich ekranow: frontend system_data 'aurora_bday') */
@@ -4219,7 +4224,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'top') { if (this._vw) { this._vst = []; this._pBack(); } this._scr.scrollTo({top: 0}); this._pOv(null); this.shadowRoot.querySelectorAll('#dock .di, #bnav .bi').forEach((x) => x.classList.toggle('on', x.dataset.a === 'top')); return; }
     if (a === 'rmenu') { if (this._ovK === 'rmenu') this._pOv(null); else this._pRoomsMenu(); return; }
     if (a === 'orb') { const st = this._s(this._sat()), bz = ['listening', 'processing', 'responding'].includes(st); if (this._pAlOn()) return;
-      if (this._pStudio()) { if (!(this._vw && this._vw.k === 'asystent')) this._pOpen('asystent'); if (st && st !== 'unavailable' && st !== 'unknown') { if (bz) this._voiceStop(); else this._listen(); } return; }   /* Studio: widok Asystenta (stan, rozmowa, pole tekstowe) + nasluchiwanie */ if (!st || st === 'unavailable' || st === 'unknown') this._pOpen('asystent'); else if (bz) this._voiceStop(); else this._listen(); return; }
+      if (this._pStudio()) { if (!st || st === 'unavailable' || st === 'unknown') { this._pOpen('asystent'); return; } if (bz) this._voiceStop(); else { this._listen(); this._pToast('Asystent słucha…'); } return; }   /* Studio: dotkniecie = rozmowa, przytrzymanie = widok Asystenta */   /* Studio: widok Asystenta (stan, rozmowa, pole tekstowe) + nasluchiwanie */ if (!st || st === 'unavailable' || st === 'unknown') this._pOpen('asystent'); else if (bz) this._voiceStop(); else this._listen(); return; }
     if (a === 'listen') { this._listen(); return; }
     if (a === 'events') { this._pOv(null); this._pRepl = !!(this._tb && this._pVwm() === 'side'); this._pOpen('kalendarz'); return; }
     if (a === 'status') { if (b.dataset.k) this._pExp.add(b.dataset.k); (this._pM || []).forEach((m, i) => { if (m.warn) this._pExp.add('M|' + i); }); this._pSheet('status'); return; }
