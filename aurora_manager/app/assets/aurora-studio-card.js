@@ -3086,9 +3086,9 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pStoFit() {   /* tablet / komputer: gdy kafelki nie mieszcza sie na ekranie, cala strona lekko sie oddala (bez przewijania) */
     const sr = this.shadowRoot, so = sr && sr.querySelector('#bento .so'), rt = sr && sr.getElementById('root'); if (!so) return; this._stoFitW = window.innerWidth + 'x' + window.innerHeight;
-    so.style.zoom = ''; so.style.width = ''; so.style.height = ''; if (rt.classList.contains('sto-m')) return;
+    so.style.transform = ''; so.style.transformOrigin = ''; so.style.width = ''; so.style.height = ''; if (rt.classList.contains('sto-m')) return;
     const m = so.querySelector('.so-main'), sd = so.querySelector('.so-side'), need = Math.max(m ? m.scrollHeight / Math.max(1, m.clientHeight) : 1, sd ? sd.scrollHeight / Math.max(1, sd.clientHeight) : 1);
-    if (need <= 1.01) return; const z = Math.max(.78, Math.floor(100 / need) / 100); so.style.zoom = String(z); so.style.width = (100 / z) + '%'; so.style.height = (100 / z) + '%';
+    if (need <= 1.01) return; const z = Math.max(.78, Math.floor(100 / need) / 100); so.style.transformOrigin = '0 0'; so.style.transform = 'scale(' + z + ')'; so.style.width = (100 / z) + '%'; so.style.height = (100 / z) + '%';   /* transform zamiast zoom: CSS zoom liczy sie inaczej w nowych WebView (Android 15) i rozciagal strone poza ekran */
   }
   _pStoNav() {   /* Aurora Studio: boczny pasek = ekran glowny + wszystkie widoki z menu Wiecej (bez Swiatel - sa na ekranie glownym) */
     const L = ['home', 'szkola', 'pogoda', 'events', 'klimat', 'powietrze', 'baterie', 'multimedia'];
