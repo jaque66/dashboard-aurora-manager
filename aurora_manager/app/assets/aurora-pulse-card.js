@@ -2966,7 +2966,7 @@ class AuroraPulseCard extends AuroraBase {
     const di = this._pDockIds().filter((x) => x !== 'rooms').map((x) => x === 'kalendarz' ? 'events' : x), ids = this._pStudio() ? this._pStoNav() : ['home'].concat(di.indexOf('lights') >= 0 ? [] : ['lights'], di, ['more', 'ustawienia']), seen = new Set();
     const btn = (id) => { if (seen.has(id)) return ''; seen.add(id); let c = CAT[id]; if (!c && PULSE_VIEWS[id]) c = [PULSE_VIEWS[id][0].replace('Historia dnia', 'Historia'), PULSE_VIEWS[id][1], 'data-a="go" data-go="' + id + '" data-v="' + id + '"']; if (!c) return ''; return `<button class="bi${(id === 'home' && !this._vw) || (this._vw && this._vw.k === id) || (id === 'events' && this._vw && this._vw.k === 'kalendarz') ? ' on' : ''}" title="${esc(c[0])}" ${c[2]}><ha-icon icon="${c[1]}"></ha-icon><span>${esc(up(c[0]))}</span></button>`; };
     this.shadowRoot.getElementById('bnav').classList.toggle('cp', ids.length > 9);
-    this._pSet('bnav', ids.map(btn).join('') + '<button class="bi bo" data-a="orb" aria-label="Asystent"><ha-icon icon="mdi:creation"></ha-icon></button>');
+    this._pSet('bnav', ids.map(btn).join('') + `<button class="bi bo${(() => { const s2 = this._s(this._sat()); return s2 === 'listening' ? ' st-l' : s2 === 'processing' ? ' st-p' : s2 === 'responding' ? ' st-r' : ''; })()}" data-a="orb" aria-label="Asystent" title="Asystent"><ha-icon icon="mdi:creation"></ha-icon></button>`);
   }
   _pMarq() {   /* teksty uciete w kafelkach (tytul, podpis): zamiast wielokropka przewijaja sie w te i z powrotem */
     const R = this.shadowRoot; if (!R) return;
@@ -3935,7 +3935,8 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'stotab') { this._stoTab = b.dataset.t || 'all'; if (this._stoTab === 'fu') { try { localStorage.setItem('sto_fu_seen', this._pStoFuSig()); } catch (x) { /* ignore */ } } this._pg.bento = null; this._pRender(); return; }
     if (a === 'top') { if (this._vw) { this._vst = []; this._pBack(); } this._scr.scrollTo({top: 0}); this._pOv(null); this.shadowRoot.querySelectorAll('#dock .di, #bnav .bi').forEach((x) => x.classList.toggle('on', x.dataset.a === 'top')); return; }
     if (a === 'rmenu') { if (this._ovK === 'rmenu') this._pOv(null); else this._pRoomsMenu(); return; }
-    if (a === 'orb') { const st = this._s(this._sat()), bz = ['listening', 'processing', 'responding'].includes(st); if (this._pAlOn()) return; if (!st || st === 'unavailable' || st === 'unknown') this._pOpen('asystent'); else if (bz) this._voiceStop(); else this._listen(); return; }
+    if (a === 'orb') { const st = this._s(this._sat()), bz = ['listening', 'processing', 'responding'].includes(st); if (this._pAlOn()) return;
+      if (this._pStudio()) { if (!(this._vw && this._vw.k === 'asystent')) this._pOpen('asystent'); if (st && st !== 'unavailable' && st !== 'unknown') { if (bz) this._voiceStop(); else this._listen(); } return; }   /* Studio: widok Asystenta (stan, rozmowa, pole tekstowe) + nasluchiwanie */ if (!st || st === 'unavailable' || st === 'unknown') this._pOpen('asystent'); else if (bz) this._voiceStop(); else this._listen(); return; }
     if (a === 'listen') { this._listen(); return; }
     if (a === 'events') { this._pOv(null); this._pRepl = !!(this._tb && this._pVwm() === 'side'); this._pOpen('kalendarz'); return; }
     if (a === 'status') { if (b.dataset.k) this._pExp.add(b.dataset.k); (this._pM || []).forEach((m, i) => { if (m.warn) this._pExp.add('M|' + i); }); this._pSheet('status'); return; }
@@ -4167,6 +4168,7 @@ class AuroraPulseSaver extends AuroraSaverBase {
   setConfig(cfg) {
     const HOME = '/' + location.pathname.split('/')[1] + '/home', go = () => { try { history.replaceState(null, '', HOME); window.dispatchEvent(new CustomEvent('location-changed', {detail: {replace: true}})); } catch (e) { /* ignore */ } };
     this._config = Object.assign({aurora: true}, cfg || {}); this._wasAur = true;
+    if (this._config.style === 'studio' && !document.getElementById('pastel-vs-hide')) { const st = document.createElement('style'); st.id = 'pastel-vs-hide'; st.textContent = '#voice-satellite-ui > *:not(.vs-start-btn):not([class*="toast"]), #voice-satellite-ui canvas { display: none !important; pointer-events: none !important; }'; document.head.appendChild(st); }   /* Studio: nakladka asystenta nie zostaje rozmyta na wygaszaczu */
     this.shadowRoot.innerHTML = `<div id="sty">${this._svStyles()}<style>${SAVER_CSS}${SV_ED_CSS}</style></div><div class="sv" id="sv"></div><div id="svtoast"></div>`;
     this._built = true; this._sg = '';
     if (Math.min(window.innerWidth, window.innerHeight) < 500) { this._phone = true; this.shadowRoot.getElementById('sv').style.display = 'none'; setTimeout(go, 0); return; }
