@@ -299,8 +299,9 @@ def dashboard_config(d):
     if str(ui.get('roomCols')) == '2': card['roomCols'] = '2'
     card['theme'] = th   # zawsze zapisany: domyslny motyw dashboardu (uzytkownik moze go zmienic w Ustawieniach na swoim urzadzeniu)
     if sc: card['scheme'] = sc
-    saver = {'type': 'custom:aurora-studio-saver-card' if sto else 'custom:aurora-pulse-saver-card', 'empty': True, 'cfg': {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}}
+    saver = {'type': 'custom:aurora-pulse-saver-card', 'empty': True, 'cfg': {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}}
     saver['theme'] = th
+    if sto: saver = dict(card, mode='saver')   # Studio: wygaszacz z kafelkow (ta sama karta, tryb wygaszacza)
     if sc: saver['scheme'] = sc
     return {'title': d['name'], 'views': [{'title': 'Dom', 'path': 'home', 'icon': 'mdi:home-heart', 'panel': True, 'cards': [card]},
                                           {'title': 'Wygaszacz', 'path': 'wygaszacz', 'icon': 'mdi:weather-partly-cloudy', 'panel': True, 'cards': [saver]}]}
@@ -678,6 +679,8 @@ def saver_create(path):
                 saver['empty'] = bool(card.get('empty')); saver['cfg'] = {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}
             for k in ('theme', 'scheme'):
                 if card.get(k): saver[k] = card[k]
+            if card.get('type') == 'custom:aurora-studio-card':   # Studio: wygaszacz z kafelkow
+                saver = dict(json.loads(json.dumps(card)), mode='saver')
             bk = os.path.join(DATA, 'adopt_backups'); os.makedirs(bk, exist_ok=True)
             json.dump(conf, open(os.path.join(bk, '%s-%s.json' % (path, time.strftime('%Y%m%d-%H%M%S'))), 'w', encoding='utf-8'), ensure_ascii=False)
             conf.setdefault('views', []).append({'title': 'Wygaszacz', 'path': 'wygaszacz', 'icon': 'mdi:weather-partly-cloudy', 'panel': True, 'cards': [saver]})
@@ -843,29 +846,31 @@ def layout_set(path, value):
                     oo[k] = e
             if oo:
                 out['opt'] = oo
-        Sd = value.get('studio')
-        if isinstance(Sd, dict) and isinstance(Sd.get('tiles'), dict):   # Aurora Studio: kafelki (typ + wlasciwosci) i ich polozenie na urzadzeniach
-            ok_t = ('house', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
-            tl = {}
-            for tid, t in list(Sd['tiles'].items())[:120]:
-                if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
-                    tl[tid] = {'t': t['t'], 'p': t.get('p') if isinstance(t.get('p'), dict) and len(json.dumps(t.get('p'))) < 4000 else {}}
-            so2 = {'tiles': tl}
-            for dev in ('tablet', 'desktop', 'phone'):
-                d = Sd.get(dev)
-                if not isinstance(d, dict):
-                    continue
-                cols = max(2, min(48, int(d.get('cols') or (4 if dev == 'phone' else 24))))
-                rows = max(4, min(64, int(d.get('rows') or 16)))
-                ps = {}
-                for tid, b in (d.get('pos') or {}).items():
-                    if tid in tl and isinstance(b, dict):
-                        x, y, w, h = (int(b.get(k, 0)) for k in ('x', 'y', 'w', 'h'))
-                        if w >= 1 and h >= 1 and x >= 0 and y >= 0 and x + w <= cols and (dev == 'phone' or y + h <= rows):
-                            ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
-                so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
-            out['studio'] = so2
-        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt', 'studio')) else None
+        for SK in ('studio', 'studioSv'):
+          Sd = value.get(SK)
+          if isinstance(Sd, dict) and isinstance(Sd.get('tiles'), dict):   # Aurora Studio: kafelki (typ + wlasciwosci) i ich polozenie na urzadzeniach
+              ok_t = ('house', 'alerts', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
+              tl = {}
+              for tid, t in list(Sd['tiles'].items())[:120]:
+                  if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
+                      tl[tid] = {'t': t['t'], 'p': t.get('p') if isinstance(t.get('p'), dict) and len(json.dumps(t.get('p'))) < 4000 else {}}
+              so2 = {'tiles': tl}
+              for dev in ('tablet', 'desktop', 'phone'):
+                  d = Sd.get(dev)
+                  if not isinstance(d, dict):
+                      continue
+                  cols = max(2, min(48, int(d.get('cols') or (4 if dev == 'phone' else 24))))
+                  rows = max(4, min(64, int(d.get('rows') or 16)))
+                  ps = {}
+                  for tid, b in (d.get('pos') or {}).items():
+                      if tid in tl and isinstance(b, dict):
+                          x, y, w, h = (int(b.get(k, 0)) for k in ('x', 'y', 'w', 'h'))
+                          if w >= 1 and h >= 1 and x >= 0 and y >= 0 and x + w <= cols and (dev == 'phone' or y + h <= rows):
+                              ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
+                  so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
+              if Sd.get('bg') is False: so2['bg'] = False
+              out[SK] = so2
+        value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt', 'studio', 'studioSv')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
     return {'path': path, 'value': value}
 

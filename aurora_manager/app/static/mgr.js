@@ -602,6 +602,7 @@ async function svPanel() {
 }
 function svOpenSoon(f, onSv, n) {
   if (!f) return; if (!onSv) { PVC = null; try { f.contentWindow.location.replace('/' + CUR.path + '/wygaszacz?device=' + (DEV === 'phone' ? 'tablet' : DEV)); } catch (e) { /* ignore */ } return setTimeout(() => svOpenSoon(f, true, 0), 2500); }
+  { const c = pvCard(); if (c && c._hass && typeof c._pStoSv === 'function' && c._pStoSv()) { c._edExt = true; c._edOnDraw = stPanel; if (!c._stEd) c._stEdOpen(DEV === 'phone' ? 'phone' : DEV === 'desktop' ? 'desktop' : 'tablet'); barStatus('Edycja wygaszacza Studio w podglądzie'); return; } }   /* wygaszacz Studio = karta Studio w trybie wygaszacza */
   const s = pvSaver(); if (!s || !s._hass || !s._built) { if ((n || 0) < 30) setTimeout(() => svOpenSoon(f, true, (n || 0) + 1), 600); else barStatus('Brak wygaszacza w tym dashboardzie'); return; }
   if (!s._sed) s._svEdOpen(); barStatus('Edycja wygaszacza w podglądzie');
 }
@@ -666,7 +667,7 @@ function tilePanel() {
 }
 
 /* ===== Aurora Studio: panel kafelkow (wlasciwosci wybranego kafelka, katalog, usuwanie) ===== */
-const ST_CAT = [['clock', 'Zegar', 'clock-outline'], ['weather', 'Pogoda', 'weather-partly-cloudy'], ['lights', 'Światła', 'lightbulb-group-outline'], ['room', 'Pokój', 'sofa-outline'], ['house', 'Stan domu', 'home-heart'], ['notes', 'Powiadomienia', 'bell-outline'], ['cal', 'Kalendarz', 'calendar-month-outline'], ['vac', 'Odkurzacz', 'robot-vacuum'], ['air', 'Powietrze', 'leaf'], ['guard', 'Aurora Guard', 'shield-lock-outline']];
+const ST_CAT = [['alerts', 'Alarmy', 'alarm-light-outline'], ['clock', 'Zegar', 'clock-outline'], ['weather', 'Pogoda', 'weather-partly-cloudy'], ['lights', 'Światła', 'lightbulb-group-outline'], ['room', 'Pokój', 'sofa-outline'], ['house', 'Stan domu', 'home-heart'], ['notes', 'Powiadomienia', 'bell-outline'], ['cal', 'Kalendarz', 'calendar-month-outline'], ['vac', 'Odkurzacz', 'robot-vacuum'], ['air', 'Powietrze', 'leaf'], ['guard', 'Aurora Guard', 'shield-lock-outline'], ['school', 'Szkoła', 'school-outline'], ['fuel', 'Paliwa', 'gas-station'], ['energy', 'Energia', 'lightning-bolt-circle'], ['covers', 'Zasłony i bramy', 'curtains'], ['thermo', 'Termostat', 'thermostat'], ['media', 'Media', 'play-box-outline'], ['camera', 'Kamera', 'cctv'], ['entity', 'Encja', 'toggle-switch-outline']];
 function stPanel() {
   const box = $('#tilebox'), c = pvCard(); if (!box) return; const E = c && c._stEd; const ph = $('#phlist'); if (ph) ph.innerHTML = '';
   if (!E) { box.innerHTML = ''; return; }
@@ -677,7 +678,7 @@ function stPanel() {
   const cb = (k, lbl, on) => `<label class="c"><input type="checkbox" data-sp="${k}"${on ? ' checked' : ''}>${esc(lbl)}</label>`;
   const sel = (k, opts, v, empty) => `<select data-ss="${k}">${empty !== undefined ? `<option value="">${esc(empty)}</option>` : ''}${opts.map((o) => `<option value="${esc(o[0])}"${v === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
   let body = '';
-  if (!T) body = '<div class="sub">Kliknij kafelek w podglądzie, by zmienić jego ustawienia, albo dodaj nowy poniżej. Kafelki przeciągasz, a rozmiar zmieniasz narożnikiem.</div>';
+  if (!T) body = (c._pStoSv && c._pStoSv() ? `<label class="c"><input type="checkbox" id="stbg"${C.bg !== false ? ' checked' : ''}>Animacja pogody w tle wygaszacza</label>` : '') + '<div class="sub">Kliknij kafelek w podglądzie, by zmienić jego ustawienia, albo dodaj nowy poniżej. Kafelki przeciągasz, a rozmiar zmieniasz narożnikiem.</div>';
   else if (T.t === 'clock') {
     body = cb('hello', 'Powitanie', p.hello !== false) + cb('date', 'Data', p.date !== false) + cb('sec', 'Sekundy', !!p.sec) + cb('wx', 'Z pogodą', !!p.wx)
       + (p.wx ? `<label class="f">Encja pogody</label>${sel('we', ents(/^weather\./).map((e) => [e, fn(e)]), p.we || '', 'domyślna (z konfiguracji)')}` : '');
@@ -698,18 +699,34 @@ function stPanel() {
     const F = [['t', 'Temperatura'], ['h', 'Wilgotność'], ['lux', 'Jasność (lx)'], ['occ', 'Obecność'], ['light', 'Światła (przełączniki)'], ['clim', 'Klimat (termostat)'], ['media', 'Media (co gra, pauza)'], ['cover', 'Zasłony'], ['art', 'Grafika pokoju']];
     body = `<label class="f">Pokój</label>${sel('r', R.map((r) => [r.id, r.name]), p.r || '', '— wybierz —')}<label class="f">Nazwa na kafelku</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="nazwa pokoju">
       <label class="f">Co widać na kafelku</label>${F.map((f) => `<label class="c"><input type="checkbox" data-sh="${f[0]}"${S.indexOf(f[0]) >= 0 ? ' checked' : ''}>${esc(f[1])}</label>`).join('')}<div class="sub" style="margin-top:6px">Dotknięcie kafelka otwiera widok pokoju.</div>`;
-  } else body = '<div class="sub">Ten kafelek nie ma jeszcze ustawień – możesz zmienić jego położenie i rozmiar. Ustawienia pojawią się w kolejnym etapie.</div>';
+  } else if (T.t === 'alerts') body = `<label class="f">Tekst, gdy nie ma alarmów</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="Brak alarmów i ostrzeżeń"><div class="sub" style="margin-top:6px">Pokazuje ostrzeżenia i alarmy; gdy jest ich więcej, przewijają się w kółko.</div>`;
+  else if (T.t === 'vac') body = `<label class="f">Odkurzacz</label>${sel('e', ents(/^vacuum\./).map((e) => [e, fn(e)]), p.e || '', 'pierwszy z konfiguracji')}`;
+  else if (T.t === 'air') body = `<label class="f">Czujnik PM2.5</label>${sel('pm', ents(/^sensor\./, (o) => /pm25|pm2_5|pm2\.5/i.test(o.entity_id + ' ' + (o.attributes.device_class || '') + ' ' + (o.attributes.friendly_name || ''))).map((e) => [e, fn(e)]), p.pm || '', 'z konfiguracji')}<label class="f">Oczyszczacz</label>${sel('pu', ents(/^fan\./).map((e) => [e, fn(e)]), p.pu || '', 'z konfiguracji')}`;
+  else if (T.t === 'guard') { const G = c._pStoGuards ? c._pStoGuards() : [], on = Array.isArray(p.kids) ? p.kids : []; body = G.length ? `<label class="f">Telefony (bez zaznaczenia = wszystkie)</label>${G.map((g) => `<label class="c"><input type="checkbox" data-sl="kids" data-v="${esc(g.id)}"${on.indexOf(g.id) >= 0 ? ' checked' : ''}>${esc(g.name)}</label>`).join('')}` : '<div class="sub">Brak telefonów Aurora Guard w konfiguracji.</div>'; }
+  else if (T.t === 'cal') { const on = Array.isArray(p.cals) ? p.cals : []; body = `${cb('nd', 'Imieniny', p.nd !== false)}<label class="f">Kalendarze (bez zaznaczenia = z konfiguracji)</label>${ents(/^calendar\./).map((e) => `<label class="c"><input type="checkbox" data-sl="cals" data-v="${esc(e)}"${on.indexOf(e) >= 0 ? ' checked' : ''}>${esc(fn(e))}</label>`).join('')}`; }
+  else if (T.t === 'notes') { const on = Array.isArray(p.tabs) ? p.tabs : []; body = `<label class="f">Zakładki (bez zaznaczenia = wszystkie)</label>${[['all', 'Wszystkie'], ['al', 'Alarmy'], ['in', 'Informacje'], ['sk', 'Szkoła'], ['fu', 'Paliwa']].map((x) => `<label class="c"><input type="checkbox" data-sl="tabs" data-v="${x[0]}"${on.indexOf(x[0]) >= 0 ? ' checked' : ''}>${x[1]}</label>`).join('')}<label class="f">Liczba pozycji</label>${sel('n', [3, 4, 5, 6, 8, 10, 12].map((x) => [String(x), String(x)]), p.n ? String(p.n) : '', 'domyślnie')}`; }
+  else if (T.t === 'covers') { const on = Array.isArray(p.e) ? p.e : []; body = `<label class="f">Nazwa kafelka</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="Zasłony i bramy"><label class="f">Encje (bez zaznaczenia = z konfiguracji)</label>${ents(/^cover\./).map((e) => `<label class="c"><input type="checkbox" data-se="${esc(e)}"${on.indexOf(e) >= 0 ? ' checked' : ''}>${esc(fn(e))}</label>`).join('') || '<div class="sub">Brak encji cover</div>'}`; }
+  else if (T.t === 'thermo') body = `<label class="f">Termostat</label>${sel('e', ents(/^climate\./).map((e) => [e, fn(e)]), p.e || '', 'pierwszy z konfiguracji')}<label class="f">Nazwa</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="z encji">`;
+  else if (T.t === 'media') body = `<label class="f">Odtwarzacz</label>${sel('e', ents(/^media_player\./).map((e) => [e, fn(e)]), p.e || '', '— wybierz —')}<label class="f">Nazwa</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="z encji">`;
+  else if (T.t === 'camera') body = `<label class="f">Kamera</label>${sel('e', ents(/^camera\./).map((e) => [e, fn(e)]), p.e || '', '— wybierz —')}<label class="f">Nazwa</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="z encji"><div class="sub" style="margin-top:6px">Obraz odświeża się co 20 s, dotknięcie otwiera podgląd Home Assistanta.</div>`;
+  else if (T.t === 'entity') body = `<label class="f">Encja</label><input type="text" list="stelist" data-sx="e" value="${esc(p.e || '')}" placeholder="np. sensor.temperatura"><datalist id="stelist">${Object.keys(h.states).sort().map((e) => `<option value="${esc(e)}">${esc(fn(e))}</option>`).join('')}</datalist>
+      <label class="f">Nazwa</label><input type="text" data-sn value="${esc(p.n || '')}" placeholder="z encji"><label class="f">Ikona (np. mdi:fan)</label><input type="text" data-sx="ic" value="${esc(p.ic || '')}" placeholder="z encji">
+      <label class="f">Działanie</label>${sel('mode', [['value', 'wartość (dotknięcie = szczegóły)'], ['button', 'przycisk (włącz / wyłącz / uruchom)']], p.mode || '', 'automatycznie')}`;
+  else body = '<div class="sub">Ten kafelek nie ma ustawień – możesz zmienić jego położenie i rozmiar.</div>';
   const others = Object.keys(C.tiles).filter((x) => !L.pos[x]);
   box.innerHTML = `<h3 class="lbl">${T ? 'Kafelek · ' + esc(c._pStoTName(T.t)) : 'Kafelki Studio'}</h3><div class="card">${body}${T ? `<div class="row" style="margin-top:10px"><button class="g s" id="stdel">${ic('delete-outline')}Usuń z tego urządzenia</button></div>` : ''}</div>
     <h3 class="lbl">Dodaj kafelek</h3><div class="card"><div class="row" style="flex-wrap:wrap;gap:6px">${ST_CAT.map((x) => `<button class="g s" data-sadd="${x[0]}">${ic(x[2])}${esc(x[1])}</button>`).join('')}</div>
     ${others.length ? `<label class="f">Kafelki z innych urządzeń (wstaw tutaj)</label><div class="row" style="flex-wrap:wrap;gap:6px">${others.map((x) => `<button class="g s" data-splace="${esc(x)}">${ic('plus')}${esc(c._pStoTName(C.tiles[x].t))}</button>`).join('')}</div>` : ''}</div>`;
   const set = (patch) => c._stEdProp(id, patch);
-  $$('[data-sp]', box).forEach((x) => x.onchange = () => { const k = x.dataset.sp, dflOn = ['hello', 'date', 'desc', 'hum', 'fx', 'off'].indexOf(k) >= 0; set({[k]: dflOn ? (x.checked ? undefined : false) : (x.checked ? true : undefined)}); });
+  $$('[data-sp]', box).forEach((x) => x.onchange = () => { const k = x.dataset.sp, dflOn = ['hello', 'date', 'desc', 'hum', 'fx', 'off', 'nd'].indexOf(k) >= 0; set({[k]: dflOn ? (x.checked ? undefined : false) : (x.checked ? true : undefined)}); });
   $$('[data-ss]', box).forEach((x) => x.onchange = () => { const k = x.dataset.ss; set({[k]: x.value ? (k === 'n' ? +x.value : x.value) : undefined}); });
   const sn = $('[data-sn]', box); if (sn) sn.onchange = () => set({n: sn.value.trim() || undefined});
+  $$('[data-sx]', box).forEach((x) => x.onchange = () => set({[x.dataset.sx]: x.value.trim() || undefined}));
+  $$('[data-sl]', box).forEach((x) => x.onchange = () => { const k = x.dataset.sl, cur = (Array.isArray(p[k]) ? p[k] : []).filter((v) => v !== x.dataset.v); if (x.checked) cur.push(x.dataset.v); set({[k]: cur.length ? cur : undefined}); });
   $$('[data-se]', box).forEach((x) => x.onchange = () => { const cur = (Array.isArray(p.e) ? p.e : []).filter((v) => v !== x.dataset.se); if (x.checked) cur.push(x.dataset.se); set({e: cur.length ? cur : undefined}); });
   $$('[data-sh]', box).forEach((x) => x.onchange = () => { const cur = (Array.isArray(p.show) ? p.show : ['t', 'h', 'lux', 'occ', 'light', 'art']).filter((v) => v !== x.dataset.sh); if (x.checked) cur.push(x.dataset.sh); set({show: cur}); });
   const dl = $('#stdel', box); if (dl) dl.onclick = () => c._stEdDel(id);
+  const bg = $('#stbg', box); if (bg) bg.onchange = () => c._stEdBg(bg.checked);
   $$('[data-sadd]', box).forEach((x) => x.onclick = () => c._stEdAdd(x.dataset.sadd, x.dataset.sadd === 'weather' ? {fc: 'h', n: 4} : {}));
   $$('[data-splace]', box).forEach((x) => x.onclick = () => c._stEdPlace(x.dataset.splace));
 }
