@@ -49,7 +49,7 @@ async function cardsBox() {
   try {
     CAT = CAT || await api('api/catalog'); const c = CAT.cards, box = $('#cardsbox'); if (!box) return;
     const row = (n, t) => { const s = c[n]; return `<div class="row"><b>${t}</b><span class="sub">${s.foreign ? 'zainstalowana inną drogą – Manager jej nie zmienia' : s.managed ? (s.current ? '<span class="ok">aktualna</span>' : '<span class="warn">jest nowsza wersja w dodatku</span>') : '<span class="warn">nie zainstalowana</span>'}</span></div>`; };
-    box.innerHTML = row('aurora-pulse-card.js', 'Aurora Pulse') + '<div class="row" style="margin-top:10px"><button class="s g" id="inst">Zainstaluj / zaktualizuj karty</button></div><div class="sub" style="margin-top:6px">Karty instalują się też automatycznie przy zapisie dashboardu.</div>';
+    box.innerHTML = row('aurora-pulse-card.js', 'Aurora Pulse') + row('aurora-studio-card.js', 'Aurora Studio') + '<div class="row" style="margin-top:10px"><button class="s g" id="inst">Zainstaluj / zaktualizuj karty</button></div><div class="sub" style="margin-top:6px">Karty instalują się też automatycznie przy zapisie dashboardu.</div>';
     $('#inst').onclick = async () => { try { const r = await api('api/cards/install', {body: {}}); CAT.cards = r.cards; toast(r.messages.join(' ')); cardsBox(); } catch (e) { toast('Błąd: ' + e.message); } };
   } catch (e) { const b = $('#cardsbox'); if (b) b.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
 }
@@ -236,7 +236,7 @@ function previewTablet(hide) {
 function stepMain(el) {
   const B = D.blocks, nm = Object.fromEntries(INFO.blocks.map((b) => [b.id, b])), vis = B.order.filter((id) => !B.hide.includes(id));
   D.ui = Object.assign(UI0(), D.ui || {}); const nR = (D.cfg.rooms || []).length, sug = nR >= 6; if (D.ui.roomCols === '') D.ui.roomCols = sug ? '2' : '1';
-  const stHtml = `<div class="card" style="margin-top:12px"><h3>Układ ekranu głównego (tablet)</h3><div class="sub" style="margin-bottom:8px"><b>Pulse</b> – klasyczny układ z pierścieniem Puls domu i dockiem z lewej. <b>Kafelki</b> – siatka kart (pogoda, światła, klimat, multimedia, brama, energia, pralka i każdy pokój), pasek stanów u góry, kolumna „Teraz” z prawej i dolny pasek nawigacji. Użytkownik może to zmienić w Ustawieniach dashboardu.</div><div class="chips"><button data-ui="style" data-v="" class="${D.ui.style === 'bento' ? '' : 'on'}">Pulse</button><button data-ui="style" data-v="bento" class="${D.ui.style === 'bento' ? 'on' : ''}">Kafelki</button></div></div>`;
+  const stHtml = `<div class="card" style="margin-top:12px"><h3>Styl dashboardu</h3><div class="sub" style="margin-bottom:8px"><b>Pulse</b> – klasyczny układ z pierścieniem Puls domu i dockiem. <b>Studio</b> – jasne lub ciemne karty z akcentem kolorystycznym, boczny pasek, baner z zegarem i pogodą, pokoje, światła, kalendarz i powiadomienia (osobna karta Aurora Studio).</div><div class="chips"><button data-ui="style" data-v="" class="${D.ui.style === 'studio' ? '' : 'on'}">Pulse</button><button data-ui="style" data-v="studio" class="${D.ui.style === 'studio' ? 'on' : ''}">Studio</button></div></div>`;
   const rcHtml = stHtml + `<div class="card" style="margin-top:12px"><h3>Kafelki pokoi na tablecie</h3><div class="sub" style="margin-bottom:8px">${sug ? 'Masz ' + nR + ' pokoi – <b>zalecamy 2 kafelki w rzędzie</b>: kolumna pokoi jest wtedy szersza, a kafelki mają stałą wysokość.' : 'Przy 6 i więcej pokojach polecamy 2 kafelki w rzędzie.'}</div><div class="chips"><button data-rc2="1" class="${D.ui.roomCols === '2' ? '' : 'on'}">1 w rzędzie</button><button data-rc2="2" class="${D.ui.roomCols === '2' ? 'on' : ''}">2 w rzędzie</button></div></div>`;
   el.innerHTML = `<div class="cols"><div><div class="sub" style="margin-bottom:8px">Co ma być na ekranie głównym. Na telefonie bloki układają się jeden pod drugim w tej kolejności; na tablecie siatka jest ułożona automatycznie (ukryte bloki znikają).</div><div class="list">${B.order.map((id, i) => `<div class="it ${B.hide.includes(id) ? 'off' : ''}"><input type="checkbox" data-bt="${id}" ${B.hide.includes(id) ? '' : 'checked'}><b>${esc(nm[id].name)}</b><button class="s g" data-bu="${i}">↑</button><button class="s g" data-bd="${i}">↓</button></div>`).join('')}</div>${rcHtml}</div>
     <div class="pvs"><div><div class="pvt">Telefon</div>${previewPhone(vis)}</div><div><div class="pvt">Tablet</div>${previewTablet(B.hide)}</div></div></div>`;
@@ -514,7 +514,7 @@ function touchedOf(d) { const s = d._snap; if (!s) return SNAPK.slice(); return 
 /* karta Aurory w ramce podgladu (ten sam adres co Manager - dostep bezposredni) */
 function pvCard() {
   const f = $('#canvas iframe'); if (!f) return null; if (PVC && PVC.isConnected) return PVC;
-  try { const find = (root) => { const x = root.querySelector('aurora-pulse-card'); if (x) return x; for (const e of root.querySelectorAll('*')) { if (e.shadowRoot) { const y = find(e.shadowRoot); if (y) return y; } } return null; }; PVC = f.contentDocument ? find(f.contentDocument) : null; } catch (e) { PVC = null; }
+  try { const find = (root) => { const x = root.querySelector('aurora-pulse-card, aurora-studio-card'); if (x) return x; for (const e of root.querySelectorAll('*')) { if (e.shadowRoot) { const y = find(e.shadowRoot); if (y) return y; } } return null; }; PVC = f.contentDocument ? find(f.contentDocument) : null; } catch (e) { PVC = null; }
   return PVC;
 }
 /* szkic z kreatora -> prawdziwa karta w podgladzie (bez zapisu); odswiezane po kazdej zmianie w panelu */
@@ -588,7 +588,7 @@ function lyViews(n) {
 }
 
 /* wygaszacz: edycja w podgladzie (widok /wygaszacz), tworzenie widoku, adres dla aplikacji kiosku */
-function pvSaver() { const f = $('#canvas iframe'); if (!f) return null; try { const find = (root) => { const x = root.querySelector('aurora-pulse-saver-card'); if (x) return x; for (const e of root.querySelectorAll('*')) { if (e.shadowRoot) { const y = find(e.shadowRoot); if (y) return y; } } return null; }; return f.contentDocument ? find(f.contentDocument) : null; } catch (e) { return null; } }
+function pvSaver() { const f = $('#canvas iframe'); if (!f) return null; try { const find = (root) => { const x = root.querySelector('aurora-pulse-saver-card, aurora-studio-saver-card'); if (x) return x; for (const e of root.querySelectorAll('*')) { if (e.shadowRoot) { const y = find(e.shadowRoot); if (y) return y; } } return null; }; return f.contentDocument ? find(f.contentDocument) : null; } catch (e) { return null; } }
 async function svPanel() {
   const box = $('#svbox'); if (box) box.remove(); if ((($('#lyview') || {}).value) !== 'saver' || !CUR) return;
   const d = document.createElement('div'); d.id = 'svbox'; d.className = 'card'; d.style.marginTop = '12px'; d.innerHTML = '<span class="sub">Sprawdzanie wygaszacza…</span>'; $('#lyview').after(d);

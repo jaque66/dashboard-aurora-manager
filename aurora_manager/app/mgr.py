@@ -10,7 +10,8 @@ OLD_DIR = os.path.join(DATA, 'newdash')          # rekordy kreatora z wersji 2.x
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, 'assets')
 CONF = os.environ.get('HUD_CONFIG_DIR', '/config')
-CARDS = ('aurora-pulse-card.js',)
+CARDS = ('aurora-pulse-card.js', 'aurora-studio-card.js')   # Aurora Pulse i osobna karta Aurora Studio
+AUR_CARDS = ('custom:aurora-pulse-card', 'custom:aurora-studio-card')
 
 CHECKS = ['bat', 'offline', 'climate', 'door', 'air', 'wash', 'utility', 'weather']
 THEMES = ['auto', 'off', 'xmas', 'matrix', 'jarvis', 'vice', 'spring', 'summer', 'autumn', 'winter', 'space', 'aurora', 'deep', 'holo', 'material', 'glass']
@@ -292,13 +293,13 @@ def dashboard_config(d):
     lay = layout(d.get('blocks') or {}, d.get('w'), d.get('h'))
     nav = d.get('nav') or {}
     th, sc = d.get('theme') or 'auto', d.get('scheme') or ''
-    card = {'type': 'custom:aurora-pulse-card', 'empty': True, 'cfg': cfg, 'layout': lay, 'nav': nav}
+    ui = d.get('ui') or {}; sto = ui.get('style') == 'studio'
+    card = {'type': 'custom:aurora-studio-card' if sto else 'custom:aurora-pulse-card', 'empty': True, 'cfg': cfg, 'layout': lay, 'nav': nav}
     ui = d.get('ui') or {}   # domyslny wyglad dashboardu (uzytkownik moze go zmienic w Ustawieniach karty)
     if str(ui.get('roomCols')) == '2': card['roomCols'] = '2'
-    if ui.get('style') == 'bento': card['style'] = 'bento'
     card['theme'] = th   # zawsze zapisany: domyslny motyw dashboardu (uzytkownik moze go zmienic w Ustawieniach na swoim urzadzeniu)
     if sc: card['scheme'] = sc
-    saver = {'type': 'custom:aurora-pulse-saver-card', 'empty': True, 'cfg': {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}}
+    saver = {'type': 'custom:aurora-studio-saver-card' if sto else 'custom:aurora-pulse-saver-card', 'empty': True, 'cfg': {'out': cfg.get('out'), 'alarm': cfg.get('alarm', ''), 'alarmSw': cfg.get('alarmSw', '')}}
     saver['theme'] = th
     if sc: saver['scheme'] = sc
     return {'title': d['name'], 'views': [{'title': 'Dom', 'path': 'home', 'icon': 'mdi:home-heart', 'panel': True, 'cards': [card]},
@@ -473,7 +474,7 @@ def external_dashboards():
 
     def has_card(o):
         if isinstance(o, dict):
-            return o.get('type') == 'custom:aurora-pulse-card' or any(has_card(v) for v in o.values())
+            return o.get('type') in AUR_CARDS or any(has_card(v) for v in o.values())
         if isinstance(o, list):
             return any(has_card(v) for v in o)
         return False
@@ -505,7 +506,7 @@ def _walk_card(o, fn):
     """Znajduje pierwsza karte Aurora Pulse w konfiguracji dashboardu; fn(card) moze zwrocic zamiennik."""
     if isinstance(o, dict):
         for k, v in list(o.items()):
-            if isinstance(v, dict) and v.get('type') == 'custom:aurora-pulse-card':
+            if isinstance(v, dict) and v.get('type') in AUR_CARDS:
                 n = fn(v)
                 if n is not None:
                     o[k] = n
@@ -514,7 +515,7 @@ def _walk_card(o, fn):
                 return True
     elif isinstance(o, list):
         for i, v in enumerate(o):
-            if isinstance(v, dict) and v.get('type') == 'custom:aurora-pulse-card':
+            if isinstance(v, dict) and v.get('type') in AUR_CARDS:
                 n = fn(v)
                 if n is not None:
                     o[i] = n
@@ -562,7 +563,7 @@ def adopt(path):
     card = json.loads(json.dumps(found[0])); cfg = json.loads(json.dumps(card['cfg']))
     ui = {}
     if str(card.get('roomCols')) == '2': ui['roomCols'] = '2'
-    if card.get('style') == 'bento': ui['style'] = 'bento'
+    if card.get('type') == 'custom:aurora-studio-card': ui['style'] = 'studio'
     th = card.get('theme') if card.get('theme') in THEMES else 'auto'
     rid = 'ha-' + path
     rec = {'id': rid, 'name': (title or path)[:40], 'path': path, 'theme': th, 'scheme': card.get('scheme') or '', 'w': 1280, 'h': 800, 'cfg': cfg,
@@ -602,8 +603,7 @@ def adopted_card(rec, touched):
         ui = rec.get('ui') or {}
         if str(ui.get('roomCols')) == '2': card['roomCols'] = '2'
         else: card.pop('roomCols', None)
-        if ui.get('style') == 'bento': card['style'] = 'bento'
-        else: card.pop('style', None)
+        card.pop('style', None)   # dawny uklad Kafelki (usuniety); Studio = osobny typ karty
     return card
 
 
@@ -787,28 +787,6 @@ def layout_set(path, value):
                     vo[key] = e2
             if vo:
                 out['views'] = vo
-        Bn = value.get('bento')
-        if isinstance(Bn, dict):   # ekran glowny w ukladzie Kafelki: bloki = kafelki (wx, sk, vac, cv, en, rm-<id>), info, clock, teraz
-            bo = {}
-            for dev in ('tablet', 'desktop'):
-                t = Bn.get(dev)
-                if isinstance(t, dict):
-                    cols = int(t.get('cols') or 24)
-                    if not 4 <= cols <= 128:
-                        raise ValueError('nieprawidłowa siatka Kafelek')
-                    bl = {}
-                    for bid, b in list((t.get('blocks') or {}).items())[:120]:
-                        if not re.match(r'^[A-Za-z0-9_.-]{1,64}$', str(bid)):
-                            continue
-                        x, y, w, h = (int(b.get(n, 0)) for n in ('x', 'y', 'w', 'h'))
-                        if w < 1 or h < 1 or x < 0 or y < 0 or x + w > cols or y + h > 2000:
-                            raise ValueError('kafelek %s poza siatką' % bid)
-                        bl[bid] = {'x': x, 'y': y, 'w': w, 'h': h}
-                    bo[dev] = {'native': False, 'cols': cols, 'blocks': bl, 'hide': [str(h)[:64] for h in (t.get('hide') or [])][:120]}
-                    if t.get('g') == 2:
-                        bo[dev]['g'] = 2
-            if bo:
-                out['bento'] = bo
         Sv = value.get('saver')
         if isinstance(Sv, dict):   # wygaszacz: elementy hello, clock, temp, weather, hum, alarms na siatce dopasowanej do ekranu
             so = {}
