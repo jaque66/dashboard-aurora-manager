@@ -2502,7 +2502,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pAlOn() { return ['normal', 'unavailable', 'unknown', undefined].indexOf(this._s(PC.alarm)) < 0 || !!(PC.alarmSw && this._s(PC.alarmSw) === 'on'); }
   _pPm() { const pm = this._n(PC.pm), PL = PC.pmLv || [10, 25, 35, 50]; return pm === null ? ['Brak danych', '#b9b5cf', pm] : pm <= PL[0] ? ['Świetne', '#3fe0a5', pm] : pm <= PL[1] ? ['Dobre', '#7be495', pm] : pm <= PL[2] ? ['Umiarkowane', '#ffc24b', pm] : pm <= PL[3] ? ['Słabe', '#ff9a5c', pm] : ['Złe', '#ff5d73', pm]; }
-  _pRaw() { if (this._tb && this._pStyle() === 'bento') return 'off';   /* uklad Kafelki: tylko motyw standardowy (z wyborem kolorystyki) */
+  _pRaw() { if (this._pStudio()) return 'off';   /* Aurora Studio: wlasny wyglad (jasny / ciemny, akcenty) - bez motywow Pulse (np. swiatecznego w grudniu) na zadnym urzadzeniu */
     let t = ''; try { t = localStorage.getItem(pulseThemeKey(this._config)) || ''; } catch (e) { t = ''; } if (t === 'clay') t = 'tech3d'; return t || (this._config && this._config.theme) || 'auto'; }   /* wybor na urzadzeniu, a gdy brak - domyslny motyw z konfiguracji dashboardu */
   _pHs() { let k = ''; try { k = localStorage.getItem('hud_scheme') || ''; } catch (e) { k = ''; } k = k || (this._config && this._config.scheme) || ''; return HUD_SCH.find((x) => x.id === k) || hudSch(); }
   _pThm() { return this._pRaw(); }
