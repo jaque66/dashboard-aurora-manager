@@ -3927,6 +3927,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'cvall') { e.stopPropagation(); this._call('cover', b.dataset.s, {entity_id: b.dataset.g.split(',')}); return; }
     if (a === 'tg') { e.stopPropagation(); this._call('homeassistant', 'toggle', {entity_id: b.dataset.e}); b.classList.toggle('on'); return; }
     if (a === 'stoth') { const c = ['auto', 'light', 'dark'], cur = (() => { try { return localStorage.getItem('pulse_sto') || 'auto'; } catch (e) { return 'auto'; } })(), nx = c[(c.indexOf(cur) + 1) % 3]; try { localStorage.setItem('pulse_sto', nx); } catch (e) { /* ignore */ } this._pTb(); this._pg.bento = null; this._pRender(); this._pToast(nx === 'auto' ? 'Motyw: automatycznie (po zachodzie słońca ciemny)' : nx === 'light' ? 'Motyw: jasny' : 'Motyw: ciemny'); return; }
+    if (a === 'stopane') { this._stoPane = b.dataset.v; this._pg.bento = null; this._pRender(); return; }
     if (a === 'stomore') { this._stoMore = !this._stoMore; this._pg.bento = null; this._pRender(); return; }
     if (a === 'stogo') { this._stoMore = false; this._pg.bento = null; this._pRender(); if (b.dataset.go === 'hamenu') { const m = this.shadowRoot.querySelector('[data-a="hamenu"]'); try { this.dispatchEvent(new Event('hass-toggle-menu', {bubbles: true, composed: true})); } catch (x) { /* ignore */ } void m; return; } this._pGo(b.dataset.go); return; }
     if (a === 'stoset') { try { localStorage.setItem('pulse_sto', b.dataset.v); } catch (x) { /* ignore */ } this._pTb(); this._pg.bento = null; this._pRender(); if (this._vw) this._pVRender(true); return; }
