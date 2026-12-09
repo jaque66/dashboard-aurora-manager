@@ -3395,6 +3395,12 @@ class AuroraPulseCard extends AuroraBase {
     dev = dev || (this._tb ? (this._pDev() === 'desktop' ? 'desktop' : 'tablet') : 'phone'); const cur = JSON.parse(JSON.stringify(this._pStoCfg())), D = this._pStoDefX();
     if (!cur[dev]) cur[dev] = JSON.parse(JSON.stringify(dev === 'phone' ? D.phone : (cur.tablet || D.tablet)));
     let ed = cur; if (vid) { cur.views = cur.views || {}; if (!cur.views[vid]) cur.views[vid] = {name: 'Nowy widok', icon: 'mdi:view-dashboard-outline', tiles: {}, tablet: {cols: 48, rows: 32, pos: {}}, desktop: {cols: 48, rows: 32, pos: {}}, phone: {cols: 4, pos: {}}}; ed = cur.views[vid]; if (!ed[dev]) ed[dev] = dev === 'phone' ? {cols: 4, pos: {}} : {cols: 48, rows: 32, pos: {}}; }
+    if (!this._stWinPD) {   /* klikniecia przechwycone przez elementy HA nad karta (np. ukryty pasek boczny w podgladzie Managera) - przekaz do ramki kafelka pod kursorem */
+      this._stWinPD = (ev) => { if (!this._stEd || !this.isConnected) return; const path = ev.composedPath ? ev.composedPath() : []; if (path.indexOf(this) >= 0) return;
+        const inR = (el) => { const b = el.getBoundingClientRect(); return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom; };
+        const fr = [...this.shadowRoot.querySelectorAll('.st-f')].reverse().find(inR); if (!fr) return; ev.preventDefault(); ev.stopPropagation(); const hz = [...fr.querySelectorAll('.st-z')].find(inR);
+        this._stEdDown({target: hz || fr, clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId, preventDefault() {}, stopPropagation() {}}); };
+      window.addEventListener('pointerdown', this._stWinPD, true); }
     this._stEd = {dev, cfg: ed, root: cur, vid: vid || null, hist: [], sel: null}; this._stEd.orig = vid ? '' : JSON.stringify(cur); this.shadowRoot.getElementById('root').classList.add('sted'); this._stEdRe();
   }
   _stEdSnap() { const E = this._stEd; E.hist.push(JSON.stringify(E.cfg)); if (E.hist.length > 60) E.hist.shift(); }
