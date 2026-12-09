@@ -679,7 +679,7 @@ function tilePanel() {
 }
 
 /* ===== Aurora Studio: panel kafelkow (wlasciwosci wybranego kafelka, katalog, usuwanie) ===== */
-const ST_CAT = [['banner', 'Baner', 'view-dashboard-outline', 'Podstawowe'], ['clock', 'Zegar', 'clock-outline', 'Podstawowe'], ['weather', 'Pogoda', 'weather-partly-cloudy', 'Podstawowe'], ['house', 'Stan domu', 'home-heart', 'Podstawowe'], ['alerts', 'Alarmy', 'alarm-light-outline', 'Podstawowe'], ['text', 'Tekst', 'text-box-outline', 'Podstawowe'],
+const ST_CAT = [['banner', 'Baner', 'view-dashboard-outline', 'Podstawowe'], ['clock', 'Zegar', 'clock-outline', 'Podstawowe'], ['weather', 'Pogoda', 'weather-partly-cloudy', 'Podstawowe'], ['house', 'Żywy domek', 'home-heart', 'Podstawowe'], ['alerts', 'Alarmy', 'alarm-light-outline', 'Podstawowe'], ['text', 'Tekst', 'text-box-outline', 'Podstawowe'],
   ['room', 'Pokój', 'sofa-outline', 'Dom'], ['lights', 'Światła', 'lightbulb-group-outline', 'Dom'], ['covers', 'Zasłony i bramy', 'curtains', 'Dom'], ['thermo', 'Termostat', 'thermostat', 'Dom'], ['vac', 'Odkurzacz', 'robot-vacuum', 'Dom'], ['air', 'Powietrze', 'leaf', 'Dom'], ['energy', 'Energia', 'lightning-bolt-circle', 'Dom'], ['people', 'Domownicy', 'account-group-outline', 'Dom'],
   ['entity', 'Encja', 'toggle-switch-outline', 'Sterowanie'], ['btn', 'Przycisk', 'gesture-tap-button', 'Sterowanie'], ['slider', 'Suwak', 'tune-vertical', 'Sterowanie'], ['alarm', 'Alarm', 'shield-home-outline', 'Sterowanie'], ['timers', 'Minutniki', 'timer-outline', 'Sterowanie'],
   ['media', 'Media', 'play-box-outline', 'Media'], ['camera', 'Kamera', 'cctv', 'Media'],

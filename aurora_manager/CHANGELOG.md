@@ -5,11 +5,13 @@
 **PL**
 - Studio na telefonie: Program TV wypełnia całą wysokość aż do docka (wcześniej pod listą zostawał pusty pas – miejsce na dock było liczone podwójnie).
 - Studio: kafelek Baner w wąskim miejscu (np. połowa szerokości telefonu) układa domek nad zegarem i chowa pogodę oraz przycisk motywu – może służyć jako „zegar z żywym domkiem” obok kafelka Pogoda.
+- Studio: animacja pogody w kafelkach (śnieg, deszcz, chmury, słońce) obejmuje cały kafelek – płatki i krople spadają do dolnej krawędzi niezależnie od wysokości kafelka. Kafelek „Stan domu” nazywa się teraz „Żywy domek”.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
 - Studio on phones: the TV guide fills the full height down to the dock (an empty strip was left below the list – the dock space was counted twice).
 - Studio: the Banner tile in a narrow spot (e.g. half of a phone width) puts the house above the clock and hides the weather and theme button – usable as a “clock with the living house” next to a Weather tile.
+- Studio: the weather animation in tiles (snow, rain, clouds, sun) covers the whole tile – flakes and drops fall to the bottom edge whatever the tile height. The “House status” tile is now called “Living house”.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
