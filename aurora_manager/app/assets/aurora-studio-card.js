@@ -1994,6 +1994,14 @@ ${MD_VARS_CSS}
 #root.sto #vb .so-tv { height: calc(100vh - 120px); min-height: 420px; } #root.sto.sto-m #vb .so-tv { height: auto; }
 #root.sto .st.st-drag { z-index: 40 !important; opacity: .9; transition: none !important; } #root.sto .st.st-drag .st-f { box-shadow: 0 18px 40px rgba(0,0,0,.45); }
 #root.sto .st-gh { border: 2px dashed #67c8f9; border-radius: 20px; background: rgba(103,200,249,.12); pointer-events: none; z-index: 2; } #root.sto .st-gh.sw { border-color: #ffc861; background: rgba(255,200,97,.14); } #root.sto .st-gh.no { border-color: #ff5d73; background: rgba(255,93,115,.12); }
+#root.sto .st > .st-md { padding: min(14px, 9cqh) min(16px, 5cqw) !important; gap: min(16px, 4cqw) !important; }
+#root.sto .st > .st-md .st-mdi { width: min(84cqh, 36cqw) !important; height: min(84cqh, 36cqw) !important; border-radius: min(16px, 9cqh) !important; }
+#root.sto .st > .st-md .st-mdt { justify-content: center; gap: 1px; } #root.sto .st > .st-md .st-mdt b { font-size: clamp(11px, min(16cqh, 7cqw), 22px) !important; } #root.sto .st > .st-md .st-mdt small { font-size: clamp(9px, 10cqh, 13px) !important; }
+#root.sto .st > .st-md .st-mdc { margin-top: min(6px, 3cqh) !important; gap: min(8px, 2cqw) !important; } #root.sto .st > .st-md .st-mdc button { width: clamp(24px, 26cqh, 46px) !important; height: clamp(24px, 26cqh, 46px) !important; } #root.sto .st > .st-md .st-mdc ha-icon { --mdc-icon-size: clamp(14px, 14cqh, 24px); }
+@container (max-height: 120px) { #root.sto .st > .st-md .st-mdt > small:first-child { display: none; } }
+@container (max-height: 84px) { #root.sto .st > .st-md .st-mdt { flex-direction: row; align-items: center; gap: 8px; } #root.sto .st > .st-md .st-mdt > small { display: none; } #root.sto .st > .st-md .st-mdt > b { flex: 1; min-width: 0; } #root.sto .st > .st-md .st-mdc { margin: 0 !important; } #root.sto .st > .st-md .st-mdc button:not(.pp) { display: none; } }
+@container (max-width: 240px) { #root.sto .st > .st-md .st-mdi { display: none; } }
+@container (max-width: 150px) { #root.sto .st > .st-md .st-mdc button:not(.pp) { display: none; } }
 /* edytor */
 #root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
 #root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
@@ -3390,7 +3398,7 @@ class AuroraPulseCard extends AuroraBase {
     this._stEd = {dev, cfg: ed, root: cur, vid: vid || null, hist: [], sel: null}; this._stEd.orig = vid ? '' : JSON.stringify(cur); this.shadowRoot.getElementById('root').classList.add('sted'); this._stEdRe();
   }
   _stEdSnap() { const E = this._stEd; E.hist.push(JSON.stringify(E.cfg)); if (E.hist.length > 60) E.hist.shift(); }
-  _stEdRe() { const E = this._stEd; if (E && E.vid) { E.root.views[E.vid] = E.cfg; } this._pg.bento = null; this._pRender(); if (E && E.vid && this._vw && this._vw.k === 'studiov') { this._pTitle('studiov', E.vid); this._pVRender(true); } this._stEdBar(); }
+  _stEdRe() { const E = this._stEd; if (E && E.vid) { E.root.views[E.vid] = E.cfg; } this._pg.bento = null; this._stEdNR = true; try { this._pRender(); } finally { this._stEdNR = false; } if (E && E.vid && this._vw && this._vw.k === 'studiov') { this._pTitle('studiov', E.vid); this._pVRender(true); } this._stEdBar(); }
   _stEdView(patch) { const E = this._stEd; if (!E || !E.vid) return; this._stEdSnap(); Object.assign(E.cfg, patch); this._stEdRe(); try { this._pRender(); } catch (e) { /* ignore */ } }
   _stEdViewDel() { const E = this._stEd; if (!E || !E.vid) return; delete E.root.views[E.vid]; const v = Object.assign({}, this._lyOv || {}, {v: 2}); v.studio = E.root; this._hass.callWS({type: 'frontend/set_system_data', key: this._pLyKey(), value: v}).then(() => { this._lyOv = v; this._stEd = null; this.shadowRoot.getElementById('root').classList.remove('sted'); if (this._vw) this._pCloseV(); this._stEdBar(); this._pg.bento = null; this._pRender(); this._pToast('Widok usunięty'); }); }
   _stEdBar() {
@@ -3462,7 +3470,7 @@ class AuroraPulseCard extends AuroraBase {
     const keep = ['home', 'more', 'ustawienia'], hid = (D.hide || []).filter((x) => keep.indexOf(x) < 0), ord = (D.order || []).filter((x, i, a) => def.indexOf(x) >= 0 && a.indexOf(x) === i);
     return ord.concat(def.filter((x) => ord.indexOf(x) < 0)).filter((x) => hid.indexOf(x) < 0); }
   _pStoNavInfo(id) { if (/^sv:/.test(id)) { const v = (this._pStoViews ? this._pStoViews() : []).find((x) => 'sv:' + x.id === id); return v ? [v.name, v.icon] : ['Widok', 'mdi:view-dashboard-outline']; } const C = {home: ['Dom', 'mdi:home-outline'], lights: ['Światła', 'mdi:lightbulb-group-outline'], events: ['Kalendarz', 'mdi:calendar-month-outline'], more: ['Więcej', 'mdi:dots-grid']}; return C[id] || (PULSE_VIEWS[id] ? [PULSE_VIEWS[id][0], PULSE_VIEWS[id][1]] : [id, 'mdi:circle-outline']); }
-  _stEdDock(k, order, hide) { const E = this._stEd; if (!E) return; this._stEdSnap(); E.cfg.dock = Object.assign({}, E.cfg.dock || {}, {[k]: {order: order.slice(), hide: hide.slice()}}); this._stEdRe(); try { this._pRender(); } catch (e) { /* ignore */ } }
+  _stEdDock(k, order, hide) { const E = this._stEd; if (!E) return; this._stEdSnap(); E.cfg.dock = Object.assign({}, E.cfg.dock || {}, {[k]: {order: order.slice(), hide: hide.slice()}}); this._stEdRe(); }
   _pStoNavDef(ph) {   /* Aurora Studio: boczny pasek = ekran glowny + wszystkie widoki z menu Wiecej (bez Swiatel - sa na ekranie glownym) */
     const L = ['home', 'szkola', 'pogoda', 'events', 'klimat', 'powietrze', 'baterie', 'multimedia'];
     if (this._radioAvail()) L.push('radio'); L.push('tv'); if (this._pTdLists().length) L.push('zadania'); if (PC.guard && PC.guard.length) L.push('guard');
@@ -3577,7 +3585,8 @@ class AuroraPulseCard extends AuroraBase {
     const covers = this._pCovers(), cOpen = covers.filter((c) => st[c.e].state !== 'closed').length, enOn = this._pEnOn(), E = PC.energy || {};
     const fw = (w) => w === null ? '—' : (Math.abs(w) >= 1000 ? (w / 1000).toFixed(1).replace('.', ',') + ' kW' : Math.round(Math.abs(w)) + ' W');
     const hot = (o.ch || []).filter((c) => c.sev >= 1), top = hot[0] || (o.ch || [])[0];
-    if (this._pStudio()) { const rt = this.shadowRoot.getElementById('root'); rt.classList.toggle('sto-d', this._pStoDark()); if (this._pSet('bento', this._pStoHtml(o, {st, rooms, mPl, climates, heating, avgT, avgH, covers, cOpen, enOn, E, fw, f1, hot})) || this._stoFitW !== window.innerWidth + 'x' + window.innerHeight) requestAnimationFrame(() => this._pStoFit()); requestAnimationFrame(() => this._pStoMq()); }
+    if (this._pStudio() && this._stEd && !this._stEdNR) { /* edytor Studio: bez przebudowy siatki przy zmianach stanow (inaczej kafelek pod palcem znika w trakcie przeciagania) */ }
+    else if (this._pStudio()) { const rt = this.shadowRoot.getElementById('root'); rt.classList.toggle('sto-d', this._pStoDark()); if (this._pSet('bento', this._pStoHtml(o, {st, rooms, mPl, climates, heating, avgT, avgH, covers, cOpen, enOn, E, fw, f1, hot})) || this._stoFitW !== window.innerWidth + 'x' + window.innerHeight) requestAnimationFrame(() => this._pStoFit()); requestAnimationFrame(() => this._pStoMq()); }
     this._pClock();
     /* --- dolny pasek nawigacji --- */
     const STOM = this._pStudio();
@@ -3857,7 +3866,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pCloseV() { if (this._ved) { this._ved = null; const sr0 = this.shadowRoot; sr0.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove()); sr0.getElementById('root').classList.remove('ved'); } this._pVacStop(); this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
   _pVRender(force) {
-    if (!this._vw || !this._hass) return; const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
+    if (!this._vw || !this._hass) return; if (!force && this._stEd && this._stEd.vid && this._vw.k === 'studiov') return;   /* edytor widoku Studio: bez odswiezania w trakcie edycji */ const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
     if (k === 'asystent') { if (!vb.querySelector('#chlog')) { vb.innerHTML = `<div class="chst" id="chst"><i></i>Gotowy</div><div class="chlog" id="chlog"></div><form class="askf" id="askf" autocomplete="off"><button type="button" class="mic" data-a="listen" aria-label="Mów"><ha-icon icon="mdi:microphone-message"></ha-icon></button><input id="asktx" type="text" placeholder="Napisz do asystenta…" autocomplete="off"><button type="submit" aria-label="Wyślij"><ha-icon icon="mdi:send"></ha-icon></button></form>`; this._askRefresh(true); } this._askLiveUpdate(); return; }
     vb.classList.toggle('tvm', k === 'tv');
     if (k === 'tv') {

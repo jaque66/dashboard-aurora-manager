@@ -2838,7 +2838,8 @@ class AuroraPulseCard extends AuroraBase {
     const covers = this._pCovers(), cOpen = covers.filter((c) => st[c.e].state !== 'closed').length, enOn = this._pEnOn(), E = PC.energy || {};
     const fw = (w) => w === null ? '—' : (Math.abs(w) >= 1000 ? (w / 1000).toFixed(1).replace('.', ',') + ' kW' : Math.round(Math.abs(w)) + ' W');
     const hot = (o.ch || []).filter((c) => c.sev >= 1), top = hot[0] || (o.ch || [])[0];
-    if (this._pStudio()) { const rt = this.shadowRoot.getElementById('root'); rt.classList.toggle('sto-d', this._pStoDark()); if (this._pSet('bento', this._pStoHtml(o, {st, rooms, mPl, climates, heating, avgT, avgH, covers, cOpen, enOn, E, fw, f1, hot})) || this._stoFitW !== window.innerWidth + 'x' + window.innerHeight) requestAnimationFrame(() => this._pStoFit()); requestAnimationFrame(() => this._pStoMq()); }
+    if (this._pStudio() && this._stEd && !this._stEdNR) { /* edytor Studio: bez przebudowy siatki przy zmianach stanow (inaczej kafelek pod palcem znika w trakcie przeciagania) */ }
+    else if (this._pStudio()) { const rt = this.shadowRoot.getElementById('root'); rt.classList.toggle('sto-d', this._pStoDark()); if (this._pSet('bento', this._pStoHtml(o, {st, rooms, mPl, climates, heating, avgT, avgH, covers, cOpen, enOn, E, fw, f1, hot})) || this._stoFitW !== window.innerWidth + 'x' + window.innerHeight) requestAnimationFrame(() => this._pStoFit()); requestAnimationFrame(() => this._pStoMq()); }
     this._pClock();
     /* --- dolny pasek nawigacji --- */
     const STOM = this._pStudio();
@@ -3118,7 +3119,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pCloseV() { if (this._ved) { this._ved = null; const sr0 = this.shadowRoot; sr0.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove()); sr0.getElementById('root').classList.remove('ved'); } this._pVacStop(); this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
   _pVRender(force) {
-    if (!this._vw || !this._hass) return; const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
+    if (!this._vw || !this._hass) return; if (!force && this._stEd && this._stEd.vid && this._vw.k === 'studiov') return;   /* edytor widoku Studio: bez odswiezania w trakcie edycji */ const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
     if (k === 'asystent') { if (!vb.querySelector('#chlog')) { vb.innerHTML = `<div class="chst" id="chst"><i></i>Gotowy</div><div class="chlog" id="chlog"></div><form class="askf" id="askf" autocomplete="off"><button type="button" class="mic" data-a="listen" aria-label="Mów"><ha-icon icon="mdi:microphone-message"></ha-icon></button><input id="asktx" type="text" placeholder="Napisz do asystenta…" autocomplete="off"><button type="submit" aria-label="Wyślij"><ha-icon icon="mdi:send"></ha-icon></button></form>`; this._askRefresh(true); } this._askLiveUpdate(); return; }
     vb.classList.toggle('tvm', k === 'tv');
     if (k === 'tv') {
