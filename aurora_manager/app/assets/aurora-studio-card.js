@@ -3294,10 +3294,32 @@ class AuroraPulseCard extends AuroraBase {
     if (A.k === 'view' && A.view) { this._pGo(A.view); return true; }
     if (A.k === 'svc' && A.svc && A.svc.indexOf('.') > 0) { let d = {}; try { d = A.data ? JSON.parse(A.data) : {}; } catch (x) { d = {}; } if (A.e && !d.entity_id) d.entity_id = A.e; const q = A.svc.split('.'); this._call(q[0], q[1], d); this._pToast('Wykonano: ' + A.svc); return true; }
     return false; }
-  _pStoViews() { const E = this._stEd, V = (E && E.root ? E.root : this._pStoCfg()).views || {}; return Object.keys(V).map((k) => ({id: k, name: V[k].name || 'Widok', icon: V[k].icon || 'mdi:view-dashboard-outline'})); }
+  _pStoViews() { const E = this._stEd, V = (E && E.root ? E.root : this._pStoCfg()).views || {}; return Object.keys(V).map((k) => ({id: k, name: V[k].name || 'Widok', icon: V[k].icon || 'mdi:view-dashboard-outline', room: V[k].room || ''})); }
   _vw_studiov(a) {   /* wlasny widok Studio z kafelkow */
     const E = this._stEd, V = E && E.vid === a ? E.cfg : ((this._pStoCfg().views || {})[a]); if (!V) return '<div class="vc gl"><div class="empty">Ten widok nie istnieje</div></div>';
     if (!this._stoPXo) return '<div class="empty">Wczytuję…</div>'; const [P, X, o] = this._stoPXo; return this._pStoGrid(P, X, o, V, a); }
+  _pStoRoomVid(rid) { return 'r' + String(rid || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10); }
+  _pStoRoomView(rid) {   /* domyslny widok pokoju z kafelkow: pokoj, wykres temperatury, swiatla, termostat, zaslony, media */
+    const r = this._roomsL().find((x) => x.id === rid); if (!r) return null; const st = this._hass.states, dev = (r.dev || []).map((x) => x[0]).filter((e) => st[e]);
+    const lights = dev.filter((e) => /^light\./.test(e) && !/browser_mod|hdmi/i.test(e)), sw = dev.filter((e) => /^switch\./.test(e) && !/browser_mod|hdmi/i.test(e)), clim = dev.concat(r.clim ? [r.clim] : []).find((e) => /^climate\./.test(e) && st[e]), cov = dev.filter((e) => /^cover\./.test(e)), mp = (r.mp || []).concat(dev.filter((e) => /^media_player\./.test(e))).find((e) => st[e] && !/browser_mod/i.test(e));
+    const T = {}, tab = {cols: 48, rows: 32, pos: {}}, ph = {cols: 4, pos: {}}; let py = 0; const add = (id, t, p, tb, pw, phh) => { T[id] = {t, p}; tab.pos[id] = tb; ph.pos[id] = {x: 0, y: py, w: pw || 4, h: phh}; py += phh; };
+    add('room-1', 'room', {r: rid, sty: 'c'}, {x: 0, y: 0, w: 16, h: 5}, 4, 2);
+    if (r.t && st[r.t]) add('graph-1', 'graph', {e: r.t}, {x: 16, y: 0, w: 16, h: 5}, 4, 4);
+    if (r.h && st[r.h]) add('graph-2', 'graph', {e: r.h, col: '#3fb8e0'}, {x: 32, y: 0, w: 16, h: 5}, 4, 4);
+    if (lights.length || sw.length) add('lights-1', 'lights', {e: lights.concat(sw)}, {x: 0, y: 5, w: 24, h: 14}, 4, 6);
+    let rx = 24, ry = 5; if (clim) { add('thermo-1', 'thermo', {e: clim}, {x: rx, y: ry, w: 12, h: 8}, 4, 3); rx = 36; }
+    if (cov.length) { add('covers-1', 'covers', {e: cov}, {x: rx, y: ry, w: 48 - rx, h: 8}, 4, 4); }
+    if (mp) add('media-1', 'media', {e: mp}, {x: 24, y: 13, w: 24, h: 6}, 4, 3);
+    return {name: r.name, icon: r.icon || 'mdi:sofa-outline', room: rid, tiles: T, tablet: tab, desktop: JSON.parse(JSON.stringify(tab)), phone: ph};
+  }
+  _stEdCopyLayout(from) {   /* kopiowanie ukladu z innego urzadzenia (tablet <-> komputer skalowanie, telefon - ulozenie po kolei) */
+    const E = this._stEd; if (!E || from === E.dev || !E.cfg[from] || !E.cfg[from].pos) return; this._stEdSnap(); const S = E.cfg[from], ph = E.dev === 'phone', sph = from === 'phone', cur = E.cfg[E.dev] || {};
+    const T = ph ? {cols: 4, pos: {}} : {cols: cur.cols || 48, rows: cur.rows || 32, pos: {}}, maxR = ph ? 0 : T.rows, ids = Object.keys(S.pos).sort((a, b) => S.pos[a].y - S.pos[b].y || S.pos[a].x - S.pos[b].x);
+    const place = (id, w, h) => { for (let hh = h; hh >= 1; hh--) for (let y = 0; y + hh <= (ph ? 400 : maxR); y++) for (let x = 0; x + w <= T.cols; x++) if (this._stEdFits(T, id, x, y, w, hh, maxR)) { T.pos[id] = {x, y, w, h: hh}; return; } };
+    if (!ph && !sph) { const kx = T.cols / (S.cols || 24), ky = T.rows / (S.rows || 16); ids.forEach((id) => { const b = S.pos[id], q = {x: Math.round(b.x * kx), y: Math.round(b.y * ky), w: Math.max(1, Math.round(b.w * kx)), h: Math.max(1, Math.round(b.h * ky))}; if (this._stEdFits(T, id, q.x, q.y, q.w, q.h, maxR)) T.pos[id] = q; else place(id, Math.min(q.w, T.cols), q.h); }); }
+    else if (ph) ids.forEach((id) => { const b = S.pos[id]; place(id, b.w >= (S.cols || 48) * .4 ? 4 : 2, Math.max(2, Math.round(b.h * .55))); });
+    else ids.forEach((id) => { const b = S.pos[id]; place(id, Math.round(T.cols * (b.w >= 4 ? .5 : .25)), Math.max(2, Math.round(b.h * 1.7))); });
+    E.cfg[E.dev] = T; E.sel = null; this._stEdRe(); this._pToast('Skopiowano układ z: ' + ({tablet: 'tablet', desktop: 'komputer', phone: 'telefon'})[from]); }
   _pStoViewList() { return Object.keys(PULSE_VIEWS).filter((k) => !['skform', 'pokoj', 'studiov'].includes(k)).map((k) => [k, PULSE_VIEWS[k][0]]).concat(this._pStoViews().map((v) => ['sv:' + v.id, v.name + ' (Studio)'])); }
   _stEdSet(id, key, val) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; this._stEdSnap(); const T = E.cfg.tiles[id]; if (val === undefined || val === null || (typeof val === 'object' && !Array.isArray(val) && !Object.keys(val).length)) delete T[key]; else T[key] = val; this._stEdRe(); }
   _stEdType(id, t) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; this._stEdSnap(); const T = E.cfg.tiles[id]; T.t = t; T.p = T.p && T.p.n ? {n: T.p.n} : {}; if (t === 'btn') { T.t = 'entity'; T.p.mode = 'button'; } this._stEdRe(); }
@@ -3390,11 +3412,11 @@ class AuroraPulseCard extends AuroraBase {
     return `${!mini && p.fx !== false && dflt ? `<div class="wfx">${this._pWfx || ''}</div>` : ''}<button class="st-wb" data-a="go" data-go="pogoda"><ha-icon class="st-wi" icon="${W[0]}"></ha-icon><span class="st-wv"><b>${temp === null ? '—' : f1(temp) + '°'}</b>${p.desc === false && p.hum === false ? '' : `<small>${p.desc === false ? '' : esc(W[1] || '')}${p.hum === false || hum === null ? '' : (p.desc === false ? '' : ' · ') + Math.round(hum) + '%'}</small>`}</span></button>${fcH}`;
   }
   /* ===== edytor ukladu Studio (sterowany z Aurora Managera) ===== */
-  _stEdOpen(dev, vid) {
+  _stEdOpen(dev, vid, init) {
     if (!this._hass || !(this._hass.user || {}).is_admin) { this._pToast('Układ może zmieniać tylko administrator'); return; }
     dev = dev || (this._tb ? (this._pDev() === 'desktop' ? 'desktop' : 'tablet') : 'phone'); const cur = JSON.parse(JSON.stringify(this._pStoCfg())), D = this._pStoDefX();
     if (!cur[dev]) cur[dev] = JSON.parse(JSON.stringify(dev === 'phone' ? D.phone : (cur.tablet || D.tablet)));
-    let ed = cur; if (vid) { cur.views = cur.views || {}; if (!cur.views[vid]) cur.views[vid] = {name: 'Nowy widok', icon: 'mdi:view-dashboard-outline', tiles: {}, tablet: {cols: 48, rows: 32, pos: {}}, desktop: {cols: 48, rows: 32, pos: {}}, phone: {cols: 4, pos: {}}}; ed = cur.views[vid]; if (!ed[dev]) ed[dev] = dev === 'phone' ? {cols: 4, pos: {}} : {cols: 48, rows: 32, pos: {}}; }
+    let ed = cur; if (vid) { cur.views = cur.views || {}; if (!cur.views[vid] && init) cur.views[vid] = JSON.parse(JSON.stringify(init)); if (!cur.views[vid]) cur.views[vid] = {name: 'Nowy widok', icon: 'mdi:view-dashboard-outline', tiles: {}, tablet: {cols: 48, rows: 32, pos: {}}, desktop: {cols: 48, rows: 32, pos: {}}, phone: {cols: 4, pos: {}}}; ed = cur.views[vid]; if (!ed[dev]) ed[dev] = dev === 'phone' ? {cols: 4, pos: {}} : {cols: 48, rows: 32, pos: {}}; }
     if (!this._stWinPD) {   /* klikniecia przechwycone przez elementy HA nad karta (np. ukryty pasek boczny w podgladzie Managera) - przekaz do ramki kafelka pod kursorem */
       this._stWinPD = (ev) => { if (!this._stEd || !this.isConnected) return; const path = ev.composedPath ? ev.composedPath() : []; if (path.indexOf(this) >= 0) return;
         const inR = (el) => { const b = el.getBoundingClientRect(); return ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top && ev.clientY <= b.bottom; };
@@ -3481,7 +3503,7 @@ class AuroraPulseCard extends AuroraBase {
     const L = ['home', 'szkola', 'pogoda', 'events', 'klimat', 'powietrze', 'baterie', 'multimedia'];
     if (this._radioAvail()) L.push('radio'); L.push('tv'); if (this._pTdLists().length) L.push('zadania'); if (PC.guard && PC.guard.length) L.push('guard');
     if (this._pClimates().length) L.push('ogrzewanie'); if (this._pEnOn()) L.push('energia'); if (this._pVacs().length) L.push('odkurzacz'); if (this._pCovers().length) L.push('bramy');
-    (this._pStoViews ? this._pStoViews() : []).forEach((v) => L.push('sv:' + v.id)); L.push('more', 'ustawienia');
+    (this._pStoViews ? this._pStoViews() : []).filter((v) => !v.room).forEach((v) => L.push('sv:' + v.id)); L.push('more', 'ustawienia');
     if (ph === undefined ? !this._tb : ph) { const nv = this._pNav(), dk = (nv.dock || ['lights', 'events']).slice(0, 3).map((x) => x === 'kalendarz' ? 'events' : x); if (dk.indexOf('lights') < 0) dk.unshift('lights'); const ex = ['szkola'].concat(PC.guard && PC.guard.length ? ['guard'] : [], this._radioAvail() ? ['radio'] : []).filter((x) => dk.indexOf(x) < 0); return ['home'].concat(dk.slice(0, 3), ex, ['more']); }   /* telefon: ikony jak w doku Pulse */
     return L;
   }
@@ -3854,6 +3876,7 @@ class AuroraPulseCard extends AuroraBase {
   _pPinNeeded() { return !!this._pPin() && !this._pTdEdit(); }   /* kod do widoku Aurora Guard na urzadzeniach bez prawa edycji (Tab10 = konto Panel); pytany za kazdym razem */
   _pPinAsk() { this._pinBuf = ''; this._pSheet('gpin'); }
   _pOpen(k, a) {
+    if (k === 'pokoj' && this._pStoRoomVid && this._pStudio()) { const VV = (this._pStoCfg().views || {}), vid = this._pStoRoomVid(a); if (VV[vid] || (this._stEd && this._stEd.vid === vid)) { k = 'studiov'; a = vid; } }   /* Studio: pokoj z kafelkow */
     if (k === 'guard') { if (this._pPinNeeded() && !this._pPinOk) { this._pRepl = false; this._pPinAsk(); return; } this._pPinOk = false; }
     if (this._vw && (this._vw.k !== k || this._vw.a !== a)) { this._pLeaveSk(); if (this._vw.k === 'szkola') this._pSkN = null; if (!this._pRepl) this._vst.push(this._vw); }
     this._pRepl = false;

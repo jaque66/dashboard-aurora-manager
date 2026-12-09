@@ -3101,6 +3101,7 @@ class AuroraPulseCard extends AuroraBase {
   _pPinNeeded() { return !!this._pPin() && !this._pTdEdit(); }   /* kod do widoku Aurora Guard na urzadzeniach bez prawa edycji (Tab10 = konto Panel); pytany za kazdym razem */
   _pPinAsk() { this._pinBuf = ''; this._pSheet('gpin'); }
   _pOpen(k, a) {
+    if (k === 'pokoj' && this._pStoRoomVid && this._pStudio()) { const VV = (this._pStoCfg().views || {}), vid = this._pStoRoomVid(a); if (VV[vid] || (this._stEd && this._stEd.vid === vid)) { k = 'studiov'; a = vid; } }   /* Studio: pokoj z kafelkow */
     if (k === 'guard') { if (this._pPinNeeded() && !this._pPinOk) { this._pRepl = false; this._pPinAsk(); return; } this._pPinOk = false; }
     if (this._vw && (this._vw.k !== k || this._vw.a !== a)) { this._pLeaveSk(); if (this._vw.k === 'szkola') this._pSkN = null; if (!this._pRepl) this._vst.push(this._vw); }
     this._pRepl = false;

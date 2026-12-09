@@ -884,6 +884,7 @@ def layout_set(path, value):
                       if re.match(r'^[a-z0-9]{2,12}$', str(vid)) and isinstance(V, dict) and isinstance(V.get('tiles'), dict):
                           s3 = _san(V); s3.pop('dock', None); s3.pop('bg', None)
                           s3['name'] = str(V.get('name') or 'Widok')[:40]; s3['icon'] = str(V.get('icon') or 'mdi:view-dashboard-outline')[:60]
+                          if V.get('room'): s3['room'] = str(V.get('room'))[:40]
                           vv[vid] = s3
                   if vv: so2['views'] = vv
               out[SK] = so2
