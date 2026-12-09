@@ -2002,6 +2002,9 @@ ${MD_VARS_CSS}
 @container (max-height: 84px) { #root.sto .st > .st-md .st-mdt { flex-direction: row; align-items: center; gap: 8px; } #root.sto .st > .st-md .st-mdt > small { display: none; } #root.sto .st > .st-md .st-mdt > b { flex: 1; min-width: 0; } #root.sto .st > .st-md .st-mdc { margin: 0 !important; } #root.sto .st > .st-md .st-mdc button:not(.pp) { display: none; } }
 @container (max-width: 240px) { #root.sto .st > .st-md .st-mdi { display: none; } }
 @container (max-width: 150px) { #root.sto .st > .st-md .st-mdc button:not(.pp) { display: none; } }
+@container (max-width: 330px) { #root.sto .st > .so-ban, #root.sto.sto-m .st > .so-ban { grid-template-columns: 1fr !important; grid-template-areas: "h" "c" !important; justify-items: center; align-content: center; gap: 2cqh !important; padding: 8px !important; }
+  #root.sto .st > .so-ban > .so-wx, #root.sto .st > .so-ban > .so-thm { display: none !important; } #root.sto .st > .so-ban .so-hs { width: min(96px, 46cqh) !important; height: min(78px, 37cqh) !important; }
+  #root.sto .st > .so-ban .so-clk { align-items: center !important; text-align: center; } #root.sto .st > .so-ban .so-clk b { font-size: min(44px, 21cqw, 20cqh) !important; } #root.sto .st > .so-ban .so-clk small { font-size: min(12px, 7cqw) !important; margin-top: 2px; } #root.sto .st > .so-ban .so-clk .so-hl { font-size: min(12px, 7cqw) !important; } }
 /* edytor */
 #root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
 #root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
