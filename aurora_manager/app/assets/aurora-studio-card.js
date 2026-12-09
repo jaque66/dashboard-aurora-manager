@@ -3447,11 +3447,11 @@ class AuroraPulseCard extends AuroraBase {
         return null; };
       const gh = document.createElement('div'); gh.className = 'st-gh'; g.appendChild(gh); let tgt = Object.assign({}, b0), far = false;
       const place = (q) => { gh.style.gridColumn = (q.x + 1) + ' / span ' + q.w; gh.style.gridRow = (q.y + 1) + ' / span ' + q.h; }; place(tgt); tile.classList.add('st-drag');
-      const mvm = (e) => { const dxp = e.clientX - x0, dyp = e.clientY - y0; if (Math.abs(dxp) > 4 || Math.abs(dyp) > 4) far = true; tile.style.transform = `translate(${dxp}px, ${dyp}px)`;
+      const mvm = (e) => { const dxp = e.clientX - x0, dyp = e.clientY - y0; if (Math.abs(dxp) > Math.max(8, cw * .45) || Math.abs(dyp) > Math.max(8, rh * .45)) far = true;   /* drobne drgniecie myszy = klikniecie (zaznaczenie) */ tile.style.transform = `translate(${dxp}px, ${dyp}px)`;
         tgt = clamp({x: b0.x + Math.round(dxp / cw), y: b0.y + Math.round(dyp / rh), w: b0.w, h: b0.h}); const rs = resolve(tgt); place(rs ? rs.self : tgt); gh.classList.toggle('no', !rs); gh.classList.toggle('sw', !!(rs && rs.other)); };
       const upm = () => { f.removeEventListener('pointermove', mvm); f.removeEventListener('pointerup', upm); f.removeEventListener('pointercancel', upm); tile.style.transform = ''; tile.classList.remove('st-drag'); gh.remove();
         if (!far) { this._stEdSel(id); return; } const rs = resolve(tgt); if (!rs) { this._pToast('Brak miejsca – zmniejsz albo przesuń inne kafelki'); this._stEdRe(); return; }
-        if (rs.self.x === b0.x && rs.self.y === b0.y && !rs.other) { this._stEdRe(); return; } this._stEdSnap(); L.pos[id] = rs.self; if (rs.other) L.pos[rs.other[0]] = rs.other[1]; E.sel = id; this._stEdRe(); };
+        if (rs.self.x === b0.x && rs.self.y === b0.y && !rs.other) { this._stEdSel(id); return; } this._stEdSnap(); L.pos[id] = rs.self; if (rs.other) L.pos[rs.other[0]] = rs.other[1]; E.sel = id; this._stEdRe(); };
       f.addEventListener('pointermove', mvm); f.addEventListener('pointerup', upm); f.addEventListener('pointercancel', upm); return;
     }
     let blocked = false; const mv = (e) => { const dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / rh); let n; const b = L.pos[id];
