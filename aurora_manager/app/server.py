@@ -10,7 +10,7 @@ import mgr
 import guard_setup
 
 STATIC = os.path.join(HERE, 'static')
-UI_VERSION = '4.0.1'
+UI_VERSION = '4.0.2'
 TYPES = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png'}
 
 

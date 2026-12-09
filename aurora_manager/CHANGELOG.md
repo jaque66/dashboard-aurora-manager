@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.2 – 2026-12-09
+
+**PL**
+- Studio na telefonie: Program TV wypełnia całą wysokość aż do docka (wcześniej pod listą zostawał pusty pas – miejsce na dock było liczone podwójnie).
+
+**EN**
+- Studio on phones: the TV guide fills the full height down to the dock (an empty strip was left below the list – the dock space was counted twice).
+
 ## 4.0.1 – 2026-12-09
 
 **PL**
