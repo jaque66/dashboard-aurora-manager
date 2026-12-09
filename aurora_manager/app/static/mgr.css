@@ -102,3 +102,5 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--a)}input
 #bar #bpick.on{background:#7aa2ff38;color:var(--a)}
 
 .stact{position:sticky;top:0;z-index:3;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--bg2,#141b2b);border:1px solid var(--bd,#ffffff1f);box-shadow:0 8px 20px #0006}
+.stnm{display:flex;align-items:center;gap:8px}.stnm label.c{flex:1;min-width:0}.stnm input[type=text]{width:42%;flex:none;padding:6px 8px;font-size:12.5px}
+.stdk{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd,#ffffff14)}.stdk span{flex:1}.stdk button{padding:3px 6px}

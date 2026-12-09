@@ -869,6 +869,9 @@ def layout_set(path, value):
                               ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
                   so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
               if Sd.get('bg') is False: so2['bg'] = False
+              dk = Sd.get('dock')
+              if isinstance(dk, dict):
+                  so2['dock'] = {kk: {'order': [str(x)[:30] for x in (vv.get('order') or [])][:40], 'hide': [str(x)[:30] for x in (vv.get('hide') or [])][:40]} for kk, vv in dk.items() if kk in ('tb', 'ph') and isinstance(vv, dict)}
               out[SK] = so2
         value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt', 'studio', 'studioSv')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
