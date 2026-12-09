@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.1 – 2026-12-09
+
+**PL**
+- Studio: przy 4 i więcej kafelkach pokoi w rzędzie kafelek pokoju chowa grafikę, żeby mieściły się nazwy (wcześniej ucinały się do „S…”).
+- Nowy opis dodatku, baner i zrzuty ekranu (Aurora Studio, edytor kafelków, odtwarzacz, katalog); demo online pokazuje Studio (sekcja „Duży dom”, przełącznik Pulse / Studio).
+
+**EN**
+- Studio: with 4 or more room tiles per row the room tile hides its artwork so names fit (they used to be cut to “S…”).
+- New add-on description, banner and screenshots (Aurora Studio, tile editor, player, catalogue); the online demo shows Studio (“Big house” section, Pulse / Studio switch).
+
 ## 4.0.0 – 2026-12-06
 
 **PL**

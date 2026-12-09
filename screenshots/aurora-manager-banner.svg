@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="Aurora Manager – dashboardy Home Assistant bez YAML-a">
+  <title>Aurora Manager</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050913"/>
+      <stop offset="0.55" stop-color="#0b1530"/>
+      <stop offset="1" stop-color="#121b3a"/>
+    </linearGradient>
+    <linearGradient id="a1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3fe0a5" stop-opacity="0"/>
+      <stop offset="0.3" stop-color="#3fe0a5" stop-opacity=".55"/>
+      <stop offset="0.6" stop-color="#4fb3ff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="a2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0"/>
+      <stop offset="0.4" stop-color="#a78bfa" stop-opacity=".45"/>
+      <stop offset="0.75" stop-color="#f472b6" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#f472b6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#bfe9ff"/>
+      <stop offset="1" stop-color="#7ef0c4"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="ban" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b3a73"/>
+      <stop offset="1" stop-color="#0f2447"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fb3ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#4fb3ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="clip"><rect width="1280" height="420" rx="28"/></clipPath>
+    <style>
+      .t { font-family: "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif; }
+      .w1 { animation: drift 14s ease-in-out infinite alternate; transform-origin: 640px 140px; }
+      .w2 { animation: drift2 18s ease-in-out infinite alternate; transform-origin: 640px 160px; }
+      .tw { animation: tw 3.2s ease-in-out infinite; }
+      .tw2 { animation: tw 4.6s ease-in-out infinite 1.2s; }
+      .fl1 { animation: fl 6s ease-in-out infinite; }
+      .fl2 { animation: fl 7s ease-in-out infinite 1.5s; }
+      .fl3 { animation: fl 6.5s ease-in-out infinite .8s; }
+      .dot { animation: pulse 2.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+      @keyframes drift { 0% { transform: translateX(-40px) scaleY(1); opacity: .85 } 100% { transform: translateX(60px) scaleY(1.25); opacity: 1 } }
+      @keyframes drift2 { 0% { transform: translateX(50px) scaleY(1.1); opacity: .7 } 100% { transform: translateX(-60px) scaleY(.9); opacity: 1 } }
+      @keyframes tw { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+      @keyframes fl { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-7px) } }
+      @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1 } 50% { transform: scale(1.35); opacity: .6 } }
+    </style>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1280" height="420" fill="url(#sky)"/>
+    <!-- gwiazdy -->
+    <g fill="#ffffff">
+      <circle class="tw" cx="80" cy="50" r="1.4"/><circle class="tw2" cx="210" cy="96" r="1"/><circle class="tw" cx="330" cy="36" r="1.2"/><circle class="tw2" cx="470" cy="70" r="1"/>
+      <circle class="tw" cx="560" cy="28" r="1.5"/><circle class="tw2" cx="690" cy="58" r="1"/><circle class="tw" cx="820" cy="24" r="1.2"/><circle class="tw2" cx="930" cy="62" r="1.4"/>
+      <circle class="tw" cx="1050" cy="34" r="1"/><circle class="tw2" cx="1180" cy="70" r="1.3"/><circle class="tw" cx="1240" cy="22" r="1"/><circle class="tw2" cx="140" cy="150" r="1"/>
+      <circle class="tw" cx="400" cy="140" r="1"/><circle class="tw2" cx="1110" cy="140" r="1"/><circle class="tw" cx="760" cy="120" r="1"/>
+    </g>
+    <!-- zorza -->
+    <g filter="url(#blur)">
+      <path class="w1" d="M-60 170 C 160 60, 360 230, 600 120 S 1020 40, 1340 150 L 1340 230 C 1040 140, 820 260, 600 210 S 180 170, -60 250 Z" fill="url(#a1)"/>
+      <path class="w2" d="M-60 230 C 220 150, 420 300, 700 200 S 1100 150, 1340 240 L 1340 300 C 1080 230, 860 330, 640 280 S 200 260, -60 320 Z" fill="url(#a2)"/>
+    </g>
+    <!-- horyzont -->
+    <path d="M0 360 C 220 330, 420 372, 640 352 S 1060 330, 1280 356 L 1280 420 L 0 420 Z" fill="#070c1a" opacity=".85"/>
+
+    <!-- tekst -->
+    <g class="t">
+      <rect x="70" y="92" width="232" height="30" rx="15" fill="#7aa2ff" fill-opacity=".16" stroke="#7aa2ff" stroke-opacity=".45"/>
+      <text x="186" y="112" text-anchor="middle" fill="#bcd0ff" font-size="14" font-weight="600" letter-spacing="1.5">HOME ASSISTANT ADD-ON</text>
+      <text x="70" y="192" fill="url(#title)" font-size="70" font-weight="800" letter-spacing="-1.5">Aurora Manager</text>
+      <text x="72" y="236" fill="#e6edff" font-size="23" font-weight="500">Dashboardy Home Assistant bez YAML-a.</text>
+      <text x="72" y="266" fill="#9fb0d6" font-size="19">Kafelki, które przeciągasz, skalujesz i ustawiasz na żywo.</text>
+      <text x="72" y="294" fill="#7d8db3" font-size="16" font-style="italic">Drag, drop, done – stunning dashboards for tablets, phones &amp; desktop.</text>
+      <g font-size="14" font-weight="600">
+        <rect x="72" y="318" width="106" height="30" rx="15" fill="#3fe0a5" fill-opacity=".15" stroke="#3fe0a5" stroke-opacity=".5"/><text x="125" y="338" text-anchor="middle" fill="#7ef0c4">Studio 4.0</text>
+        <rect x="188" y="318" width="110" height="30" rx="15" fill="#4fb3ff" fill-opacity=".15" stroke="#4fb3ff" stroke-opacity=".5"/><text x="243" y="338" text-anchor="middle" fill="#9ed4ff">Aurora Pulse</text>
+        <rect x="308" y="318" width="150" height="30" rx="15" fill="#a78bfa" fill-opacity=".15" stroke="#a78bfa" stroke-opacity=".5"/><text x="383" y="338" text-anchor="middle" fill="#cbbcff">30+ kafelków</text>
+        <rect x="468" y="318" width="120" height="30" rx="15" fill="#f472b6" fill-opacity=".15" stroke="#f472b6" stroke-opacity=".5"/><text x="528" y="338" text-anchor="middle" fill="#f9a8d4">bez kodu</text>
+      </g>
+    </g>
+
+    <!-- mini dashboard -->
+    <g class="t">
+      <g class="fl1">
+        <rect x="726" y="70" width="330" height="112" rx="22" fill="url(#ban)" stroke="#ffffff" stroke-opacity=".12"/>
+        <g transform="translate(748 92)" fill="none" stroke="#f6c177" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+          <path d="M6 34 L32 10 L58 34"/><path d="M12 30 L12 62 L52 62 L52 30"/>
+          <rect x="18" y="38" width="9" height="8" fill="#ffcf6e" stroke="none"/><rect x="36" y="38" width="9" height="8" fill="#ffcf6e" stroke="none" opacity=".45"/><path d="M27 62 L27 52 Q32 46 37 52 L37 62"/>
+        </g>
+        <text x="900" y="102" text-anchor="middle" fill="#c8d6f5" font-size="14">Miłego dnia</text>
+        <text x="900" y="146" text-anchor="middle" fill="#ffffff" font-size="44" font-weight="200">12:45</text>
+        <text x="900" y="168" text-anchor="middle" fill="#9fb0d6" font-size="12">Środa, 9 Grudnia</text>
+        <g transform="translate(990 92)"><circle cx="20" cy="18" r="10" fill="#ffd38a" filter="url(#glow)"/><path d="M6 40 Q6 28 18 28 Q22 20 32 22 Q44 22 44 34 Q52 34 52 42 Q52 50 44 50 L12 50 Q4 50 6 40 Z" fill="#e8eefc" opacity=".95"/></g>
+        <text x="1016" y="166" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="300">11,8°</text>
+      </g>
+      <g class="fl2">
+        <rect x="726" y="196" width="160" height="72" rx="18" fill="url(#card)" stroke="#ffffff" stroke-opacity=".1"/>
+        <circle cx="756" cy="232" r="16" fill="#a78bfa" fill-opacity=".25"/><path d="M748 236 h16 v-6 a4 4 0 0 0 -4 -4 h-8 a4 4 0 0 0 -4 4 z" fill="#cbbcff"/>
+        <text x="782" y="226" fill="#ffffff" font-size="14" font-weight="600">Salon</text>
+        <text x="782" y="246" fill="#9fb0d6" font-size="11"><tspan fill="#4fb3ff">●</tspan> ktoś jest</text>
+        <text x="872" y="230" text-anchor="end" fill="#ffffff" font-size="19" font-weight="300">22,3°</text>
+        <text x="872" y="248" text-anchor="end" fill="#4fb3ff" font-size="11">46%</text>
+        <rect x="896" y="196" width="160" height="72" rx="18" fill="url(#card)" stroke="#ffffff" stroke-opacity=".1"/>
+        <circle cx="926" cy="232" r="16" fill="#f6c177" fill-opacity=".22"/><path d="M926 222 a8 8 0 0 1 5 14 v3 h-10 v-3 a8 8 0 0 1 5 -14 z" fill="#ffcf6e" filter="url(#glow)"/>
+        <text x="952" y="226" fill="#ffffff" font-size="14" font-weight="600">Sufit</text>
+        <text x="952" y="246" fill="#9fb0d6" font-size="11">67% · Salon</text>
+        <rect x="1012" y="222" width="34" height="20" rx="10" fill="#3b82f6"/><circle class="dot" cx="1036" cy="232" r="7" fill="#ffffff"/>
+      </g>
+      <g class="fl3">
+        <rect x="1070" y="70" width="150" height="198" rx="22" fill="url(#card)" stroke="#ffffff" stroke-opacity=".1"/>
+        <text x="1088" y="100" fill="#ffffff" font-size="14" font-weight="600">Powietrze</text>
+        <rect x="1088" y="110" width="56" height="18" rx="9" fill="#3fe0a5" fill-opacity=".22"/><text x="1116" y="123" text-anchor="middle" fill="#7ef0c4" font-size="10" font-weight="700">Świetne</text>
+        <text x="1088" y="168" fill="#ffffff" font-size="38" font-weight="200">6</text><text x="1114" y="168" fill="#9fb0d6" font-size="12">µg/m³</text>
+        <rect x="1088" y="184" width="114" height="6" rx="3" fill="#ffffff" fill-opacity=".1"/>
+        <rect x="1088" y="184" width="114" height="6" rx="3" fill="url(#a1)"/>
+        <circle cx="1100" cy="187" r="6" fill="#0b1530" stroke="#3fe0a5" stroke-width="3"/>
+        <path d="M1088 248 L1104 238 L1118 242 L1132 226 L1146 232 L1160 218 L1174 224 L1188 212 L1202 216 L1202 258 L1088 258 Z" fill="url(#spark)"/>
+        <path d="M1088 248 L1104 238 L1118 242 L1132 226 L1146 232 L1160 218 L1174 224 L1188 212 L1202 216" fill="none" stroke="#4fb3ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <!-- ramka edytora: kafelek przeciagany -->
+      <g class="fl2">
+        <rect x="726" y="282" width="494" height="52" rx="18" fill="none" stroke="#67c8f9" stroke-width="1.5" stroke-dasharray="7 6"/>
+        <rect x="738" y="292" width="98" height="22" rx="8" fill="#0b1530" fill-opacity=".9"/><text x="787" y="307" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600">Media · 22×5</text>
+        <circle cx="1220" cy="334" r="5" fill="#67c8f9"/><circle cx="726" cy="282" r="5" fill="#67c8f9"/><circle cx="1220" cy="282" r="5" fill="#67c8f9"/><circle cx="726" cy="334" r="5" fill="#67c8f9"/>
+        <g transform="translate(1112 292)" fill="#9fb0d6"><path d="M0 4 h10 M5 -1 v10" stroke="#9fb0d6" stroke-width="2"/><text x="16" y="9" font-size="12" fill="#c8d6f5">przeciągnij</text></g>
+      </g>
+    </g>
+  </g>
+</svg>

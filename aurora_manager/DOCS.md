@@ -1,46 +1,42 @@
 # Aurora Manager – Polski
 
-
 ## Do czego służy
-**Aurora Manager** to dodatek do Home Assistant OS, który pozwala **zbudować własny dashboard Aurora Pulse bez pisania YAML-a i bez ręcznej edycji układu**. Wybierasz pomieszczenia i encje, decydujesz, co ma być na ekranie głównym, w dolnym docku i w menu „Więcej”, wskazujesz motyw – a Manager tworzy gotowy dashboard w Home Assistant i dba o instalację potrzebnych kart.
+**Aurora Manager** to dodatek do Home Assistant OS, w którym **budujesz piękne dashboardy bez pisania YAML-a**. Wybierasz pomieszczenia i encje, przeciągasz kafelki po siatce, zmieniasz ich rozmiar i ustawienia, a podgląd na żywo od razu pokazuje efekt na tablecie, komputerze i telefonie. Manager tworzy dashboard w Home Assistant i sam instaluje potrzebne karty.
 
-**Aurora Pulse** to nowoczesny dashboard dla telefonu i tabletu: żywe niebo zależne od pogody i pory dnia, „Puls domu” (pierścień z alarmami i ostrzeżeniami), kafelki pokoi, światła, szkoła (Vulcan), kalendarz z dodawaniem i usuwaniem wydarzeń (także cyklicznych), pogoda, klimat, powietrze, multimedia, radio, program TV, zadania dzieci z blokadą urządzeń, Formuła 1, asystent głosowy oraz wygaszacz ekranu.
+Do wyboru są dwa style:
+- **Aurora Studio** – jasne lub ciemne karty z akcentem kolorystycznym, boczny pasek, baner z „żywym domkiem”, zegarem i pogodą, **ekran złożony z kafelków**, które układasz dowolnie.
+- **Aurora Pulse** – klasyczny układ z pierścieniem „Puls domu”, żywym niebem zależnym od pogody, dockiem i motywami (Matrix, Jarvis, Vice City, pory roku…).
 
-## Możliwości konfiguratora (7 kroków)
-1. **Start** – nazwa dashboardu, wybór obszarów Home Assistanta (pomieszczeń), **motyw** i (dla motywu Standardowego) kolorystyka.
-2. **Pokoje** – dla każdego pomieszczenia: nazwa, ikona, kolor kafelka, czujniki (temperatura, wilgotność, obecność/ruch, natężenie światła) oraz **urządzenia** (światła, gniazdka, odtwarzacze, wentylatory, rolety) z własnymi etykietami. Pokoje można przestawiać, usuwać i dodawać z kolejnych obszarów.
-3. **Dom** – encje wspólne: pogoda i czujniki zewnętrzne, PM2.5 i oczyszczacz powietrza, drzwi wejściowe, gaz/dym, zalanie, alarm (opcjonalnie), kalendarze wydarzeń, **światła** na ekranie głównym i „Zgaś światła”, odtwarzacze Radia, baterie.
-4. **Moduły opcjonalne** – dashboard podstawowy działa bez dodatkowych integracji. Moduły **Radio**, **Program TV**, **Zadania**, **Formuła 1**, **Termostaty**, **Przepływ energii** i **Aurora Guard** włączasz tylko wtedy, gdy masz to, czego wymagają (przy każdym w kreatorze jest notatka z wymaganiami i informacja, czy Manager to wykrył): Radio – integracja „Radio RMF ON i ZET” (github.com/jaque66/ha-radio-pl, karta wbudowana); Program TV – integracja „TV guide” (github.com/dariuszpaluch/ha-tv-guide, karta wbudowana) i plik `www/jarvis/tv-guide-config.json`; Zadania – listy `todo.zadania_<dziecko>` (Local To-do); Formuła 1 – integracja F1 Sensor; **Aurora Guard – aplikacja Android Aurora Guard na telefonie dziecka** (github.com/jaque66/aurora-guard) oraz helpery, szablony i listy todo z katalogu `homeassistant/` tamtego repozytorium.
-5. **Ekran główny** – które bloki są widoczne (zegar, pogoda, puls domu, „Teraz”, szkoła, pokoje, światła) i w jakiej kolejności; podgląd kolejności na telefonie. Na tablecie siatka układa się automatycznie.
-6. **Dock i menu** – do 3 skrótów w dolnym docku telefonu (obok stałych „Dom” i „Więcej”), osobna lista skrótów na pasku bocznym tabletu oraz **zawartość i kolejność menu „Więcej”**. Widoki wyłączonych modułów lub bez wymaganej integracji (np. Vulcan) są wyszarzone z podaniem powodu.
-7. **Zapis** – utworzenie lub aktualizacja dashboardu (adres `/aurora-…`) z widokami **Dom** i **Wygaszacz**. Można go potem w każdej chwili otworzyć ponownie w konfiguratorze i poprawić.
+## Aurora Studio i edytor kafelków (nowość w 4.0)
+- **Kafelki zamiast YAML-a** – ponad 30 gotowych kafelków w katalogu z kategoriami i wyszukiwarką: Baner, Zegar, Pogoda, Stan domu, Alarmy, Tekst, Pokój, Światła, Zasłony i bramy, Termostat, Odkurzacz, Powietrze, Energia, Domownicy, Encja, Przycisk, Suwak, Alarm (z klawiaturą kodu), Minutniki, Media, Kamera, Powiadomienia, Kalendarz, Lista zadań, Wskaźnik, Wykres, Szkoła, Paliwa, Aurora Guard.
+- **Swobodny układ** – przeciągasz kafelek nad innymi (zamiana miejsc albo najbliższe wolne miejsce), rozmiar zmieniasz z każdej krawędzi i rogu; zawartość skaluje się do rozmiaru kafelka. Osobny układ dla tabletu, komputera i telefonu, z **kopiowaniem układu** między nimi.
+- **Zakładki kafelka**: *Treść* (encje, własne nazwy i ikony z wyborem spośród 7000+ ikon MDI, kolejność przeciąganiem, zmiana typu, duplikowanie, kopiowanie na inne urządzenie), *Styl* (tło, ramka, cień, zaokrąglenie, rozmiar treści), *Akcje* (dotknięcie i przytrzymanie: przełącz, szczegóły, otwórz widok, wywołaj usługę), *Widoczność* (warunek stanu encji, wybrani użytkownicy).
+- **Własne widoki i pokoje z kafelków** – nowe widoki z ikoną w pasku bocznym oraz widok każdego pokoju, wypełniony na start jego kafelkami.
+- **Okna szczegółów** – dotknięcie kafelka otwiera okno Aurory: sterowanie zależne od typu encji, wykres 24 h, atrybuty; kafelek Media otwiera **odtwarzacz** z okładką, postępem, głośnością i wyborem źródła.
+- **Wygaszacz z kafelków** z animacją pogody w tle, **dock i pasek boczny** z kolejnością ikon ustawianą przeciąganiem, motyw jasny / ciemny / automatyczny i 7 akcentów kolorystycznych.
+- Edycja wyłącznie w Managerze (tylko administrator); zapis trafia do Home Assistant i wszystkie otwarte ekrany odświeżają się od razu.
 
-## Motywy
-Standardowy (18 zestawów kolorystycznych), Auto (świąteczny od 1 grudnia do 6 stycznia), Świąteczny, Matrix (deszcz znaków), Jarvis (HUD w stylu Iron Mana), Vice City (neonowy zachód słońca), Wiosna (płatki), Lato (słońce i świetliki), Jesień (liście), Zima (śnieg), Kosmos (gwiazdy), Zorza polarna i Głębia (bąbelki). Motyw wybrany w Managerze jest wartością domyślną – każdy użytkownik może zmienić swój w Ustawieniach dashboardu. Wygaszacz dopasowuje zegar i kafelki do motywu; efekty pogody są wspólne.
+## Kreator dashboardu
+1. **Start** – nazwa, **styl (Pulse / Studio)**, obszary Home Assistanta i motyw.
+2. **Pokoje** – nazwa, ikona, kolor, czujniki (temperatura, wilgotność, obecność, jasność) i urządzenia z własnymi etykietami.
+3. **Dom** – pogoda, powietrze, drzwi, gaz/dym, zalanie, alarm, kalendarze, światła, radio, baterie.
+4. **Moduły opcjonalne** – Radio, Program TV, Zadania, Formuła 1, Termostaty, Przepływ energii, Aurora Guard (każdy z opisem wymagań i informacją, czy Manager je wykrył).
+5. **Ekran główny**, 6. **Dock i menu**, 7. **Zapis** – dashboard `/aurora-…` z widokami **Dom** i **Wygaszacz**, który zawsze możesz otworzyć ponownie.
 
-## Urządzenia Aurora Guard (kreator)
-Zakładka **Urządzenia Guard** w nagłówku Managera pokazuje telefony i tablety dzieci pod kontrolą Aurora Guard (status, wersja aplikacji, bateria, blokada) i pozwala **dodać kolejne urządzenie jednym kreatorem**:
-1. **Urządzenie** – nazwa i identyfikator (np. „Ola” → `ola`; identyfikator wpiszesz też w aplikacji).
-2. **Powiadomienia i dashboardy** – które telefony rodziców mają dostawać prośby o czas, ostrzeżenia i raport tygodniowy oraz do których dashboardów Aurora Pulse dodać urządzenie; opcjonalnie tryb auto (blokada do wykonania zadań).
-3. **Podsumowanie i utworzenie** – kreator tworzy w Home Assistancie wszystko, czego potrzebuje urządzenie: pomocniki (blokady, limity, harmonogramy, liczniki, komunikaty), listy Local To-do, czujniki z webhooka (status, aplikacje, użycie, reguły, lokalizacja – plik `templates/aurora_guard_<id>.yaml`), automatyzacje (prośby o czas z przyciskami w powiadomieniu, ingerencja, brak kontaktu, harmonogram, strefa Szkoła, dzienny limit) oraz aktualizuje raport tygodniowy i zerowanie bonusu.
-4. **Dane do aplikacji** – adres HA, identyfikator telefonu i **identyfikator webhooka** (z przyciskami „Kopiuj”) oraz lista kroków na urządzeniu (instalacja APK, usługa dostępności, token).
-Urządzenia dodane kreatorem można z tej samej zakładki usunąć (razem z tym, co kreator utworzył). Kreator wymaga Home Assistant z integracją Local To-do i szablonami w katalogu `templates/` (`template: !include_dir_merge_list templates/`). Aplikację Android (APK) pobierzesz z wydań Aurora Guard: https://github.com/jaque66/aurora-guard/releases/latest.
-
-## Karty i kopie zapasowe
-- Dodatek zawiera samodzielną kartę `aurora-pulse-card.js` (bez danych domu). Przy zapisie Manager instaluje ją jako zasób Lovelace (`/local/aurora_manager/…`) lub aktualizuje. Jeśli karta jest już zainstalowana inną drogą (np. `/local/jarvis/…`), zostaje bez zmian.
-- **Kopie zapasowe** (przycisk w nagłówku): dashboardy Lovelace, zasoby kart i motywy zapisują się w `/config/aurora_backups` (automatycznie codziennie ok. 3:30; liczba kopii w opcji `manager_backup_keep`), z przywracaniem i wgrywaniem z pliku.
-- Dashboardy utworzone starszym kreatorem (2.x) są widoczne na liście i można je otworzyć w konfiguratorze.
+## Pozostałe możliwości
+- **Aurora Guard** – kreator urządzeń dzieci (blokady, limity, harmonogramy, prośby o czas z powiadomieniem, lokalizacja) dla aplikacji Android [Aurora Guard](https://github.com/jaque66/aurora-guard).
+- **Kopie zapasowe** dashboardów, zasobów kart i motywów w `/config/aurora_backups` (codziennie ok. 3:30), z przywracaniem.
+- **Przejmowanie** istniejących dashboardów Aurora i wersji z kreatora 2.x.
 
 ## Instalacja
 1. Home Assistant → Ustawienia → Dodatki → Sklep → ⋮ → **Repozytoria** → `https://github.com/jaque66/dashboard-aurora-manager`
 2. Zainstaluj **Aurora Manager**, uruchom i włącz „Pokaż w pasku bocznym”.
-3. W panelu kliknij **+ Nowy dashboard** i przejdź przez 7 kroków.
+3. Kliknij **+ Nowy dashboard**, wybierz styl **Studio** lub **Pulse** i przejdź przez kreator; układ kafelków ustawisz w zakładce **Układ**.
 
-## Wymagania i ograniczenia
-- Home Assistant OS/Supervised (dodatek korzysta z API Supervisora).
-- Niektóre widoki wymagają integracji: szkoła (Vulcan), Formuła 1 (F1 Sensor), Radio (ha-radio-pl), Program TV (ha-tv-guide), zadania (listy `todo`).
-- Układ tabletu jest generowany automatycznie (ukryte bloki znikają); nie ma ręcznego przestawiania bloków na siatce.
-- Dashboard jest responsywny: na urządzeniach ≥ 900 px szerokości działa układ tabletowy, na węższych – telefonowy.
+## Wymagania
+- Home Assistant OS / Supervised (dodatek korzysta z API Supervisora).
+- Niektóre kafelki i widoki wymagają integracji: szkoła (Vulcan), Formuła 1 (F1 Sensor), Radio (ha-radio-pl), Program TV (ha-tv-guide), zadania (listy `todo`).
+- Studio działa na tabletach, komputerach i telefonach (osobny układ telefonu z dockiem).
 
 
 ---
@@ -48,42 +44,39 @@ Urządzenia dodane kreatorem można z tej samej zakładki usunąć (razem z tym,
 # English
 
 ## What it is
-**Aurora Manager** is a Home Assistant OS add-on that lets you **build your own Aurora Pulse dashboard without writing YAML or hand-editing a layout**. You pick the rooms and entities, decide what goes on the home screen, in the bottom dock and in the “More” menu, choose a theme – and the Manager creates a ready dashboard in Home Assistant and takes care of installing the required cards.
+**Aurora Manager** is a Home Assistant OS add-on where you **build beautiful dashboards without writing YAML**. Pick rooms and entities, drag tiles around a grid, resize and configure them, and the live preview shows the result on tablet, desktop and phone straight away. The Manager creates the dashboard in Home Assistant and installs the required cards for you.
 
-**Aurora Pulse** is a modern dashboard for phones and tablets: a living sky that follows weather and time of day, the “Home pulse” ring (alarms and warnings), room tiles, lights, school data (Vulcan), a calendar with adding and deleting events (including recurring ones), weather, climate, air quality, media, radio, TV guide, kids’ tasks with device locking, Formula 1, a voice-assistant orb and a screensaver.
+Two styles to choose from:
+- **Aurora Studio** – light or dark cards with an accent colour, a sidebar, a banner with a “living house”, clock and weather, and a **home screen built from tiles** you arrange freely.
+- **Aurora Pulse** – the classic layout with the “Home pulse” ring, a living sky that follows the weather, a dock and themes (Matrix, Jarvis, Vice City, seasons…).
 
-## Configurator features (7 steps)
-1. **Start** – dashboard name, Home Assistant areas (rooms), **theme** and (for the Standard theme) colour scheme.
-2. **Rooms** – per room: name, icon, tile colour, sensors (temperature, humidity, presence/motion, illuminance) and **devices** (lights, sockets, media players, fans, covers) with custom labels. Rooms can be reordered, removed and added from more areas.
-3. **Home** – shared entities: weather and outdoor sensors, PM2.5 and air purifier, front door, gas/smoke, flood, alarm (optional), event calendars, **lights** for the home screen and “Turn off lights”, Radio players, batteries, Formula 1.
-4. **Optional modules** – the basic dashboard works without extra integrations. **Radio**, **TV guide**, **Tasks**, **Formula 1** and **Aurora Guard** are enabled only if you have what they need (each has a note in the wizard with its requirements and whether the Manager detected it): Radio – the “Radio RMF ON i ZET” integration (github.com/jaque66/ha-radio-pl, card built in); TV guide – the “TV guide” integration (github.com/dariuszpaluch/ha-tv-guide, card built in) and `www/jarvis/tv-guide-config.json`; Tasks – `todo.zadania_<child>` lists (Local To-do); Formula 1 – the F1 Sensor integration; **Aurora Guard – the Android app Aurora Guard on the child's phone** (github.com/jaque66/aurora-guard) plus the helpers, templates and todo lists from that repository's `homeassistant/` directory.
-5. **Home screen** – which blocks are visible (clock, weather, home pulse, “Now”, school, rooms, lights) and in what order, with a phone preview. On tablets the grid is arranged automatically.
-6. **Dock & menu** – up to 3 shortcuts in the phone dock (next to the fixed “Home” and “More”), a separate shortcut list for the tablet sidebar, and the **content and order of the “More” menu**. Views whose integration is missing (e.g. Vulcan, F1, Radio PL, TV Guide) are greyed out with the reason.
-7. **Save** – creates or updates the dashboard (URL `/aurora-…`) with the **Home** and **Screensaver** views. You can reopen it in the configurator at any time and adjust it.
+## Aurora Studio and the tile editor (new in 4.0)
+- **Tiles instead of YAML** – 30+ ready-made tiles in a catalogue with categories and search: Banner, Clock, Weather, House status, Alerts, Text, Room, Lights, Covers and gates, Thermostat, Vacuum, Air, Energy, People, Entity, Button, Slider, Alarm (with code keypad), Timers, Media, Camera, Notifications, Calendar, To-do list, Gauge, Graph, School, Fuel, Aurora Guard.
+- **Free layout** – drag a tile over others (swap places or nearest free spot), resize from every edge and corner; content scales with the tile. Separate layouts for tablet, desktop and phone, with **layout copy** between them.
+- **Tile tabs**: *Content* (entities, custom names and icons from 7000+ MDI icons, drag-to-reorder, change type, duplicate, copy to another device), *Style* (background, border, shadow, corner radius, content size), *Actions* (tap and hold: toggle, more-info, open a view, call a service), *Visibility* (entity state condition, selected users).
+- **Custom views and rooms from tiles** – new views with an icon in the sidebar and a view for every room, pre-filled with its tiles.
+- **Detail popups** – tapping a tile opens Aurora’s own popup: controls by entity type, a 24 h graph, attributes; the Media tile opens a **player** with artwork, progress, volume and source picker.
+- **Screensaver built from tiles** with an animated weather background, **dock and sidebar** with drag-to-reorder icons, light / dark / automatic theme and 7 accent colours.
+- Editing happens only in the Manager (admins only); the layout is stored in Home Assistant and every open screen updates immediately.
 
-## Themes
-Standard (18 colour schemes), Auto (Christmas from 1 Dec to 6 Jan), Christmas, Matrix (digital rain), Jarvis (Iron-Man-style HUD), Vice City (neon sunset), Spring (petals), Summer (sun and fireflies), Autumn (leaves), Winter (snow), Space (stars), Northern lights and Deep sea (bubbles). The theme chosen in the Manager is the default – every user can change theirs in the dashboard Settings. The screensaver adapts its clock and tiles to the theme; weather effects are shared.
+## Dashboard wizard
+1. **Start** – name, **style (Pulse / Studio)**, Home Assistant areas and theme.
+2. **Rooms** – name, icon, colour, sensors (temperature, humidity, presence, illuminance) and devices with custom labels.
+3. **Home** – weather, air, door, gas/smoke, flood, alarm, calendars, lights, radio, batteries.
+4. **Optional modules** – Radio, TV guide, Tasks, Formula 1, Thermostats, Energy flow, Aurora Guard (each with its requirements and whether the Manager detected them).
+5. **Home screen**, 6. **Dock & menu**, 7. **Save** – a `/aurora-…` dashboard with the **Home** and **Screensaver** views that you can reopen any time.
 
-## Aurora Guard devices (wizard)
-The **Guard devices** tab in the Manager header lists the children's phones and tablets under Aurora Guard (status, app version, battery, lock) and lets you **add another device with one wizard**:
-1. **Device** – a name and an identifier (e.g. “Ola” → `ola`; you also enter the identifier in the app).
-2. **Notifications and dashboards** – which parents' phones receive time requests, warnings and the weekly report, and which Aurora Pulse dashboards the device is added to; optionally auto mode (lock until the tasks are done).
-3. **Summary and creation** – the wizard creates everything the device needs in Home Assistant: helpers (locks, limits, schedules, counters, messages), Local To-do lists, webhook sensors (status, apps, usage, rules, location – the file `templates/aurora_guard_<id>.yaml`), automations (time requests with notification buttons, tampering, no contact, schedule, School zone, daily limit) and updates the weekly report and the bonus reset.
-4. **App data** – the HA address, the phone identifier and the **webhook id** (with “Copy” buttons) plus a checklist for the device (install the APK, accessibility service, token).
-Devices added by the wizard can be removed from the same tab (together with everything the wizard created). The wizard needs Home Assistant with the Local To-do integration and templates in the `templates/` directory (`template: !include_dir_merge_list templates/`). The Android APK is in the Aurora Guard releases: https://github.com/jaque66/aurora-guard/releases/latest.
-
-## Cards & backups
-- The add-on bundles the self-contained `aurora-pulse-card.js` card (no home data). On save the Manager installs it as a Lovelace resource (`/local/aurora_manager/…`) or updates them. If the card is already installed another way (e.g. `/local/jarvis/…`), it is left untouched.
-- **Backups** (header link): Lovelace dashboards, card resources and themes are stored in `/config/aurora_backups` (automatically daily at about 03:30; number of copies set by the `manager_backup_keep` option), with restore and upload-from-file.
-- Dashboards created by the older wizard (2.x) show up in the list and can be opened in the configurator.
+## More
+- **Aurora Guard** – a wizard for children’s devices (locks, limits, schedules, time requests with notifications, location) for the Android app [Aurora Guard](https://github.com/jaque66/aurora-guard).
+- **Backups** of dashboards, card resources and themes in `/config/aurora_backups` (daily at about 03:30), with restore.
+- **Adopting** existing Aurora dashboards and those from the 2.x wizard.
 
 ## Installation
 1. Home Assistant → Settings → Add-ons → Store → ⋮ → **Repositories** → `https://github.com/jaque66/dashboard-aurora-manager`
 2. Install **Aurora Manager**, start it and enable “Show in sidebar”.
-3. In the panel click **+ New dashboard** and go through the 7 steps.
+3. Click **+ New dashboard**, choose the **Studio** or **Pulse** style and go through the wizard; lay out the tiles in the **Layout** tab.
 
-## Requirements & limitations
+## Requirements
 - Home Assistant OS / Supervised (the add-on uses the Supervisor API).
-- Some views need integrations: school (Vulcan), Formula 1 (F1 Sensor), Radio (ha-radio-pl), TV guide (ha-tv-guide), tasks (`todo` lists).
-- The tablet layout is generated automatically (hidden blocks disappear); there is no manual block placement on the grid.
-- The dashboard is responsive: devices ≥ 900 px wide use the tablet layout, narrower ones the phone layout.
+- Some tiles and views need integrations: school (Vulcan), Formula 1 (F1 Sensor), Radio (ha-radio-pl), TV guide (ha-tv-guide), tasks (`todo` lists).
+- Studio works on tablets, desktops and phones (a separate phone layout with a dock).
