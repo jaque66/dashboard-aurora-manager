@@ -65,7 +65,7 @@ async function startEdit(id) { try { D = await api('api/dashboards/' + encodeURI
 
 function render() {
   const idx = STEPS.findIndex((s) => s[0] === STEP), app = $('#app');
-  app.innerHTML = `<h1>${D.id ? 'Konfiguracja: ' + esc(D.name) : 'Nowy dashboard Aurora Pulse'}</h1><div class="steps">${STEPS.map((s, i) => `<button class="${s[0] === STEP ? 'on' : i < idx ? 'ok' : ''}" data-step="${s[0]}">${s[1]}</button>`).join('')}</div><div id="step"></div>
+  app.innerHTML = `<h1>${D.id ? 'Konfiguracja: ' + esc(D.name) : 'Nowy dashboard Aurora ' + (D.ui && D.ui.style === 'studio' ? 'Studio' : 'Pulse')}</h1><div class="steps">${STEPS.map((s, i) => `<button class="${s[0] === STEP ? 'on' : i < idx ? 'ok' : ''}" data-step="${s[0]}">${s[1]}</button>`).join('')}</div><div id="step"></div>
     <div class="foot"><button class="g" id="prev" ${idx === 0 ? 'disabled' : ''}>← Wstecz</button>${STEP === 'save' ? '<button id="save">' + (D.id ? 'Zapisz zmiany' : 'Utwórz dashboard') + '</button>' : '<button id="next">Dalej →</button>'}</div>`;
   $$('[data-step]').forEach((b) => b.onclick = () => go(b.dataset.step));
   $('#prev').onclick = () => idx > 0 && go(STEPS[idx - 1][0]);
@@ -87,17 +87,20 @@ async function go(s) {
 
 /* 1. Start */
 function stepStart(el) {
-  const sch = (D.theme === 'auto' || D.theme === 'off');
+  D.ui = Object.assign(UI0(), D.ui || {}); const sto = D.ui.style === 'studio';
+  const sch = (D.theme === 'auto' || D.theme === 'off') && !sto;
   el.innerHTML = `<div class="card"><label class="f">Nazwa dashboardu</label><input type="text" id="nm" value="${esc(D.name)}" placeholder="np. Dom" maxlength="40">${D.id ? '' : `<label class="f">Adres (opcjonalnie)</label><input type="text" id="pth" value="${esc(D.path)}" placeholder="aurora-dom">`}</div>
+    <h2>Styl dashboardu</h2><div class="card"><div class="th sty">${[['', 'Aurora Pulse', 'pierścień Puls domu, dock, ciemne szkło', '#0b1530,#2a5fd6,#7a3fd0'], ['studio', 'Aurora Studio', 'jasne lub ciemne karty, boczny pasek, edytor kafelków', '#eef2f7,#9cc3ea,#0f2747']].map((x) => `<button data-sty="${x[0]}" class="${(D.ui.style || '') === x[0] ? 'on' : ''}"><i style="background:${grad(x[3])}"></i><span><b>${x[1]}</b><small style="display:block;opacity:.7;font-size:11.5px;margin-top:2px">${x[2]}</small></span></button>`).join('')}</div><div class="sub" style="margin-top:8px">Styl możesz później zmienić w kroku „Ekran główny”.</div></div>
     ${D.cfg && D.id ? '' : `<h2>Obszary Home Assistanta</h2><div class="card"><div class="sub">Zaznacz pomieszczenia, które mają być w dashboardzie. Encje dobiorę automatycznie – w kolejnym kroku możesz je poprawić.</div>
       ${CAT.areas.map((a) => `<label class="c"><input type="checkbox" data-area="${esc(a.id)}" ${D.areas.includes(a.id) ? 'checked' : ''}>${esc(a.name)}<small>${a.entities.length} encji${a.outdoor ? ' · na zewnątrz: posłuży jako czujnik zewnętrzny (nie powstanie pokój)' : ''}</small></label>`).join('') || '<div class="warn">Brak obszarów z encjami – przypisz urządzenia do obszarów w Home Assistant.</div>'}</div>`}
-    <h2>Motyw</h2><div class="card"><div class="th">${INFO.themes.map((t) => `<button data-theme="${t}" class="${D.theme === t ? 'on' : ''}"><i style="background:${grad((THEMES[t] || ['', '#555,#999'])[1])}"></i><span>${esc((THEMES[t] || [t])[0])}</span></button>`).join('')}</div></div>
+    ${sto ? '<h2>Motyw</h2><div class="card"><div class="sub">Aurora Studio ma własny motyw jasny / ciemny / automatyczny (po zachodzie słońca ciemny) i kolory akcentu – ustawisz je w Ustawieniach na dashboardzie.</div></div>' : `<h2>Motyw</h2><div class="card"><div class="th">${INFO.themes.map((t) => `<button data-theme="${t}" class="${D.theme === t ? 'on' : ''}"><i style="background:${grad((THEMES[t] || ['', '#555,#999'])[1])}"></i><span>${esc((THEMES[t] || [t])[0])}</span></button>`).join('')}</div></div>`}
     ${sch ? `<h2>Kolorystyka</h2><div class="card"><div class="sub" style="margin-bottom:8px">Działa tylko z motywem Standardowym / Auto – pozostałe motywy mają własne kolory.</div><div class="sch">${SCHEMES.map((s) => `<button data-scheme="${s[0]}" class="${D.scheme === s[0] ? 'on' : ''}"><i style="background:${grad(s[2])}"></i><span>${esc(s[1])}</span></button>`).join('')}</div></div>` : ''}
     <div class="sub">Motyw i kolorystykę każdy użytkownik może później zmienić w Ustawieniach dashboardu na swoim urządzeniu; tu wybierasz domyślne.</div>`;
   $('#nm').oninput = (e) => { D.name = e.target.value; }; const pt = $('#pth'); if (pt) pt.oninput = (e) => { D.path = e.target.value.trim(); };
   $$('[data-area]', el).forEach((c) => c.onchange = () => { D.areas = $$('[data-area]', el).filter((x) => x.checked).map((x) => x.dataset.area); D.cfg = null; });
   $$('[data-theme]', el).forEach((b) => b.onclick = () => { D.theme = b.dataset.theme; if (!['auto', 'off'].includes(D.theme)) D.scheme = ''; stepStart(el); });
   $$('[data-scheme]', el).forEach((b) => b.onclick = () => { D.scheme = b.dataset.scheme; stepStart(el); });
+  $$('[data-sty]', el).forEach((b) => b.onclick = () => { D.ui.style = b.dataset.sty; render(); });
 }
 
 /* 2. Pokoje */
