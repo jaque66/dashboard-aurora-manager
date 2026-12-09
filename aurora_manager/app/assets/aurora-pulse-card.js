@@ -1197,6 +1197,16 @@ ha-icon { --mdc-icon-size: 22px; }
 .vh .ic { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: var(--a); background: color-mix(in srgb, var(--a) 18%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--a) 40%, transparent); }
 .vb { flex: 1; overflow-y: auto; padding: 4px 18px 130px; scrollbar-width: none; overscroll-behavior: contain; }
 .vc { padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden; }
+.au-q { display: flex; align-items: center; gap: 10px; padding: 0 14px; margin-bottom: 10px; border-radius: 16px; background: color-mix(in srgb, currentColor 7%, transparent); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); } .au-q ha-icon { opacity: .6; flex: none; }
+.au-q input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; padding: 13px 0; } .au-q input::placeholder { color: inherit; opacity: .5; }
+.au-f { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .au-f button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.au-f button em { font-style: normal; font-size: 11px; opacity: .65; } .au-f button.on { background: var(--a); border-color: var(--a); color: #fff; } .au-f button.on em { opacity: .9; }
+.au-g h4 { display: flex; align-items: center; gap: 8px; } .au-g h4 em { font-style: normal; opacity: .7; letter-spacing: 0; }
+.au-r { cursor: default; } .au-r .au-t { flex: 1; min-width: 0; } .au-r .au-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .au-r:not(.on) > ha-icon { opacity: .45; } .au-r.bad { opacity: .55; }
+.au-run { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; --mdc-icon-size: 16px; }
+.au-run ha-icon { color: inherit !important; } .au-run.arm { background: #f0a04b; border-color: #f0a04b; color: #fff; } .au-run:disabled, .au-sw:disabled { opacity: .35; }
+.au-sw { flex: none; border: 0; background: transparent; padding: 4px 0 4px 4px; cursor: pointer; display: flex; } .au-sw .sw { margin-left: 0 !important; }
+@media (max-width: 520px) { .au-run span { display: none; } .au-run { padding: 7px; } }
 .vc h4 { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; font-weight: 600; }
 .big { display: flex; align-items: center; gap: 16px; }
 .big ha-icon { --mdc-icon-size: 64px; color: var(--a); filter: drop-shadow(0 0 16px var(--a)); animation: bob 5s ease-in-out infinite; }
@@ -2052,7 +2062,7 @@ const pulseThemeId = (cfg) => { let t = ''; try { t = localStorage.getItem(pulse
 const PULSE_VIEWS = {
   pogoda: ['Pogoda', 'mdi:weather-partly-cloudy'], kalendarz: ['Kalendarz', 'mdi:calendar-month-outline'], szkola: ['Szkoła', 'mdi:school-outline'], klimat: ['Klimat', 'mdi:thermometer'],
   powietrze: ['Powietrze', 'mdi:leaf'], baterie: ['Baterie', 'mdi:battery-heart-variant'], multimedia: ['Multimedia', 'mdi:play-box-outline'], radio: ['Radio', 'mdi:radio'], tv: ['Program TV', 'mdi:television-guide'],
-  historia: ['Historia dnia', 'mdi:text-box-search-outline'], serwer: ['Serwer', 'mdi:server'], f1: ['Formuła 1', 'mdi:flag-checkered'], asystent: ['Asystent', 'mdi:creation'],
+  historia: ['Historia dnia', 'mdi:text-box-search-outline'], serwer: ['Serwer', 'mdi:server'], f1: ['Formuła 1', 'mdi:flag-checkered'], asystent: ['Asystent', 'mdi:creation'], automatyzacje: ['Automatyzacje', 'mdi:robot-outline'],
   ogrzewanie: ['Ogrzewanie', 'mdi:thermostat'], bramy: ['Zasłony i bramy', 'mdi:gate'], odkurzacz: ['Odkurzacz', 'mdi:robot-vacuum'], energia: ['Energia', 'mdi:lightning-bolt-circle'], ustawienia: ['Ustawienia', 'mdi:cog-outline'], zadania: ['Zadania', 'mdi:format-list-checks'], guard: ['Aurora Guard', 'mdi:shield-lock-outline'], skform: ['Szkoła · formularz', 'mdi:email-edit-outline'], pokoj: ['Pokój', 'mdi:sofa-outline']
 };
 
@@ -2932,7 +2942,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._pEnOn()) L.push(['mdi:lightning-bolt-circle', 'Energia', 'energia']);
     if (this._pVacs().length) L.push(['mdi:robot-vacuum', 'Odkurzacz', 'odkurzacz', this._pVacs().some((e) => ['cleaning', 'returning'].includes(this._s(e)))]);
     if (this._pCovers().length) L.push(['mdi:gate', 'Zasłony i bramy', 'bramy', this._pCovers().some((c) => /^(open|opening|closing)$/.test(this._hass.states[c.e].state) && c.k !== 'curtain')]);
-    L.push(['mdi:text-box-search-outline', 'Historia', 'historia', !!NW.dziennik], ['mdi:server', 'Serwer', 'serwer']);
+    L.push(['mdi:text-box-search-outline', 'Historia', 'historia', !!NW.dziennik], ['mdi:robot-outline', 'Automatyzacje', 'automatyzacje'], ['mdi:server', 'Serwer', 'serwer']);
     if (PC.f1 && PC.f1.on) L.push(['mdi:flag-checkered', 'Formuła 1', 'f1', !!NW.f1]);
     L.push(['mdi:creation', 'Asystent', 'asystent'], ['mdi:cog-outline', 'Ustawienia', 'ustawienia'], ['mdi:home-assistant', 'Menu HA', 'hamenu']);
     { const nv = this._pNav(), dk = this._pDockIds(), IN = this._tb ? (nv.tdock ? dk.concat(['asystent', 'kalendarz', 'ustawienia']) : ['szkola', 'pogoda', 'kalendarz', 'klimat', 'powietrze', 'multimedia', 'radio', 'asystent', 'ustawienia', 'historia']) : dk;
@@ -3079,6 +3089,10 @@ class AuroraPulseCard extends AuroraBase {
       return;
     }
     if (k === 'radio') { if (!this._radioEl || !vb.contains(this._radioEl)) { vb.innerHTML = '<div id="radiohost"></div>'; const el = document.createElement('radio-pl-card'); try { el.setConfig(Object.assign({title: ''}, (PC.radioPlayers || []).length ? {players: PC.radioPlayers} : {})); } catch (e) { vb.innerHTML = '<div class="empty">Integracja radio_pl nie jest dostępna</div>'; return; } this._radioEl = el; vb.firstChild.appendChild(el); } this._radioEl.hass = this._hass; return; }
+    if (k === 'automatyzacje') {
+      if (!vb.querySelector('#aul')) { vb.innerHTML = `<div class="au-q"><ha-icon icon="mdi:magnify"></ha-icon><input id="auq" type="search" placeholder="Szukaj automatyzacji…" autocomplete="off" value="${esc(this._auQ || '')}"></div><div id="aul"></div>`; this._pg.aul = null;
+        const q = vb.querySelector('#auq'); q.addEventListener('input', () => { this._auQ = q.value; this._pAuList(); }); q.addEventListener('keydown', (e) => e.stopPropagation()); }
+      this._pAuList(); return; }
     if (k === 'skform') { if (!vb.querySelector('#skf')) { vb.innerHTML = '<div id="skf"></div>'; this._pSkFR(); } return; }
     let h = '';
     try { h = this['_vw_' + k](this._vw.a); } catch (e) { h = '<div class="empty">Nie udało się wczytać widoku: ' + esc(e.message || e) + '</div>'; }
@@ -3306,6 +3320,24 @@ class AuroraPulseCard extends AuroraBase {
         + `<button class="row" data-a="skmsgs"><ha-icon icon="mdi:email-sync-outline"></ha-icon><div><b>${mm && mm.busy ? 'Odświeżam…' : 'Odśwież wiadomości'}</b><small>pobierz skrzynkę z dziennika</small></div></button>`;
     }
     return `<div class="stu" style="margin:0 0 10px"><span class="av" style="background:${AVC[si % 4]}">${esc(String(q.nm).charAt(0))}</span>${esc(q.nm)}</div>` + (S.length > 1 ? sel : '') + tabs + body;
+  }
+  _pAuAgo(t) { if (!t) return 'nigdy nie uruchomiona'; const d = new Date(t), s0 = (Date.now() - d.getTime()) / 1000; if (isNaN(s0)) return ''; if (s0 < 60) return 'przed chwilą'; if (s0 < 3600) return Math.floor(s0 / 60) + ' min temu'; if (s0 < 86400) return Math.floor(s0 / 3600) + ' godz. temu';
+    const dd = Math.floor(s0 / 86400); return dd === 1 ? 'wczoraj, ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : dd < 7 ? dd + ' dni temu' : d.toLocaleDateString('pl-PL', {day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'}); }
+  _pAuList() {   /* widok Automatyzacje: lista z filtrem, szukaniem, grupami po obszarach, uruchamianiem i wlaczaniem */
+    const vb = this.shadowRoot.getElementById('vb'), box = vb && vb.querySelector('#aul'); if (!box || !this._hass) return;
+    const H = this._hass, st = H.states, ER = H.entities || {}, DV = H.devices || {}, AR = H.areas || {}, f = this._auF || 'all', q = (this._auQ || '').trim().toLowerCase();
+    const all = Object.keys(st).filter((e) => e.startsWith('automation.')).map((e) => { const o = st[e], r = ER[e] || {}, aid = r.area_id || (r.device_id && DV[r.device_id] ? DV[r.device_id].area_id : null);
+      return {e, n: String(o.attributes.friendly_name || e), on: o.state === 'on', bad: o.state === 'unavailable', lt: o.attributes.last_triggered, cur: o.attributes.current || 0, a: aid && AR[aid] ? AR[aid].name : ''}; });
+    const nOn = all.filter((x) => x.on).length, L = all.filter((x) => (f === 'all' || (f === 'on' ? x.on : !x.on)) && (!q || x.n.toLowerCase().indexOf(q) >= 0 || x.e.indexOf(q) >= 0 || x.a.toLowerCase().indexOf(q) >= 0));
+    const G = {}; L.forEach((x) => { (G[x.a] = G[x.a] || []).push(x); }); const keys = Object.keys(G).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b, 'pl'));
+    const arm = this._auArm && Date.now() - this._auArm.t < 3500 ? this._auArm.e : '';
+    const row = (x) => `<div class="row au-r${x.on ? ' on' : ''}${x.bad ? ' bad' : ''}"><ha-icon icon="${x.bad ? 'mdi:robot-off-outline' : x.cur ? 'mdi:robot-excited-outline' : x.on ? 'mdi:robot-outline' : 'mdi:robot-off-outline'}"></ha-icon><div class="au-t"><b>${esc(x.n)}</b><small>${x.bad ? 'niedostępna' : (x.cur ? 'działa teraz · ' : '') + esc(this._pAuAgo(x.lt))}</small></div>
+      <button class="au-run${arm === x.e ? ' arm' : ''}" data-a="aurun" data-e="${esc(x.e)}" aria-label="Uruchom teraz"${x.bad ? ' disabled' : ''}><ha-icon icon="mdi:play"></ha-icon><span>${arm === x.e ? 'Na pewno?' : 'Uruchom'}</span></button>
+      <button class="au-sw" data-a="autog" data-e="${esc(x.e)}" aria-label="${x.on ? 'Wyłącz' : 'Włącz'}"${x.bad ? ' disabled' : ''}><span class="sw"></span></button></div>`;
+    const h = `<div class="au-f">${[['all', 'Wszystkie', all.length], ['on', 'Włączone', nOn], ['off', 'Wyłączone', all.length - nOn]].map((c) => `<button class="${f === c[0] ? 'on' : ''}" data-a="auf" data-v="${c[0]}">${c[1]}<em>${c[2]}</em></button>`).join('')}</div>`
+      + (keys.length ? keys.map((k) => `<div class="vc gl au-g"><h4>${esc(k || (keys.length > 1 ? 'Bez obszaru' : 'Automatyzacje'))}<em>${G[k].length}</em></h4>${G[k].sort((a, b) => a.n.localeCompare(b.n, 'pl')).map(row).join('')}</div>`).join('')
+        : `<div class="vc gl"><div class="empty">${all.length ? 'Brak automatyzacji pasujących do wyszukiwania' : 'Brak automatyzacji'}</div></div>`);
+    if (this._pg.aul !== h) { this._pg.aul = h; box.innerHTML = h; }
   }
   _vw_baterie() {
     const nm = (e) => String((this._hass.states[e] || {attributes: {}}).attributes.friendly_name || e).replace(/\s*(bateria|battery|poziom baterii)\s*$/i, ''), low = PC.batLow || 30, crit = PC.batCrit || 10;
@@ -3749,7 +3781,7 @@ class AuroraPulseCard extends AuroraBase {
     if (m === 'status') { this._pSheet('status'); return; }
     if (m === 'hamenu') { this._pOv(null); this.dispatchEvent(new CustomEvent('hass-toggle-menu', {bubbles: true, composed: true})); return; }
     const r = /^pokoj-(.+)$/.exec(m); if (r) { this._pOpen('pokoj', r[1]); return; }
-    const map = {odkurzacz: 'odkurzacz', vacuum: 'odkurzacz', bramy: 'bramy', zaslony: 'bramy', ogrzewanie: 'ogrzewanie', termostaty: 'ogrzewanie', energia: 'energia', energy: 'energia', szkola: 'szkola', 'szkola-wiadomosci': 'szkola', pogoda: 'pogoda', kalendarz: 'kalendarz', klimat: 'klimat', 'stan-domu': 'klimat', powietrze: 'powietrze', baterie: 'baterie', multimedia: 'multimedia', radio: 'radio', tv: 'tv', tv: 'tv', zadania: 'zadania', guard: 'guard', dziennik: 'historia', historia: 'historia', serwer: 'serwer', f1: 'f1', f1live: 'f1', asystent: 'asystent', ustawienia: 'ustawienia', zdrowie: 'baterie'};
+    const map = {odkurzacz: 'odkurzacz', vacuum: 'odkurzacz', bramy: 'bramy', zaslony: 'bramy', ogrzewanie: 'ogrzewanie', termostaty: 'ogrzewanie', energia: 'energia', energy: 'energia', szkola: 'szkola', 'szkola-wiadomosci': 'szkola', pogoda: 'pogoda', kalendarz: 'kalendarz', klimat: 'klimat', 'stan-domu': 'klimat', powietrze: 'powietrze', baterie: 'baterie', multimedia: 'multimedia', radio: 'radio', tv: 'tv', tv: 'tv', zadania: 'zadania', guard: 'guard', dziennik: 'historia', historia: 'historia', serwer: 'serwer', f1: 'f1', f1live: 'f1', asystent: 'asystent', ustawienia: 'ustawienia', zdrowie: 'baterie', automatyzacje: 'automatyzacje', automations: 'automatyzacje'};
     if (map[m]) { this._pOpen(map[m]); return; }
     this._pToast('Ten widok nie jest dostępny w Aurora Pulse');
   }
@@ -3811,6 +3843,10 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'aut') { e.stopPropagation(); const on = this._s(b.dataset.e) === 'on'; this._call('automation', on ? 'turn_off' : 'turn_on', {entity_id: b.dataset.e}); this._pToast(on ? 'Automatyczne gaszenie wyłączone' : 'Automatyczne gaszenie włączone'); return; }
     if (a === 'alarmoff') { this._call('script', 'jarvis_reset_alarmow', {}); return; }
     if (a === 'lightsoff') { const on = (PC.lightsOff || []).filter((x) => this._s(x) === 'on'); if (on.length) { this._call('homeassistant', 'turn_off', {entity_id: on}); this._pToast('Gaszę światła (' + on.length + ')'); } else this._pToast('Wszystko już zgaszone'); return; }
+    if (a === 'auf') { this._auF = b.dataset.v; this._pAuList(); return; }
+    if (a === 'autog') { const e = b.dataset.e, on = this._s(e) === 'on'; this._call('automation', on ? 'turn_off' : 'turn_on', {entity_id: e}); this._pToast((on ? 'Wyłączono: ' : 'Włączono: ') + ((this._hass.states[e] || {attributes: {}}).attributes.friendly_name || e)); return; }
+    if (a === 'aurun') { const e = b.dataset.e; if (!this._auArm || this._auArm.e !== e || Date.now() - this._auArm.t > 3500) { this._auArm = {e, t: Date.now()}; this._pAuList(); clearTimeout(this._auArmT); this._auArmT = setTimeout(() => { this._auArm = null; this._pAuList(); }, 3600); return; }
+      this._auArm = null; clearTimeout(this._auArmT); this._call('automation', 'trigger', {entity_id: e, skip_condition: true}); this._pToast('Uruchomiono: ' + ((this._hass.states[e] || {attributes: {}}).attributes.friendly_name || e)); this._pAuList(); return; }
     if (a === 'purifier') { const on = this._s(PC.purifier) === 'on'; this._call('fan', on ? 'turn_off' : 'turn_on', {entity_id: PC.purifier}); this._pToast(on ? 'Oczyszczacz wyłączony' : 'Oczyszczacz włączony'); return; }
     if (a === 'pmode') { this._call('fan', 'set_preset_mode', {entity_id: PC.purifier, preset_mode: b.dataset.m}); return; }
     if (a === 'mute') { const mu = this._mute(), on = this._s(mu) === 'on'; this._call('switch', on ? 'turn_off' : 'turn_on', {entity_id: mu}); this._pToast(on ? 'Asystent słucha' : 'Asystent wyciszony'); return; }
