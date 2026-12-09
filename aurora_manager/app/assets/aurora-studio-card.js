@@ -3221,6 +3221,7 @@ class AuroraPulseCard extends AuroraBase {
     ph.pos.air = {x: 0, y, w: 4, h: 4}; ph.pos.guard = {x: 0, y: y + 4, w: 4, h: 5};
     return {tiles: T, tablet: tab, desktop: JSON.parse(JSON.stringify(tab)), phone: ph};
   }
+  _pArea(e) { try { const H = this._hass, r = (H.entities || {})[e] || {}, aid = r.area_id || (r.device_id && H.devices && H.devices[r.device_id] ? H.devices[r.device_id].area_id : null); return aid && H.areas && H.areas[aid] ? H.areas[aid].name : ''; } catch (x) { return ''; } }   /* obszar encji z rejestru HA */
   _pStoGuards() { return (PC.guard || []).map((g) => ({id: g.id, name: g.name})); }
   _pStoPm(e) { const pm = this._n(e), PL = PC.pmLv || [10, 25, 35, 50]; return pm === null ? ['Brak danych', '#b9b5cf', pm] : pm <= PL[0] ? ['Świetne', '#3fe0a5', pm] : pm <= PL[1] ? ['Dobre', '#7be495', pm] : pm <= PL[2] ? ['Umiarkowane', '#ffc24b', pm] : pm <= PL[3] ? ['Słabe', '#ff9a5c', pm] : ['Złe', '#ff5d73', pm]; }
   _pStoTName(t) { return ({banner: 'Baner', house: 'Stan domu', alerts: 'Alarmy', clock: 'Zegar', weather: 'Pogoda', lights: 'Światła', room: 'Pokój', vac: 'Odkurzacz', air: 'Powietrze', guard: 'Aurora Guard', cal: 'Kalendarz', notes: 'Powiadomienia', school: 'Szkoła', fuel: 'Paliwa', energy: 'Energia', covers: 'Zasłony i bramy', thermo: 'Termostat', media: 'Media', camera: 'Kamera', entity: 'Encja'})[t] || t; }
@@ -3261,7 +3262,7 @@ class AuroraPulseCard extends AuroraBase {
     if (t === 'weather') return `<div class="so-k st-dk st-wx">${this._pStoWx(p, X, o, false)}</div>`;
     if (t === 'lights') {
       const LP = o.LP || this._pLP || [], ents = Array.isArray(p.e) && p.e.length ? p.e : LP.map((x) => x[0]), on = ents.filter((e) => this._s(e) === 'on');
-      const it = ents.filter((e) => st[e]).map((e) => { const lx = LP.find((x) => x[0] === e), a = st[e].attributes || {}, isOn = this._s(e) === 'on', bp = this._pBp(e); return `<button class="so-sw${isOn ? ' on' : ''}" data-a="tg" data-e="${esc(e)}"><ha-icon icon="${(lx && lx[2]) || a.icon || (/^switch\./.test(e) ? 'mdi:power-socket-eu' : 'mdi:lightbulb-outline')}"></ha-icon><span><b>${esc((p.nm && p.nm[e]) || (lx && lx[1]) || a.friendly_name || e)}</b><small>${bp ? bp + ' · ' : ''}${esc((lx && lx[3]) || '')}</small></span><i class="so-tg"></i></button>`; }).join('');
+      const it = ents.filter((e) => st[e]).map((e) => { const lx = LP.find((x) => x[0] === e), a = st[e].attributes || {}, isOn = this._s(e) === 'on', bp = this._pBp(e); return `<button class="so-sw${isOn ? ' on' : ''}" data-a="tg" data-e="${esc(e)}"><ha-icon icon="${(lx && lx[2]) || a.icon || (/^switch\./.test(e) ? 'mdi:power-socket-eu' : 'mdi:lightbulb-outline')}"></ha-icon><span><b>${esc((p.nm && p.nm[e]) || (lx && lx[1]) || a.friendly_name || e)}</b><small>${bp ? bp + ' · ' : ''}${esc((lx && lx[3]) || this._pArea(e))}</small></span><i class="so-tg"></i></button>`; }).join('');
       return `<div class="so-k so-lt st-lt">${nm('Światła', `<span class="so-cnt">${on.length} / ${ents.length}</span>${p.off !== false && on.length ? `<button class="so-off" data-a="stoloff" data-e="${esc(on.join(','))}"><ha-icon icon="mdi:lightbulb-off-outline"></ha-icon>Zgaś</button>` : ''}`)}<div class="so-lg">${it || '<div class="so-em">Wybierz światła w Managerze</div>'}</div></div>`;
     }
     if (t === 'banner') return P.mkBan(p);
