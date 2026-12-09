@@ -1,20 +1,14 @@
 # Changelog
 
-## 4.0.3 – 2026-12-09
-
-**PL**
-- Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
-
-**EN**
-- TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
-
 ## 4.0.2 – 2026-12-09
 
 **PL**
 - Studio na telefonie: Program TV wypełnia całą wysokość aż do docka (wcześniej pod listą zostawał pusty pas – miejsce na dock było liczone podwójnie).
+- Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
 - Studio on phones: the TV guide fills the full height down to the dock (an empty strip was left below the list – the dock space was counted twice).
+- TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
 
