@@ -1,5 +1,5 @@
 name: Aurora Manager
-version: "4.0.2"
+version: "4.0.3"
 slug: aurora_manager
 description: Aurora Manager - dashboardy Home Assistant bez YAML-a. Aurora Studio i Aurora Pulse, edytor kafelków z podglądem na żywo (tablet, komputer, telefon), katalog 30+ kafelków, własne widoki, wygaszacz, kopie zapasowe.
 url: https://github.com/jaque66/dashboard-aurora-manager

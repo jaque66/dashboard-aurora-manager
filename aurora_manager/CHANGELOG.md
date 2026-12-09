@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.3 – 2026-12-09
+
+**PL**
+- Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
+
+**EN**
+- TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
+
 ## 4.0.2 – 2026-12-09
 
 **PL**
