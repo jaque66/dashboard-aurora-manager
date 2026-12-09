@@ -1966,6 +1966,11 @@ ${MD_VARS_CSS}
 #root.sto .st-f .h-nw { left: -5px !important; top: -5px; cursor: nwse-resize; } #root.sto .st-f .h-se { left: auto !important; right: -5px !important; top: auto; bottom: -5px !important; cursor: nwse-resize; }
 #root.sto .st-f .h-ne { left: auto !important; right: -5px !important; top: -5px; cursor: nesw-resize; } #root.sto .st-f .h-sw { left: -5px !important; top: auto; bottom: -5px !important; cursor: nesw-resize; }
 #root.sto .st-g.ed .st { overflow: visible; } #root.sto .st.sel { z-index: 6; }
+#root.sto .st.st-bg0 > .so-k { background: transparent !important; box-shadow: none !important; border-color: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#root.sto .st.st-bgc > .so-k { background: var(--tbg) !important; } #root.sto .st.st-nb > .so-k { border: 0 !important; } #root.sto .st.st-ns > .so-k { box-shadow: none !important; } #root.sto .st.st-rd > .so-k { border-radius: var(--trad) !important; }
+#root.sto .st.st-sc > .so-k { inset: auto !important; left: 0 !important; top: 0 !important; width: calc(100% / var(--tz)) !important; height: calc(100% / var(--tz)) !important; transform: scale(var(--tz)); transform-origin: 0 0; }
+#root.sto .st.st-hid > .so-k { opacity: .3; filter: grayscale(1); } #root.sto .st.st-hid .st-f span::after { content: 'ukryty'; margin-left: 4px; color: #ffc861; }
+#root.sto .st[data-ta] > .so-k { cursor: pointer; }
 /* edytor */
 #root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
 #root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
@@ -2448,6 +2453,10 @@ class AuroraPulseCard extends AuroraBase {
     r.addEventListener('click', (e) => this._pclick(e));
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('[data-a="tg"]'); if (!t || !/^light\./.test(t.dataset.e || '')) return; const o = this._hass && this._hass.states[t.dataset.e], M = (o && o.attributes.supported_color_modes) || []; if (!M.some((m) => m !== 'onoff')) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._lE = t.dataset.e; this._pSheet('light'); }, 480); });
     r.addEventListener('pointerdown', (e) => { if (e.target.type === 'range') this._lDrag = 1; });
+    r.addEventListener('pointerdown', (e) => { if (this._stEd || !this._pStudio()) return; const tl = e.target.closest && e.target.closest('.st[data-th]'); if (!tl) return; const x0 = e.clientX, y0 = e.clientY; clearTimeout(this._stHoldT);
+      const stop = () => { clearTimeout(this._stHoldT); r.removeEventListener('pointerup', stop); r.removeEventListener('pointercancel', stop); r.removeEventListener('pointermove', mv); }, mv = (ev) => { if (Math.abs(ev.clientX - x0) > 10 || Math.abs(ev.clientY - y0) > 10) stop(); };
+      r.addEventListener('pointerup', stop); r.addEventListener('pointercancel', stop); r.addEventListener('pointermove', mv);
+      this._stHoldT = setTimeout(() => { stop(); if (this._pStoAct(tl.dataset.tid, 'hold')) this._lpFired = true; }, 550); });   /* przytrzymanie kafelka Studio */
     r.addEventListener('pointerdown', (e) => { if (this._stEd && e.target.closest && e.target.closest('.st-f')) this._stEdDown(e); });   /* edytor Studio */
     r.addEventListener('pointerdown', () => { if (this._pStudio() && this._pStoSv() && !this._stEd && /\/wygaszacz\/?$/.test(location.pathname)) { const HOME = '/' + location.pathname.split('/')[1] + '/home'; try { history.replaceState(null, '', HOME); window.dispatchEvent(new CustomEvent('location-changed', {detail: {replace: true}})); } catch (x) { /* ignore */ } } });   /* wygaszacz Studio: dotkniecie wraca do dashboardu */
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('#bnav .bo'); if (!t) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._pOpen('asystent'); }, 480); });   /* pasek Kafelek / Studio: przytrzymanie asystenta = jego widok */
@@ -3228,11 +3237,34 @@ class AuroraPulseCard extends AuroraBase {
   _pStoGrid(P, X, o) {
     const C = this._pStoCfg(), dk = this._pStoKey(), L = C[dk] || C.tablet || {pos: {}}, ph = dk === 'phone', E = this._stEd, pos = L.pos || {};
     const ids = Object.keys(C.tiles || {}).filter((id) => pos[id]);
-    const html = ids.map((id) => { const b = pos[id], T = C.tiles[id]; let h = ''; try { h = this._pStoT(id, T.t, T.p || {}, P, X, o); } catch (e) { h = `<div class="so-k so-em">Błąd kafelka: ${esc(String(e && e.message || e))}</div>`; }
-      return `<div class="st st-${T.t}${E && E.sel === id ? ' sel' : ''}" data-tid="${id}" style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}">${h}${E ? `<div class="st-f" data-tid="${id}"><span>${esc(T.t === 'entity' && T.p && T.p.mode === 'button' ? 'Przycisk' : this._pStoTName(T.t))}${T.t === 'room' ? ' · ' + esc(((this._roomsL().find((r) => r.id === (T.p || {}).r)) || {}).name || '?') : ''}<small>${b.w}×${b.h}</small></span>${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => `<i class="st-z h-${d}" data-h="${d}"></i>`).join('')}</div>` : ''}</div>`; }).join('');
+    const html = ids.map((id) => { const b = pos[id], T = C.tiles[id], vis = this._pStoVis(T.v); if (!vis && !E) return ''; let h = ''; try { h = this._pStoT(id, T.t, T.p || {}, P, X, o); } catch (e) { h = `<div class="so-k so-em">Błąd kafelka: ${esc(String(e && e.message || e))}</div>`; }
+      const S0 = T.s || {}, A0 = T.a || {}, sc = S0.z && S0.z !== 100 ? S0.z / 100 : 0, cls = (S0.bg === 'none' ? ' st-bg0' : S0.bg ? ' st-bgc' : '') + (S0.nb ? ' st-nb' : '') + (S0.ns ? ' st-ns' : '') + (S0.r != null ? ' st-rd' : '') + (sc ? ' st-sc' : '') + (!vis ? ' st-hid' : '');
+      const sty = (S0.bg && S0.bg !== 'none' ? `;--tbg:${esc(S0.bg)}` : '') + (S0.r != null ? `;--trad:${+S0.r}px` : '') + (sc ? `;--tz:${sc}` : '');
+      return `<div class="st st-${T.t}${E && E.sel === id ? ' sel' : ''}${cls}" data-tid="${id}"${A0.tap && A0.tap.k ? ' data-ta="1"' : ''}${A0.hold && A0.hold.k ? ' data-th="1"' : ''} style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}${sty}">${h}${E ? `<div class="st-f" data-tid="${id}"><span>${esc(T.t === 'entity' && T.p && T.p.mode === 'button' ? 'Przycisk' : this._pStoTName(T.t))}${T.t === 'room' ? ' · ' + esc(((this._roomsL().find((r) => r.id === (T.p || {}).r)) || {}).name || '?') : ''}<small>${b.w}×${b.h}</small></span>${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => `<i class="st-z h-${d}" data-h="${d}"></i>`).join('')}</div>` : ''}</div>`; }).join('');
     const rows = ph ? Math.max(8, ...ids.map((id) => pos[id].y + pos[id].h)) + (E ? 4 : 0) : (L.rows || 16), cols = L.cols || (ph ? 4 : 24);
     return `<div class="so so-t${ph ? ' m' : ''}">${P.alB ? '<div class="st-al">' + P.alB + '</div>' : ''}<div class="st-g${ph ? ' m' : ''}${E ? ' ed' : ''}" style="--c:${cols};--r:${rows}">${E ? '<div class="st-grid"></div>' : ''}${html}</div></div>`;
   }
+  _pStoVis(v) {   /* widocznosc kafelka: uzytkownicy + warunek stanu encji */
+    if (!v || !this._hass) return true; const u = this._hass.user;
+    if (Array.isArray(v.u) && v.u.length && u && v.u.indexOf(u.id) < 0) return false;
+    if (v.e) { const st = this._hass.states[v.e]; if (!st) return false; const s0 = st.state, val = v.val == null ? '' : String(v.val), n0 = parseFloat(s0), n1 = parseFloat(val);
+      if (v.op === 'ne') return s0 !== val; if (v.op === 'gt') return !isNaN(n0) && n0 > n1; if (v.op === 'lt') return !isNaN(n0) && n0 < n1; return s0 === val; }
+    return true; }
+  _pStoAct(id, kind) {   /* akcja kafelka (dotkniecie / przytrzymanie) z ukladu; false = domyslne zachowanie */
+    const T = (this._pStoCfg().tiles || {})[id], A = T && T.a && T.a[kind]; if (!A || !A.k) return false; if (A.k === 'none') return true;
+    const e = A.e || (T.p && (Array.isArray(T.p.e) ? T.p.e[0] : T.p.e)) || '';
+    if (A.k === 'toggle' && e) { const dom = e.split('.')[0]; if (['script', 'scene'].includes(dom)) this._call(dom, 'turn_on', {entity_id: e}); else if (['button', 'input_button'].includes(dom)) this._call(dom, 'press', {entity_id: e}); else this._call('homeassistant', 'toggle', {entity_id: e}); return true; }
+    if (A.k === 'more' && e) { this.dispatchEvent(new CustomEvent('hass-more-info', {bubbles: true, composed: true, detail: {entityId: e}})); return true; }
+    if (A.k === 'view' && A.view) { this._pGo(A.view); return true; }
+    if (A.k === 'svc' && A.svc && A.svc.indexOf('.') > 0) { let d = {}; try { d = A.data ? JSON.parse(A.data) : {}; } catch (x) { d = {}; } if (A.e && !d.entity_id) d.entity_id = A.e; const q = A.svc.split('.'); this._call(q[0], q[1], d); this._pToast('Wykonano: ' + A.svc); return true; }
+    return false; }
+  _pStoViewList() { return Object.keys(PULSE_VIEWS).filter((k) => !['skform', 'pokoj'].includes(k)).map((k) => [k, PULSE_VIEWS[k][0]]); }
+  _stEdSet(id, key, val) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; this._stEdSnap(); const T = E.cfg.tiles[id]; if (val === undefined || val === null || (typeof val === 'object' && !Array.isArray(val) && !Object.keys(val).length)) delete T[key]; else T[key] = val; this._stEdRe(); }
+  _stEdType(id, t) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; this._stEdSnap(); const T = E.cfg.tiles[id]; T.t = t; T.p = T.p && T.p.n ? {n: T.p.n} : {}; if (t === 'btn') { T.t = 'entity'; T.p.mode = 'button'; } this._stEdRe(); }
+  _stEdDup(id) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; const T = E.cfg.tiles[id], b = E.cfg[E.dev].pos[id], nid = this._stEdAdd(T.t, JSON.parse(JSON.stringify(T.p || {}))); if (!nid) return;
+    ['s', 'a', 'v'].forEach((k) => { if (T[k]) E.cfg.tiles[nid][k] = JSON.parse(JSON.stringify(T[k])); }); const L = E.cfg[E.dev], nb = L.pos[nid]; if (b && this._stEdFits(L, nid, nb.x, nb.y, b.w, b.h, E.dev === 'phone' ? 0 : (L.rows || 16))) { nb.w = b.w; nb.h = b.h; } this._stEdRe(); }
+  _stEdCopyTo(id, dev) { const E = this._stEd; if (!E || !E.cfg.tiles[id] || dev === E.dev) return; if (!E.cfg[dev]) E.cfg[dev] = dev === 'phone' ? {cols: 4, pos: {}} : {cols: 48, rows: 32, pos: {}}; if (E.cfg[dev].pos[id]) { this._pToast('Ten kafelek już jest na tym urządzeniu'); return; }
+    const cur = E.dev; E.dev = dev; const before = E.hist.length; this._stEdPlace(id); E.dev = cur; E.sel = id; this._stEdRe(); if (E.cfg[dev].pos[id]) this._pToast('Skopiowano na: ' + ({tablet: 'tablet', desktop: 'komputer', phone: 'telefon'})[dev]); void before; }
   _pStoT(id, t, p, P, X, o) {   /* jeden kafelek */
     const st = X.st, f1 = X.f1, nm = (x, d) => `<div class="st-hd"><b>${esc(p.n || x)}</b>${d || ''}</div>`;
     if (t === 'house') return `<div class="so-k st-dk st-house">${P.hsH}</div>`;
@@ -4448,6 +4480,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pclick(e) {
     if (this._lpFired) { this._lpFired = false; return; }
+    if (!this._stEd && this._pStudio()) { const tl = e.target.closest && e.target.closest('.st[data-ta]'); if (tl) { const inn = e.target.closest('button, [data-a]'); if ((!inn || inn === tl.firstElementChild || !tl.contains(inn) || (inn.classList && inn.classList.contains('so-k'))) && this._pStoAct(tl.dataset.tid, 'tap')) return; } }
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
     if ((this._ed || this._ved || this._bed) && !b.closest('#edbar, #edph, .edf')) return;   /* tryb edycji ukladu: dashboard nieklikalny */
     if (a === 'closeov') { this._pOv(null); return; }

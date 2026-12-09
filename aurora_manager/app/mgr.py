@@ -854,6 +854,8 @@ def layout_set(path, value):
               for tid, t in list(Sd['tiles'].items())[:120]:
                   if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
                       tl[tid] = {'t': t['t'], 'p': t.get('p') if isinstance(t.get('p'), dict) and len(json.dumps(t.get('p'))) < 4000 else {}}
+                      for xk in ('s', 'a', 'v'):
+                          if isinstance(t.get(xk), dict) and t.get(xk) and len(json.dumps(t.get(xk))) < 3000: tl[tid][xk] = t[xk]
               so2 = {'tiles': tl}
               for dev in ('tablet', 'desktop', 'phone'):
                   d = Sd.get(dev)

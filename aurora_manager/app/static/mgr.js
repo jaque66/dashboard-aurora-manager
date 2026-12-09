@@ -727,13 +727,68 @@ function stPanel() {
   else body = '<div class="sub">Ten kafelek nie ma ustawień – możesz zmienić jego położenie i rozmiar.</div>';
   const others = Object.keys(C.tiles).filter((x) => !L.pos[x]);
   const dirty = c._stEdDirty ? c._stEdDirty() : true, DV = ({tablet: 'tablet', desktop: 'komputer', phone: 'telefon'})[E.dev] || E.dev;
+  const TAB = T ? (window.STTAB || 'c') : 'c'; let tabH = '';
+  if (T) {
+    tabH = `<div class="sttab">${[['c', 'Treść'], ['s', 'Styl'], ['a', 'Akcje'], ['v', 'Widoczność']].map((x) => `<button class="${TAB === x[0] ? 'on' : ''}" data-stt="${x[0]}">${x[1]}${x[0] === 's' && T.s ? ' •' : x[0] === 'a' && T.a ? ' •' : x[0] === 'v' && T.v ? ' •' : ''}</button>`).join('')}</div>`;
+    const DL = `<datalist id="stelist2">${Object.keys(h.states).filter((e) => !/browser_mod/i.test(e)).sort().map((e) => `<option value="${esc(e)}">${esc(fn(e))}</option>`).join('')}</datalist>`;
+    if (TAB === 'c') {
+      const tcur = T.t === 'entity' && p.mode === 'button' ? 'btn' : T.t, devs = [['tablet', 'Tablet'], ['desktop', 'Komputer'], ['phone', 'Telefon']].filter((d) => d[0] !== E.dev);
+      body += `<div class="stx"><label class="f">Typ kafelka</label><select data-sttype>${ST_CAT.map((x) => `<option value="${x[0]}"${x[0] === tcur ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select>
+        <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px"><button class="g s" data-stdup>Duplikuj</button>${devs.map((d) => `<button class="g s" data-stcp="${d[0]}"${C[d[0]] && C[d[0]].pos && C[d[0]].pos[id] ? ' disabled' : ''}>Kopiuj na: ${d[1]}</button>`).join('')}</div></div>`;
+    } else if (TAB === 's') {
+      const S0 = T.s || {}, bgm = S0.bg === 'none' ? 'none' : S0.bg ? 'col' : '';
+      body = `<label class="f">Tło kafelka</label><select data-sbg><option value=""${bgm === '' ? ' selected' : ''}>domyślne</option><option value="none"${bgm === 'none' ? ' selected' : ''}>przezroczyste</option><option value="col"${bgm === 'col' ? ' selected' : ''}>własny kolor</option></select>${bgm === 'col' ? `<input type="color" data-sbgc value="${esc(/^#[0-9a-f]{6}$/i.test(S0.bg) ? S0.bg : '#1c2740')}" style="margin-top:6px;width:100%;height:38px">` : ''}
+        <label class="c"><input type="checkbox" data-sflag="nb"${S0.nb ? ' checked' : ''}>Bez ramki</label><label class="c"><input type="checkbox" data-sflag="ns"${S0.ns ? ' checked' : ''}>Bez cienia</label>
+        <label class="f">Zaokrąglenie rogów ${S0.r != null ? '· ' + S0.r + ' px' : '· domyślne'}</label><div class="row" style="gap:8px;align-items:center"><input type="range" min="0" max="40" step="2" data-srad value="${S0.r != null ? S0.r : 22}" style="flex:1"><button class="g s" data-srad0>domyślne</button></div>
+        <label class="f">Rozmiar treści</label><div class="row" style="gap:8px;align-items:center"><button class="g s" data-sz="-10">−</button><b style="min-width:52px;text-align:center">${S0.z || 100}%</b><button class="g s" data-sz="10">+</button><button class="g s" data-sz="0">100%</button></div>
+        <div class="row" style="margin-top:12px"><button class="g s" data-sreset>Przywróć domyślny wygląd</button></div>`;
+    } else if (TAB === 'a') {
+      const A0 = T.a || {}, VL = c._pStoViewList ? c._pStoViewList() : [];
+      body = [['tap', 'Dotknięcie'], ['hold', 'Przytrzymanie']].map(([kd, lb]) => { const a = A0[kd] || {};
+        return `<label class="f">${lb}</label><select data-ak="${kd}">${[['', 'domyślne dla kafelka'], ['none', 'nic'], ['toggle', 'przełącz / uruchom encję'], ['more', 'okno szczegółów encji'], ['view', 'otwórz widok'], ['svc', 'wywołaj usługę']].map((x) => `<option value="${x[0]}"${(a.k || '') === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select>
+          ${['toggle', 'more', 'svc'].includes(a.k) ? `<input type="text" list="stelist2" data-ae="${kd}" value="${esc(a.e || '')}" placeholder="encja (puste = encja kafelka)" style="margin-top:6px">` : ''}
+          ${a.k === 'view' ? `<select data-av="${kd}" style="margin-top:6px"><option value="">— wybierz widok —</option>${VL.map((v) => `<option value="${esc(v[0])}"${a.view === v[0] ? ' selected' : ''}>${esc(v[1])}</option>`).join('')}</select>` : ''}
+          ${a.k === 'svc' ? `<input type="text" data-as="${kd}" value="${esc(a.svc || '')}" placeholder="np. script.turn_on albo light.turn_on" style="margin-top:6px"><input type="text" data-ad="${kd}" value="${esc(a.data || '')}" placeholder='dane JSON (opcjonalnie), np. {"brightness_pct": 40}' style="margin-top:6px">` : ''}`; }).join('') + DL
+        + '<div class="sub" style="margin-top:8px">„Domyślne” zostawia zachowanie kafelka (np. przełączniki świateł). Własne dotknięcie działa po dotknięciu tła kafelka; przyciski w środku działają jak dotąd.</div>';
+    } else {
+      const V0 = T.v || {}, PP = Object.keys(h.states).filter((e) => /^person\./.test(e) && h.states[e].attributes.user_id), uon = Array.isArray(V0.u) ? V0.u : [];
+      body = `<div class="sub" style="margin-bottom:6px">Kafelek widać tylko, gdy warunek jest spełniony. W edytorze ukryty kafelek jest przygaszony.</div>
+        <label class="f">Gdy encja</label><input type="text" list="stelist2" data-ve value="${esc(V0.e || '')}" placeholder="np. binary_sensor.ktos_w_domu (puste = zawsze)">${DL}
+        ${V0.e ? `<div class="row" style="gap:6px;margin-top:6px"><select data-vop style="flex:none;width:90px">${[['eq', '='], ['ne', '≠'], ['gt', '>'], ['lt', '<']].map((x) => `<option value="${x[0]}"${(V0.op || 'eq') === x[0] ? ' selected' : ''}>${x[1]}</option>`).join('')}</select><input type="text" data-vval value="${esc(V0.val == null ? '' : V0.val)}" placeholder="wartość, np. on / home / 20" style="flex:1"></div><div class="sub">Teraz: ${esc((h.states[V0.e] || {}).state || 'brak encji')}</div>` : ''}
+        <label class="f">Tylko dla użytkowników (bez zaznaczenia = wszyscy)</label>${PP.map((e) => `<label class="c"><input type="checkbox" data-vu="${esc(h.states[e].attributes.user_id)}"${uon.indexOf(h.states[e].attributes.user_id) >= 0 ? ' checked' : ''}>${esc(fn(e))}</label>`).join('') || '<div class="sub">Brak osób powiązanych z użytkownikami</div>'}`;
+    }
+  }
   const scA = (() => { let e = box.parentElement; while (e && e !== document.body && !(e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; return e && e !== document.body ? e : document.scrollingElement; })(), top0 = scA ? scA.scrollTop : 0, inner0 = $$('div[style*="overflow:auto"]', box).map((x) => x.scrollTop), sel0 = box.dataset.sel || '';   /* zachowanie przewiniecia list przy zaznaczaniu */
   const tnm = (tt) => tt && tt.t === 'entity' && tt.p && tt.p.mode === 'button' ? 'Przycisk' : c._pStoTName(tt.t);
   box.innerHTML = `<div class="stact"><div class="sub" style="margin:0 0 6px">Edycja · ${esc(DV)}${dirty ? ' · <b style="color:#ffc861">niezapisane zmiany</b>' : ''}</div><div class="row" style="flex-wrap:wrap;gap:6px"><button class="g s" data-sact="undo"${E.hist && E.hist.length ? '' : ' disabled'}>${ic('undo')}Cofnij</button><button class="g s" data-sact="def">${ic('backup-restore')}Domyślny</button><button class="g s" data-sact="cancel">${ic('close')}Anuluj</button><button class="s" data-sact="save"${dirty ? '' : ' disabled'}>${ic('check')}Zapisz</button></div></div>
-  <h3 class="lbl">${T ? 'Kafelek · ' + esc(tnm(T)) : 'Kafelki Studio'}</h3><div class="card">${body}${T ? `<div class="row" style="margin-top:10px"><button class="g s" id="stdel">${ic('delete-outline')}Usuń z tego urządzenia</button></div>` : ''}</div>
+  <h3 class="lbl">${T ? 'Kafelek · ' + esc(tnm(T)) : 'Kafelki Studio'}</h3><div class="card">${tabH}${body}${T ? `<div class="row" style="margin-top:10px"><button class="g s" id="stdel">${ic('delete-outline')}Usuń z tego urządzenia</button></div>` : ''}</div>
     ${dockH}<h3 class="lbl">Dodaj kafelek</h3><div class="card"><div class="row" style="flex-wrap:wrap;gap:6px">${ST_CAT.map((x) => `<button class="g s" data-sadd="${x[0]}">${ic(x[2])}${esc(x[1])}</button>`).join('')}</div>
     ${others.length ? `<label class="f">Kafelki z innych urządzeń (wstaw tutaj)</label><div class="row" style="flex-wrap:wrap;gap:6px">${others.map((x) => `<button class="g s" data-splace="${esc(x)}">${ic('plus')}${esc(c._pStoTName(C.tiles[x].t))}</button>`).join('')}</div>` : ''}</div>`;
   if (sel0 === String(id || '')) { $$('div[style*="overflow:auto"]', box).forEach((x, i) => { if (inner0[i]) x.scrollTop = inner0[i]; }); if (scA) scA.scrollTop = top0; } box.dataset.sel = String(id || '');
+  if (T) {
+    $$('[data-stt]', box).forEach((b) => b.onclick = () => { window.STTAB = b.dataset.stt; stPanel(); });
+    const tsel = $('[data-sttype]', box); if (tsel) tsel.onchange = () => c._stEdType(id, tsel.value);
+    const dup = $('[data-stdup]', box); if (dup) dup.onclick = () => c._stEdDup(id);
+    $$('[data-stcp]', box).forEach((b) => b.onclick = () => c._stEdCopyTo(id, b.dataset.stcp));
+    const S0 = Object.assign({}, T.s || {}), setS = (pt) => { const n = Object.assign({}, S0, pt); Object.keys(n).forEach((k) => { if (n[k] === undefined || n[k] === null || n[k] === false || n[k] === '') delete n[k]; }); c._stEdSet(id, 's', n); };
+    const bg = $('[data-sbg]', box); if (bg) bg.onchange = () => setS({bg: bg.value === 'col' ? '#1c2740' : bg.value || undefined});
+    const bgc = $('[data-sbgc]', box); if (bgc) bgc.onchange = () => setS({bg: bgc.value});
+    $$('[data-sflag]', box).forEach((x) => x.onchange = () => setS({[x.dataset.sflag]: x.checked || undefined}));
+    const rad = $('[data-srad]', box); if (rad) rad.onchange = () => setS({r: +rad.value}); const rad0 = $('[data-srad0]', box); if (rad0) rad0.onclick = () => setS({r: undefined});
+    $$('[data-sz]', box).forEach((b) => b.onclick = () => { const d = +b.dataset.sz, z = d ? Math.max(50, Math.min(200, (S0.z || 100) + d)) : 100; setS({z: z === 100 ? undefined : z}); });
+    const srs = $('[data-sreset]', box); if (srs) srs.onclick = () => c._stEdSet(id, 's', undefined);
+    const A0 = JSON.parse(JSON.stringify(T.a || {})), setA = (kd, pt) => { const a = Object.assign({}, A0[kd] || {}, pt); Object.keys(a).forEach((k) => { if (a[k] === undefined || a[k] === '') delete a[k]; }); if (a.k) A0[kd] = a; else delete A0[kd]; c._stEdSet(id, 'a', Object.keys(A0).length ? A0 : undefined); };
+    $$('[data-ak]', box).forEach((x) => x.onchange = () => setA(x.dataset.ak, {k: x.value || undefined}));
+    $$('[data-ae]', box).forEach((x) => x.onchange = () => setA(x.dataset.ae, {e: x.value.trim() || undefined}));
+    $$('[data-av]', box).forEach((x) => x.onchange = () => setA(x.dataset.av, {view: x.value || undefined}));
+    $$('[data-as]', box).forEach((x) => x.onchange = () => setA(x.dataset.as, {svc: x.value.trim() || undefined}));
+    $$('[data-ad]', box).forEach((x) => x.onchange = () => { const v = x.value.trim(); if (v) { try { JSON.parse(v); } catch (e) { x.style.borderColor = '#ff5d73'; return; } } setA(x.dataset.ad, {data: v || undefined}); });
+    const V0 = Object.assign({}, T.v || {}), setV = (pt) => { const v = Object.assign({}, V0, pt); Object.keys(v).forEach((k) => { if (v[k] === undefined || v[k] === '' || (Array.isArray(v[k]) && !v[k].length)) delete v[k]; }); c._stEdSet(id, 'v', Object.keys(v).length ? v : undefined); };
+    const ve = $('[data-ve]', box); if (ve) ve.onchange = () => setV({e: ve.value.trim() || undefined, op: ve.value.trim() ? (V0.op || 'eq') : undefined, val: ve.value.trim() ? V0.val : undefined});
+    const vop = $('[data-vop]', box); if (vop) vop.onchange = () => setV({op: vop.value});
+    const vv = $('[data-vval]', box); if (vv) vv.onchange = () => setV({val: vv.value.trim()});
+    $$('[data-vu]', box).forEach((x) => x.onchange = () => { const u = (Array.isArray(V0.u) ? V0.u : []).filter((y) => y !== x.dataset.vu); if (x.checked) u.push(x.dataset.vu); setV({u}); });
+  }
   $$('[data-sact]', box).forEach((b) => b.onclick = () => { if (!b.disabled) c._stEdAct(b.dataset.sact); });
   const set = (patch) => c._stEdProp(id, patch);
   $$('[data-sp]', box).forEach((x) => x.onchange = () => { const k = x.dataset.sp, dflOn = ['hello', 'date', 'desc', 'hum', 'fx', 'off', 'nd', 'bh', 'bc', 'bw', 'bt', 'ev'].indexOf(k) >= 0; set({[k]: dflOn ? (x.checked ? undefined : false) : (x.checked ? true : undefined)}); });

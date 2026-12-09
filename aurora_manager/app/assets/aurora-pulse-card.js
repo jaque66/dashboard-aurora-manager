@@ -2113,6 +2113,10 @@ class AuroraPulseCard extends AuroraBase {
     r.addEventListener('click', (e) => this._pclick(e));
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('[data-a="tg"]'); if (!t || !/^light\./.test(t.dataset.e || '')) return; const o = this._hass && this._hass.states[t.dataset.e], M = (o && o.attributes.supported_color_modes) || []; if (!M.some((m) => m !== 'onoff')) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._lE = t.dataset.e; this._pSheet('light'); }, 480); });
     r.addEventListener('pointerdown', (e) => { if (e.target.type === 'range') this._lDrag = 1; });
+    r.addEventListener('pointerdown', (e) => { if (this._stEd || !this._pStudio()) return; const tl = e.target.closest && e.target.closest('.st[data-th]'); if (!tl) return; const x0 = e.clientX, y0 = e.clientY; clearTimeout(this._stHoldT);
+      const stop = () => { clearTimeout(this._stHoldT); r.removeEventListener('pointerup', stop); r.removeEventListener('pointercancel', stop); r.removeEventListener('pointermove', mv); }, mv = (ev) => { if (Math.abs(ev.clientX - x0) > 10 || Math.abs(ev.clientY - y0) > 10) stop(); };
+      r.addEventListener('pointerup', stop); r.addEventListener('pointercancel', stop); r.addEventListener('pointermove', mv);
+      this._stHoldT = setTimeout(() => { stop(); if (this._pStoAct(tl.dataset.tid, 'hold')) this._lpFired = true; }, 550); });   /* przytrzymanie kafelka Studio */
     r.addEventListener('pointerdown', (e) => { if (this._stEd && e.target.closest && e.target.closest('.st-f')) this._stEdDown(e); });   /* edytor Studio */
     r.addEventListener('pointerdown', () => { if (this._pStudio() && this._pStoSv() && !this._stEd && /\/wygaszacz\/?$/.test(location.pathname)) { const HOME = '/' + location.pathname.split('/')[1] + '/home'; try { history.replaceState(null, '', HOME); window.dispatchEvent(new CustomEvent('location-changed', {detail: {replace: true}})); } catch (x) { /* ignore */ } } });   /* wygaszacz Studio: dotkniecie wraca do dashboardu */
     r.addEventListener('pointerdown', (e) => { const t = e.target.closest && e.target.closest('#bnav .bo'); if (!t) return; this._lx = e.clientX; this._ly = e.clientY; clearTimeout(this._lpT); this._lpT = setTimeout(() => { this._lpFired = true; if (navigator.vibrate) { try { navigator.vibrate(15); } catch (x) { /* ignore */ } } this._pOpen('asystent'); }, 480); });   /* pasek Kafelek / Studio: przytrzymanie asystenta = jego widok */
@@ -3813,6 +3817,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pclick(e) {
     if (this._lpFired) { this._lpFired = false; return; }
+    if (!this._stEd && this._pStudio()) { const tl = e.target.closest && e.target.closest('.st[data-ta]'); if (tl) { const inn = e.target.closest('button, [data-a]'); if ((!inn || inn === tl.firstElementChild || !tl.contains(inn) || (inn.classList && inn.classList.contains('so-k'))) && this._pStoAct(tl.dataset.tid, 'tap')) return; } }
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
     if ((this._ed || this._ved || this._bed) && !b.closest('#edbar, #edph, .edf')) return;   /* tryb edycji ukladu: dashboard nieklikalny */
     if (a === 'closeov') { this._pOv(null); return; }
