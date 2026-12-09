@@ -848,32 +848,44 @@ def layout_set(path, value):
                 out['opt'] = oo
         for SK in ('studio', 'studioSv'):
           Sd = value.get(SK)
-          if isinstance(Sd, dict) and isinstance(Sd.get('tiles'), dict):   # Aurora Studio: kafelki (typ + wlasciwosci) i ich polozenie na urzadzeniach
-              ok_t = ('banner', 'house', 'alerts', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
-              tl = {}
-              for tid, t in list(Sd['tiles'].items())[:120]:
-                  if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
-                      tl[tid] = {'t': t['t'], 'p': t.get('p') if isinstance(t.get('p'), dict) and len(json.dumps(t.get('p'))) < 4000 else {}}
-                      for xk in ('s', 'a', 'v'):
-                          if isinstance(t.get(xk), dict) and t.get(xk) and len(json.dumps(t.get(xk))) < 3000: tl[tid][xk] = t[xk]
-              so2 = {'tiles': tl}
-              for dev in ('tablet', 'desktop', 'phone'):
-                  d = Sd.get(dev)
-                  if not isinstance(d, dict):
-                      continue
-                  cols = max(2, min(48, int(d.get('cols') or (4 if dev == 'phone' else 24))))
-                  rows = max(4, min(64, int(d.get('rows') or 16)))
-                  ps = {}
-                  for tid, b in (d.get('pos') or {}).items():
-                      if tid in tl and isinstance(b, dict):
-                          x, y, w, h = (int(b.get(k, 0)) for k in ('x', 'y', 'w', 'h'))
-                          if w >= 1 and h >= 1 and x >= 0 and y >= 0 and x + w <= cols and (dev == 'phone' or y + h <= rows):
-                              ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
-                  so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
-              if Sd.get('bg') is False: so2['bg'] = False
-              dk = Sd.get('dock')
-              if isinstance(dk, dict):
-                  so2['dock'] = {kk: {'order': [str(x)[:30] for x in (vv.get('order') or [])][:40], 'hide': [str(x)[:30] for x in (vv.get('hide') or [])][:40]} for kk, vv in dk.items() if kk in ('tb', 'ph') and isinstance(vv, dict)}
+          def _san(Sd):
+                ok_t = ('banner', 'gauge', 'graph', 'people', 'alarm', 'slider', 'todo', 'timers', 'text', 'house', 'alerts', 'clock', 'weather', 'lights', 'room', 'vac', 'air', 'guard', 'cal', 'notes', 'entity', 'camera', 'media', 'thermo', 'energy', 'fuel', 'school', 'covers')
+                tl = {}
+                for tid, t in list(Sd['tiles'].items())[:120]:
+                    if re.match(r'^[a-z]+(-[A-Za-z0-9_]{1,40})?$', str(tid)) and isinstance(t, dict) and t.get('t') in ok_t:
+                        tl[tid] = {'t': t['t'], 'p': t.get('p') if isinstance(t.get('p'), dict) and len(json.dumps(t.get('p'))) < 4000 else {}}
+                        for xk in ('s', 'a', 'v'):
+                            if isinstance(t.get(xk), dict) and t.get(xk) and len(json.dumps(t.get(xk))) < 3000: tl[tid][xk] = t[xk]
+                so2 = {'tiles': tl}
+                for dev in ('tablet', 'desktop', 'phone'):
+                    d = Sd.get(dev)
+                    if not isinstance(d, dict):
+                        continue
+                    cols = max(2, min(48, int(d.get('cols') or (4 if dev == 'phone' else 24))))
+                    rows = max(4, min(64, int(d.get('rows') or 16)))
+                    ps = {}
+                    for tid, b in (d.get('pos') or {}).items():
+                        if tid in tl and isinstance(b, dict):
+                            x, y, w, h = (int(b.get(k, 0)) for k in ('x', 'y', 'w', 'h'))
+                            if w >= 1 and h >= 1 and x >= 0 and y >= 0 and x + w <= cols and (dev == 'phone' or y + h <= rows):
+                                ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
+                    so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
+                if Sd.get('bg') is False: so2['bg'] = False
+                dk = Sd.get('dock')
+                if isinstance(dk, dict):
+                    so2['dock'] = {kk: {'order': [str(x)[:30] for x in (vv.get('order') or [])][:40], 'hide': [str(x)[:30] for x in (vv.get('hide') or [])][:40]} for kk, vv in dk.items() if kk in ('tb', 'ph') and isinstance(vv, dict)}
+                return so2
+          if isinstance(Sd, dict) and isinstance(Sd.get('tiles'), dict):
+              so2 = _san(Sd)
+              VW = Sd.get('views')
+              if isinstance(VW, dict):
+                  vv = {}
+                  for vid, V in list(VW.items())[:20]:
+                      if re.match(r'^[a-z0-9]{2,12}$', str(vid)) and isinstance(V, dict) and isinstance(V.get('tiles'), dict):
+                          s3 = _san(V); s3.pop('dock', None); s3.pop('bg', None)
+                          s3['name'] = str(V.get('name') or 'Widok')[:40]; s3['icon'] = str(V.get('icon') or 'mdi:view-dashboard-outline')[:60]
+                          vv[vid] = s3
+                  if vv: so2['views'] = vv
               out[SK] = so2
         value = out if any(k in out for k in ('tablet', 'desktop', 'phone', 'views', 'bento', 'saver', 'lim', 'opt', 'studio', 'studioSv')) else None
     asyncio.run(_sysdata({'type': 'frontend/set_system_data', 'key': LAYOUT_KEY + path, 'value': value}))
