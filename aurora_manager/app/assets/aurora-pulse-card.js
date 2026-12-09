@@ -2831,7 +2831,7 @@ class AuroraPulseCard extends AuroraBase {
     const covers = this._pCovers(), cOpen = covers.filter((c) => st[c.e].state !== 'closed').length, enOn = this._pEnOn(), E = PC.energy || {};
     const fw = (w) => w === null ? '—' : (Math.abs(w) >= 1000 ? (w / 1000).toFixed(1).replace('.', ',') + ' kW' : Math.round(Math.abs(w)) + ' W');
     const hot = (o.ch || []).filter((c) => c.sev >= 1), top = hot[0] || (o.ch || [])[0];
-    if (this._pStudio()) { const rt = this.shadowRoot.getElementById('root'); rt.classList.toggle('sto-d', this._pStoDark()); if (this._pSet('bento', this._pStoHtml(o, {st, rooms, mPl, climates, heating, avgT, avgH, covers, cOpen, enOn, E, fw, f1, hot})) || this._stoFitW !== window.innerWidth + 'x' + window.innerHeight) requestAnimationFrame(() => this._pStoFit()); }
+    if (this._pStudio()) { const rt = this.shadowRoot.getElementById('root'); rt.classList.toggle('sto-d', this._pStoDark()); if (this._pSet('bento', this._pStoHtml(o, {st, rooms, mPl, climates, heating, avgT, avgH, covers, cOpen, enOn, E, fw, f1, hot})) || this._stoFitW !== window.innerWidth + 'x' + window.innerHeight) requestAnimationFrame(() => this._pStoFit()); requestAnimationFrame(() => this._pStoMq()); }
     this._pClock();
     /* --- dolny pasek nawigacji --- */
     const STOM = this._pStudio();
