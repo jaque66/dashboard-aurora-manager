@@ -3530,11 +3530,14 @@ class AuroraPulseCard extends AuroraBase {
     if (this._nlT) return; this._nlP = this._nlP || {};
     if (!this._nlPD) { this._nlPD = (e) => { const pth = e.composedPath ? e.composedPath() : []; if (pth.some((x) => x && x.classList && x.classList.contains('so-nl'))) this._nlHold = Date.now() + 8000; }; this.shadowRoot.addEventListener('pointerdown', this._nlPD, true); this.shadowRoot.addEventListener('wheel', this._nlPD, {capture: true, passive: true}); }
     this._nlT = setInterval(() => { if (!this.isConnected) { clearInterval(this._nlT); this._nlT = null; return; } if (this._stEd || document.hidden || (this._nlHold && Date.now() < this._nlHold)) return;
-      this.shadowRoot.querySelectorAll('.so-nl.mq').forEach((el) => { const st = el.closest('.st'), k = (st && st.dataset.tid) || 'n'; const max = el.scrollHeight - el.clientHeight; if (max <= 2 || el.matches(':hover')) return;
-        if (!el._mqI) { el._mqI = 1; el._mqY = Math.min(this._nlP[k] || 0, max); el.scrollTop = el._mqY; } const now = Date.now(); if (el._mqW && now < el._mqW) return;
-        if (Math.abs(el.scrollTop - el._mqY) > 2) el._mqY = el.scrollTop;   /* przewiniete recznie */
-        if (el._mqY >= max - 1) { if (el._mqE) { el._mqY = 0; el._mqE = 0; el.scrollTo({top: 0, behavior: 'smooth'}); el._mqW = now + 3000; } else { el._mqE = 1; el._mqW = now + 2500; } }
-        else { el._mqY = Math.min(max, el._mqY + .6); el.scrollTop = el._mqY; } this._nlP[k] = el._mqY; }); }, 40); }
+      this.shadowRoot.querySelectorAll('.so-nl.mq').forEach((el) => { const st = el.closest('.st'), k = (st && st.dataset.tid) || 'n', max = el.scrollHeight - el.clientHeight; if (max <= 2 || el.matches(':hover')) return;
+        const S = this._nlP[k] || (this._nlP[k] = {y: 0, b: 0, w: 0}), now = Date.now(); if (el._nlEl !== S) { el._nlEl = S; S.y = Math.min(S.y, max); el.scrollTop = S.y; }   /* nowy element po odswiezeniu: ta sama pozycja i faza */
+        if (Math.abs(el.scrollTop - S.y) > 3) { S.y = el.scrollTop; S.w = now + 4000; S.b = 0; }   /* przewiniete recznie */
+        if (now < S.w) return; S.y = Math.min(S.y, max);
+        if (S.b) { S.y = Math.max(0, S.y - Math.min(1.6, .25 + S.y * .02, .25 + (max - S.y) * .02)); if (S.y <= 0) { S.b = 0; S.w = now + 3000; } }   /* powrot na poczatek: lagodnie */
+        else if (S.y >= max - 1) { S.b = 1; S.w = now + 3000; }
+        else S.y = Math.min(max, S.y + .6);
+        el.scrollTop = S.y; }); }, 40); }
   _pStoNavLit(id) {   /* ikona paska/docka swieci, gdy w tym widoku jest wlaczone swiatlo z kafelkow */
     try { if (!this._pStudio() || this._pStoSv()) return false; const LP = (this._pLP || []).map((x) => x[0]), isL = (e) => /^(light|switch)\./.test(e) && !/browser_mod/i.test(e), lit = (L) => L.some((e) => isL(e) && this._s(e) === 'on');
       if (id === 'lights') return lit(LP.length ? LP : Object.keys(this._hass.states).filter((e) => /^light\./.test(e)));
