@@ -2015,6 +2015,7 @@ ${MD_VARS_CSS}
 /* komputer: tresc wysrodkowana, marginesy po bokach (--pcx liczone w skrypcie) */
 #root.sto.sto-pc #bento { padding-left: calc(var(--pcx) + 100px) !important; padding-right: calc(var(--pcx) + 20px) !important; } #root.sto.sto-pc #bnav { left: calc(var(--pcx) + 18px) !important; }
 #root.sto.sto-pc #vw, #root.bn.sto.sto-pc #vw { padding-left: calc(var(--pcx) + 84px) !important; padding-right: var(--pcx) !important; }
+#root.sto .st > .so-ban.so-one, #root.sto.sto-m .st > .so-ban.so-one { display: grid !important; grid-template-columns: 1fr !important; grid-template-areas: none !important; place-items: center !important; justify-content: center !important; } #root.sto .st > .so-ban.so-one > * { grid-area: auto !important; margin: 0 auto !important; }   /* Baner z jedna czescia: na srodku */
 /* edytor */
 #root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
 #root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
@@ -3487,15 +3488,23 @@ class AuroraPulseCard extends AuroraBase {
       const resolve = (q) => { if (freeEx(q, [id])) return {self: q};
         const over = Object.keys(L.pos).filter((j) => j !== id && ov(q, L.pos[j]));
         if (over.length === 1) { const o = L.pos[over[0]], op = clamp({x: b0.x, y: b0.y, w: o.w, h: o.h}); if (freeEx(q, [id, over[0]]) && freeEx(op, [id, over[0]]) && !ov(op, q)) return {self: q, other: [over[0], op]}; }
+        if (ph) {   /* telefon: wstawienie - inne kafelki zjezdzaja w dol, luki sie domykaja */
+          const P = {}; P[id] = q; const rest = Object.keys(L.pos).filter((j) => j !== id).sort((a, b) => L.pos[a].y - L.pos[b].y || L.pos[a].x - L.pos[b].x);
+          const hit = (c, j) => Object.keys(P).some((k) => k !== j && ov(c, P[k]));
+          rest.forEach((j) => { const c = Object.assign({}, L.pos[j]); while (hit(c, j)) c.y++; P[j] = c; });
+          rest.forEach((j) => { const c = P[j]; while (c.y > 0) { const u = Object.assign({}, c, {y: c.y - 1}); if (hit(u, j)) break; c.y--; } });
+          return {self: q, all: P}; }
         for (let d = 1; d <= 48; d++) { let best = null; for (let yy = -d; yy <= d; yy++) for (let xx = -d; xx <= d; xx++) { if (Math.max(Math.abs(xx), Math.abs(yy)) !== d) continue; const c2 = {x: q.x + xx, y: q.y + yy, w: q.w, h: q.h}; if (freeEx(c2, [id])) { const dist = xx * xx + yy * yy; if (!best || dist < best[0]) best = [dist, c2]; } } if (best) return {self: best[1]}; }
         return null; };
-      const gh = document.createElement('div'); gh.className = 'st-gh'; g.appendChild(gh); let tgt = Object.assign({}, b0), far = false;
+      const gh = document.createElement('div'); gh.className = 'st-gh'; g.appendChild(gh); let tgt = Object.assign({}, b0), far = false, lastE = null;
+      const scE = (() => { let e = g.parentElement; while (e && e !== this.shadowRoot) { const cs = getComputedStyle(e); if (/auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 2) return e; e = e.parentElement; } return null; })(), sc0 = scE ? scE.scrollTop : 0;   /* przewijany obszar (telefon) */
+      const asT = setInterval(() => { if (!scE || !lastE) return; const R0 = scE.getBoundingClientRect(), y = lastE.clientY; let d = 0; if (y < R0.top + 70) d = -Math.ceil((R0.top + 70 - y) / 5); else if (y > R0.bottom - 70) d = Math.ceil((y - R0.bottom + 70) / 5); if (d) { const before = scE.scrollTop; scE.scrollTop += d; if (scE.scrollTop !== before) mvm(lastE); } }, 30);
       const place = (q) => { gh.style.gridColumn = (q.x + 1) + ' / span ' + q.w; gh.style.gridRow = (q.y + 1) + ' / span ' + q.h; }; place(tgt); tile.classList.add('st-drag');
-      const mvm = (e) => { const dxp = e.clientX - x0, dyp = e.clientY - y0; if (Math.abs(dxp) > Math.max(8, cw * .45) || Math.abs(dyp) > Math.max(8, rh * .45)) far = true;   /* drobne drgniecie myszy = klikniecie (zaznaczenie) */ tile.style.transform = `translate(${dxp}px, ${dyp}px)`;
+      const mvm = (e) => { lastE = {clientX: e.clientX, clientY: e.clientY}; const dsc = scE ? scE.scrollTop - sc0 : 0, dxp = e.clientX - x0, dyp = e.clientY - y0 + dsc; if (Math.abs(dxp) > Math.max(8, cw * .45) || Math.abs(dyp) > Math.max(8, rh * .45)) far = true;   /* drobne drgniecie myszy = klikniecie (zaznaczenie) */ tile.style.transform = `translate(${dxp}px, ${dyp}px)`;
         tgt = clamp({x: b0.x + Math.round(dxp / cw), y: b0.y + Math.round(dyp / rh), w: b0.w, h: b0.h}); const rs = resolve(tgt); place(rs ? rs.self : tgt); gh.classList.toggle('no', !rs); gh.classList.toggle('sw', !!(rs && rs.other)); };
-      const upm = () => { f.removeEventListener('pointermove', mvm); f.removeEventListener('pointerup', upm); f.removeEventListener('pointercancel', upm); tile.style.transform = ''; tile.classList.remove('st-drag'); gh.remove();
+      const upm = () => { clearInterval(asT); f.removeEventListener('pointermove', mvm); f.removeEventListener('pointerup', upm); f.removeEventListener('pointercancel', upm); tile.style.transform = ''; tile.classList.remove('st-drag'); gh.remove();
         if (!far) { this._stEdSel(id); return; } const rs = resolve(tgt); if (!rs) { this._pToast('Brak miejsca – zmniejsz albo przesuń inne kafelki'); this._stEdRe(); return; }
-        if (rs.self.x === b0.x && rs.self.y === b0.y && !rs.other) { this._stEdSel(id); return; } this._stEdSnap(); L.pos[id] = rs.self; if (rs.other) L.pos[rs.other[0]] = rs.other[1]; E.sel = id; this._stEdRe(); };
+        if (rs.self.x === b0.x && rs.self.y === b0.y && !rs.other && !rs.all) { this._stEdSel(id); return; } this._stEdSnap(); if (rs.all) Object.keys(rs.all).forEach((j) => { L.pos[j] = rs.all[j]; }); L.pos[id] = rs.self; if (rs.other) L.pos[rs.other[0]] = rs.other[1]; E.sel = id; this._stEdRe(); };
       f.addEventListener('pointermove', mvm); f.addEventListener('pointerup', upm); f.addEventListener('pointercancel', upm); return;
     }
     let blocked = false; const mv = (e) => { const dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / rh); let n; const b = L.pos[id];
@@ -3559,7 +3568,7 @@ class AuroraPulseCard extends AuroraBase {
     const hsH = this._pStoHouse(X, o, alOn, hot), alB = alOn ? `<button class="so-alb" data-a="alarmoff"><span class="so-alr"><ha-icon icon="mdi:alarm-light"></ha-icon></span><span><b>WYŁĄCZ ALARM</b><small>${esc(this._alarmSrc())}</small></span><ha-icon icon="mdi:chevron-right"></ha-icon></button>` : '';   /* zywy domek: okna = swiatla w pokojach, dym z komina = ogrzewanie, poswiata = stan domu */
     const mkBan = (q) => { q = q || {}; const on = (k) => q[k] !== false, cols = [];
       if (on('bh')) cols.push('auto'); if (on('bc')) cols.push('auto'); if (on('bw')) cols.push('minmax(0, 1fr)'); if (on('bt')) cols.push('auto');
-      return `<div class="so-k so-ban" style="grid-template-columns:${cols.join(' ') || '1fr'}">${on('bh') ? hsH : ''}
+      return `<div class="so-k so-ban${cols.length <= 1 ? ' so-one' : ''}" style="grid-template-columns:${cols.join(' ') || '1fr'}">${on('bh') ? hsH : ''}
       ${on('bc') ? `<div class="so-clk"><small class="so-hl">${hello}</small><b id="bnTm">--:--</b><small id="bnDt"></small></div>` : ''}
       ${on('bw') ? `<button class="so-wx" data-a="go" data-go="pogoda"><div class="wfx">${this._pWfx || ''}</div><ha-icon icon="${wx[0]}"></ha-icon><span><b>${o.ot === null || o.ot === undefined ? '—' : f1(o.ot) + '°'}</b><small>${esc(wx[1] || '')}${o.oh === null || o.oh === undefined ? '' : ' · ' + Math.round(o.oh) + '%'}</small></span>${(() => { const H = ((this._fc || {}).h || []).filter((x) => new Date(x.datetime).getTime() >= Date.now() - 1800000).slice(1, 5); return H.length ? `<span class="so-wh">${H.map((x) => { const t = new Date(x.datetime), c = WX[x.condition] || ['mdi:weather-cloudy', '']; return `<i><small>${String(t.getHours()).padStart(2, '0')}:00</small><ha-icon icon="${c[0]}"></ha-icon><em>${Math.round(+x.temperature)}°</em></i>`; }).join('')}</span>` : ''; })()}</button>` : ''}
       ${on('bt') ? `<button class="so-thm" data-a="stoth" title="Motyw: ${thm === 'auto' ? 'automatyczny' : thm === 'light' ? 'jasny' : 'ciemny'}"><ha-icon icon="${thm === 'auto' ? 'mdi:theme-light-dark' : thm === 'light' ? 'mdi:white-balance-sunny' : 'mdi:weather-night'}"></ha-icon></button>` : ''}</div>`; };
