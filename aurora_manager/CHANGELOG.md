@@ -12,6 +12,7 @@
 - Studio, telefon: gęstsza siatka edytora – 8 kolumn i wiersze 16 px (było 4 × 44 px); istniejący układ telefonu przelicza się przy otwarciu edytora z zachowaniem rozmiarów kafelków. Kafelek Pogoda w wąskim, wysokim miejscu pokazuje prognozę godzinową pod temperaturą. Żywy domek stoi na środku kafelka.
 - Edytor Studio, telefon: przeciągnięty kafelek wstawia się w wybrane miejsce (także na samą górę), a pozostałe zjeżdżają w dół bez luk; podgląd przewija się sam, gdy kafelek dojdzie do krawędzi. Baner z jedną częścią (np. sam domek) ma ją na środku kafelka.
 - Wygaszacz: dashboardy Studio ze starym wygaszaczem (sprzed wygaszacza z kafelków) dostają w Układ → Wygaszacz ekranu przycisk „Zamień na wygaszacz z kafelków”; po zamianie wygaszacz edytuje się jak ekran główny. Adres się nie zmienia, poprzednia konfiguracja trafia do kopii.
+- Studio: ikona widoku w pasku bocznym i w docku świeci na żółto, gdy w tym widoku (kafelki Światła albo Encja/Przycisk) jest włączone światło; ikona Światła w docku – gdy świeci jakiekolwiek. Kafelek Encja/Przycisk ze światłem: włączone ma ikonę w kolorze światła z poświatą.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -24,6 +25,7 @@
 - Studio, phone: a denser editor grid – 8 columns and 16 px rows (was 4 × 44 px); the existing phone layout is converted when the editor opens, keeping tile sizes. The Weather tile in a narrow, tall spot shows the hourly forecast below the temperature. The Living house is centred in its tile.
 - Studio editor, phone: a dragged tile is inserted where you drop it (also at the very top) and the others move down without gaps; the preview scrolls by itself when the tile reaches the edge. A Banner with a single part (e.g. just the house) centres it in the tile.
 - Screensaver: Studio dashboards with the old screensaver (from before the tile screensaver) get a "Convert to tile screensaver" button in Layout → Screensaver; after converting it is edited like the home screen. The address stays the same and the previous configuration is backed up.
+- Studio: a view icon in the sidebar and dock glows yellow when a light placed in that view (Lights or Entity/Button tiles) is on; the Lights dock icon glows when any light is on. Entity/Button tile with a light: when on, the icon takes the light colour with a glow.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
