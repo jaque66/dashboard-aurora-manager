@@ -7,6 +7,7 @@
 - Studio: kafelek Baner w wąskim miejscu (np. połowa szerokości telefonu) układa domek nad zegarem i chowa pogodę oraz przycisk motywu – może służyć jako „zegar z żywym domkiem” obok kafelka Pogoda.
 - Studio: animacja pogody w kafelkach (śnieg, deszcz, chmury, słońce) obejmuje cały kafelek – płatki i krople spadają do dolnej krawędzi niezależnie od wysokości kafelka. Kafelek „Stan domu” nazywa się teraz „Żywy domek”.
 - Studio: nowy kafelek **„Zegar i żywy domek”** w katalogu (Podstawowe) – domek i zegar obok siebie, a w wąskim, wysokim kafelku domek nad zegarem; zegar odświeża się w każdym takim kafelku i banerze (wcześniej tylko w pierwszym).
+- Studio, kafelek Powiadomienia, zakładka Szkoła: dotknięcie wpisu otwiera widok Szkoła u tego ucznia na właściwej zakładce (nowa ocena → Oceny, wiadomości → Wiadomości, uwagi i nieobecności → Frekwencja, zmiany w planie → Plan, sprawdziany → Zadania).
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -14,6 +15,7 @@
 - Studio: the Banner tile in a narrow spot (e.g. half of a phone width) puts the house above the clock and hides the weather and theme button – usable as a “clock with the living house” next to a Weather tile.
 - Studio: the weather animation in tiles (snow, rain, clouds, sun) covers the whole tile – flakes and drops fall to the bottom edge whatever the tile height. The “House status” tile is now called “Living house”.
 - Studio: new **“Clock & living house”** tile in the catalogue (Basic) – house and clock side by side, house above the clock in a narrow, tall tile; the clock updates in every such tile and banner (previously only the first one).
+- Studio, Notifications tile, School tab: tapping an entry opens the School view for that student on the right tab (new grade → Grades, messages → Messages, notes and absences → Attendance, timetable changes → Timetable, tests → Tasks).
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09

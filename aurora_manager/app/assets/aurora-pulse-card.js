@@ -3941,6 +3941,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'clp') { this._call('climate', 'set_preset_mode', {entity_id: b.dataset.e, preset_mode: b.dataset.v}); return; }
     if (a === 'mpp') { this._call('media_player', 'media_play_pause', {entity_id: b.dataset.e}); return; }
     if (a === 'mpv') { this._call('media_player', b.dataset.d === '1' ? 'volume_up' : 'volume_down', {entity_id: b.dataset.e}); return; }
+    if (a === 'skgo') { this._pSk = Object.assign(this._pSk || {}, {k: b.dataset.k, t: b.dataset.t || 'przeglad'}); if (this._vw && this._vw.k === 'szkola') { this._pVRender(true); const v = this.shadowRoot.getElementById('vb'); if (v) v.scrollTop = 0; } else this._pGo('szkola'); return; }   /* powiadomienie szkolne -> sekcja widoku Szkola */
     if (a === 'skp') { this._pSk.k = b.dataset.k; this._pVRender(true); return; }
     if (a === 'skt') { this._pSk.t = b.dataset.t; this._pVRender(true); const v = this.shadowRoot.getElementById('vb'); v.scrollTop = 0; return; }
     if (a === 'skform') { const q = (this._skS() || []).find((x) => x.k === this._pSk.k) || (this._skS() || [])[0]; if (!q) return; this._pSkF = {mode: b.dataset.m, k: q.k}; if (b.dataset.m === 'msg') this._skRcpt(q).then(() => this._pSkFR()); this._pOpen('skform'); return; }

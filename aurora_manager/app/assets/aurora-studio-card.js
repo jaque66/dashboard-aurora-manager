@@ -2010,6 +2010,7 @@ ${MD_VARS_CSS}
 #root.sto .st .wfx .cl { height: 46%; } #root.sto .st .wfx .sun { width: 80%; right: -20%; top: -20%; }
 #root.sto .st > .so-ban.so-ch, #root.sto.sto-m .st > .so-ban.so-ch { justify-content: center; align-items: center !important; grid-template-areas: "h c" !important; grid-template-columns: auto auto !important; } #root.sto .st > .so-ban.so-ch .so-clk { align-items: center !important; text-align: center; } #root.sto .st > .so-ban.so-ch .so-clk b { font-size: min(72px, 46cqh, 17cqw) !important; }
 @container (max-width: 330px) and (min-height: 150px) { #root.sto .st > .so-ban.so-ch, #root.sto.sto-m .st > .so-ban.so-ch { grid-template-areas: "h" "c" !important; grid-template-columns: 1fr !important; flex-direction: column !important; } #root.sto .st > .so-ban.so-ch .so-clk b { font-size: min(44px, 21cqw, 20cqh) !important; } }
+#root.sto button.so-sn { width: 100%; border: 0; background: var(--s-soft); color: inherit; font: inherit; text-align: left; cursor: pointer; } #root.sto button.so-sn:active { filter: brightness(1.15); } #root.sto .so-sn .so-sgo { margin-left: auto; flex: none; color: var(--s-mut); --mdc-icon-size: 18px; }
 /* edytor */
 #root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
 #root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
@@ -3236,15 +3237,15 @@ class AuroraPulseCard extends AuroraBase {
   }
   _pStoSkNewH() {   /* zakladka Szkola: co dokladnie przybylo od ostatniego obejrzenia (ocena, wiadomosci, uwagi, zmiany w planie, sprawdziany, nieobecnosci) */
     const D = this._stoSkD || {}, st = this._hass.states, J = (x) => { try { const v = typeof x === 'string' ? JSON.parse(x.replace(/'/g, '"')) : x; return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-    const it = (ic, col, t, sub) => `<div class="so-sn"><span class="so-ni" style="--cc:${col}"><ha-icon icon="${ic}"></ha-icon></span><span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
     let out = '';
     (this._skS ? this._skS() : []).forEach((q) => { const d = D[q.k]; if (!d) return; const E = (x) => st[this._skE(q.k, x)], L = [];
-      if (d.g) { const g = E('ostatnia_ocena'), a = (g && g.attributes) || {}; L.push(it('mdi:star-circle-outline', '#f0b840', 'Nowa ocena: ' + (g ? g.state : ''), [a.przedmiot, a.kolumna].filter(Boolean).join(' · '))); }
-      if (d.u) { const m = E('nieprzeczytane_wiadomosci'), ls = J(m && m.attributes.ostatnie).slice(0, 3).map((x) => typeof x === 'string' ? x : (x.temat || x.tytul || x.subject || x.title || '') + (x.nadawca || x.od ? ' – ' + (x.nadawca || x.od) : '')).filter(Boolean); L.push(it('mdi:email-outline', '#3b8fd4', d.u === 1 ? 'Nowa wiadomość' : d.u + ' nowe wiadomości', ls.join(' · '))); }
-      if (d.n) { const u = E('uwagi'), a = (u && u.attributes) || {}; L.push(it('mdi:alert-circle-outline', '#e8604f', d.n === 1 ? 'Nowa uwaga' : d.n + ' nowe uwagi', (a.negatywne ? 'negatywne: ' + a.negatywne : '') + (a.pozytywne && +a.pozytywne ? ' · pozytywne: ' + a.pozytywne : ''))); }
-      if (d.z) { const z = E('zmiany_w_planie_7_dni'), ls = J(z && z.attributes.zmiany).slice(0, 3).map((x) => typeof x === 'string' ? x : [x.przedmiot || x.lekcja, x.opis || x.zmiana || x.typ, x.data].filter(Boolean).join(' – ')).filter(Boolean); L.push(it('mdi:calendar-alert', '#a06ad8', d.z === 1 ? 'Zmiana w planie' : d.z + ' zmiany w planie', ls.join(' · '))); }
-      if (d.e) L.push(it('mdi:clipboard-text-outline', '#2f9e7a', d.e === 1 ? 'Nowy sprawdzian' : d.e + ' nowe sprawdziany', 'w najbliższych 7 dniach'));
-      if (d.j) L.push(it('mdi:file-document-alert-outline', '#f0a04b', d.j + ' do usprawiedliwienia', 'nieobecności bez usprawiedliwienia'));
+      const it = (ic, col, t, sub, tab) => `<button class="so-sn" data-a="skgo" data-k="${esc(q.k)}" data-t="${tab}"><span class="so-ni" style="--cc:${col}"><ha-icon icon="${ic}"></ha-icon></span><span><b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><ha-icon class="so-sgo" icon="mdi:chevron-right"></ha-icon></button>`;   /* klikniecie: widok Szkola, ten uczen, ta zakladka */
+      if (d.g) { const g = E('ostatnia_ocena'), a = (g && g.attributes) || {}; L.push(it('mdi:star-circle-outline', '#f0b840', 'Nowa ocena: ' + (g ? g.state : ''), [a.przedmiot, a.kolumna].filter(Boolean).join(' · '), 'oceny')); }
+      if (d.u) { const m = E('nieprzeczytane_wiadomosci'), ls = J(m && m.attributes.ostatnie).slice(0, 3).map((x) => typeof x === 'string' ? x : (x.temat || x.tytul || x.subject || x.title || '') + (x.nadawca || x.od ? ' – ' + (x.nadawca || x.od) : '')).filter(Boolean); L.push(it('mdi:email-outline', '#3b8fd4', d.u === 1 ? 'Nowa wiadomość' : d.u + ' nowe wiadomości', ls.join(' · '), 'wiadomosci')); }
+      if (d.n) { const u = E('uwagi'), a = (u && u.attributes) || {}; L.push(it('mdi:alert-circle-outline', '#e8604f', d.n === 1 ? 'Nowa uwaga' : d.n + ' nowe uwagi', (a.negatywne ? 'negatywne: ' + a.negatywne : '') + (a.pozytywne && +a.pozytywne ? ' · pozytywne: ' + a.pozytywne : ''), 'frekwencja')); }
+      if (d.z) { const z = E('zmiany_w_planie_7_dni'), ls = J(z && z.attributes.zmiany).slice(0, 3).map((x) => typeof x === 'string' ? x : [x.przedmiot || x.lekcja, x.opis || x.zmiana || x.typ, x.data].filter(Boolean).join(' – ')).filter(Boolean); L.push(it('mdi:calendar-alert', '#a06ad8', d.z === 1 ? 'Zmiana w planie' : d.z + ' zmiany w planie', ls.join(' · '), 'plan')); }
+      if (d.e) L.push(it('mdi:clipboard-text-outline', '#2f9e7a', d.e === 1 ? 'Nowy sprawdzian' : d.e + ' nowe sprawdziany', 'w najbliższych 7 dniach', 'zadania'));
+      if (d.j) L.push(it('mdi:file-document-alert-outline', '#f0a04b', d.j + ' do usprawiedliwienia', 'nieobecności bez usprawiedliwienia', 'frekwencja'));
       if (L.length) out += `<div class="so-sg"><b class="so-sbh">${esc(String(q.nm).split(' ')[0])} · nowe</b>${L.join('')}</div>`; });
     return out || '<div class="so-em">Nic nowego od ostatniego sprawdzenia</div>';
   }
@@ -4725,6 +4726,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'clp') { this._call('climate', 'set_preset_mode', {entity_id: b.dataset.e, preset_mode: b.dataset.v}); return; }
     if (a === 'mpp') { this._call('media_player', 'media_play_pause', {entity_id: b.dataset.e}); return; }
     if (a === 'mpv') { this._call('media_player', b.dataset.d === '1' ? 'volume_up' : 'volume_down', {entity_id: b.dataset.e}); return; }
+    if (a === 'skgo') { this._pSk = Object.assign(this._pSk || {}, {k: b.dataset.k, t: b.dataset.t || 'przeglad'}); if (this._vw && this._vw.k === 'szkola') { this._pVRender(true); const v = this.shadowRoot.getElementById('vb'); if (v) v.scrollTop = 0; } else this._pGo('szkola'); return; }   /* powiadomienie szkolne -> sekcja widoku Szkola */
     if (a === 'skp') { this._pSk.k = b.dataset.k; this._pVRender(true); return; }
     if (a === 'skt') { this._pSk.t = b.dataset.t; this._pVRender(true); const v = this.shadowRoot.getElementById('vb'); v.scrollTop = 0; return; }
     if (a === 'skform') { const q = (this._skS() || []).find((x) => x.k === this._pSk.k) || (this._skS() || [])[0]; if (!q) return; this._pSkF = {mode: b.dataset.m, k: q.k}; if (b.dataset.m === 'msg') this._skRcpt(q).then(() => this._pSkFR()); this._pOpen('skform'); return; }
