@@ -2980,6 +2980,10 @@ class AuroraPulseCard extends AuroraBase {
       h += '<h2>Najbliższe wydarzenia</h2>' + (list.length ? list.map((e) => { const hm = e.ad ? 'Cały dzień' : String(e.s.getHours()).padStart(2, '0') + ':' + String(e.s.getMinutes()).padStart(2, '0'), dd = Math.round((new Date(e.s.getFullYear(), e.s.getMonth(), e.s.getDate()) - d0) / 86400000);
         return `<div class="ev"><div class="dt"><span><b>${e.s.getDate()}</b><small>${MONTHS[e.s.getMonth()].slice(0, 3)}</small></span></div><div><div class="tt">${esc(e.t)}</div><div class="wn">${dd === 0 ? 'Dziś' : dd === 1 ? 'Jutro' : DAYS[e.s.getDay()]} · ${hm}</div></div></div>`; }).join('') : '<div class="empty">Brak nadchodzących wydarzeń</div>')
         + '<button class="row" data-a="go" data-go="kalendarz" style="margin-top:12px"><ha-icon icon="mdi:calendar-month-outline"></ha-icon><div><b>Cały kalendarz</b><small>najbliższe tygodnie</small></div></button>';
+    } else if (kind === 'mppick') {   /* kafelek Media: wybor odtwarzacza, gdy nic nie gra */
+      const L = this._mpPick || [], SN = {playing: 'gra', paused: 'wstrzymany', idle: 'bezczynny', on: 'włączony', off: 'wyłączony', standby: 'uśpiony', unavailable: 'niedostępny', unknown: 'nieznany'};
+      h += '<h2>Wybierz urządzenie</h2>' + (L.length ? L.map((e) => { const o = this._hass.states[e], a = o.attributes || {}, ar = this._pArea ? this._pArea(e) : '', na = o.state === 'unavailable';
+        return `<button class="row" data-a="stomi" data-e="${esc(e)}"${na ? ' style="opacity:.5"' : ''}><ha-icon icon="${esc(a.icon || (/radio/i.test(e) ? 'mdi:radio' : /tv|dekoder|stick|box/i.test(e) ? 'mdi:television' : 'mdi:speaker'))}"></ha-icon><div><b>${esc(a.friendly_name || e)}</b><small>${esc([ar, SN[o.state] || o.state].filter(Boolean).join(' · '))}</small></div></button>`; }).join('') : '<div class="empty">Brak wybranych urządzeń – zaznacz je w Managerze</div>');
     } else if (kind === 'light') {
       const e = this._lE, o = this._hass.states[e]; if (!o) return; const a = o.attributes || {}, M = a.supported_color_modes || [], on = o.state === 'on', br = a.brightness != null ? Math.round(a.brightness / 2.55) : (on ? 100 : 0);
       const hasBr = M.some((m) => m !== 'onoff'), hasCol = M.some((m) => ['hs', 'rgb', 'rgbw', 'rgbww', 'xy'].includes(m)), hasCt = M.includes('color_temp') || (hasCol && a.min_color_temp_kelvin), kmin = a.min_color_temp_kelvin || 2000, kmax = a.max_color_temp_kelvin || 6500;
@@ -3895,6 +3899,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'stomp') { this._call('media_player', b.dataset.s, {entity_id: b.dataset.e}); return; }
     if (a === 'stotog') { const e = b.dataset.e, dom = e.split('.')[0]; if (dom === 'button' || dom === 'input_button') this._call(dom, 'press', {entity_id: e}); else if (dom === 'script' || dom === 'scene') this._call(dom, 'turn_on', {entity_id: e}); else if (dom === 'lock') this._call('lock', this._s(e) === 'locked' ? 'unlock' : 'lock', {entity_id: e}); else this._call('homeassistant', 'toggle', {entity_id: e}); return; }
     if (a === 'stomi') { this._pMI(b.dataset.e); return; }
+    if (a === 'stompick') { this._mpPick = (b.dataset.l || '').split(',').filter((x) => x && this._hass.states[x]); this._pSheet('mppick'); return; }
     if (a === 'mpsh') { this._call('media_player', 'shuffle_set', {entity_id: b.dataset.e, shuffle: b.dataset.v === '1'}); return; }
     if (a === 'mprp') { this._call('media_player', 'repeat_set', {entity_id: b.dataset.e, repeat: b.dataset.v}); return; }
     if (a === 'mpmu') { this._call('media_player', 'volume_mute', {entity_id: b.dataset.e, is_volume_muted: b.dataset.v === '1'}); return; }
