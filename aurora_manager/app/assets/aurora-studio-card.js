@@ -1889,11 +1889,11 @@ ${MD_VARS_CSS}
 #root.sto .so.so-t { display: flex !important; flex-direction: column; gap: 12px; height: 100%; min-height: 0; grid-template-columns: none !important; }
 #root.sto .st-al { flex: none; }
 #root.sto .st-g { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-template-rows: repeat(var(--r), minmax(0, 1fr)); gap: 12px; }
-#root.sto .st-g.m { flex: none; grid-template-rows: none; grid-auto-rows: 44px; }
+#root.sto .st-g.m { flex: none; grid-template-rows: none; grid-auto-rows: var(--rh, 44px); }
 #root.sto .st { position: relative; min-width: 0; min-height: 0; container-type: size; }
 #root.sto .st > .so-k { position: absolute; inset: 0; margin: 0 !important; box-sizing: border-box; overflow: hidden; }
 #root.sto .st-dk { background: var(--s-grn) !important; color: #f2f7fc; border: 0 !important; }
-#root.sto .st-house { display: grid; place-items: center; padding: 6px !important; } #root.sto .st-house .so-hb { width: 100%; height: 100%; display: grid; place-items: center; } #root.sto .st-house .so-hs { width: min(92cqw, 120cqh) !important; height: auto !important; max-height: 92cqh; }
+#root.sto .st-house { display: grid; place-items: center; padding: 6px !important; } #root.sto .st-house { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; } #root.sto .st-house .so-hb { width: 100%; height: 100%; display: grid; place-items: center; grid-column: 1 / -1; grid-row: 1 / -1; padding: 0 !important; margin: 0 !important; }   /* domek na srodku kafelka */ #root.sto .st-house .so-hs { width: min(92cqw, 120cqh) !important; height: auto !important; max-height: 92cqh; }
 #root.sto .st-clk { display: flex; align-items: center; justify-content: center; gap: 4cqw; padding: 8px !important; } #root.sto .st-cc { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
 #root.sto .st-tm { font-size: min(48cqh, 24cqw); font-weight: 200; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } #root.sto .st-clk.wx .st-tm { font-size: min(44cqh, 15cqw); }
 #root.sto .st-hl, #root.sto .st-dt { font-size: clamp(10px, min(12cqh, 6cqw), 24px); opacity: .8; } #root.sto .st-dt { margin-top: 1cqh; }
@@ -1927,7 +1927,8 @@ ${MD_VARS_CSS}
 #root.sto .st > .so-rm .so-rt b { font-size: clamp(12px, min(26cqh, 7cqw), 16px); } #root.sto .st > .so-rm .so-rt small { font-size: clamp(10px, 20cqh, 12px); } #root.sto .st > .so-rm .so-rv b { font-size: clamp(16px, min(38cqh, 10cqw), 24px); } #root.sto .st > .so-rm .so-rv small { font-size: clamp(10px, 18cqh, 12px); }
 #root.sto .st-g.ed .st-f.no { border-color: #ff5d73 !important; box-shadow: 0 0 0 2px #ff5d7388 inset; }
 #root.sto .st > .so-nt, #root.sto .st > .so-gd, #root.sto .st > .so-air { display: flex; flex-direction: column; } #root.sto .st > .so-vc { display: flex; flex-direction: row; align-items: center; }
-@container (max-width: 430px) { #root.sto .st-fc { display: none; } } @container (max-width: 300px) { #root.sto .st-ra { display: none; } } @container (max-height: 150px) { #root.sto .so-air .so-ap { display: none; } }
+@container (max-width: 430px) { #root.sto .st-fc { display: none; } }
+@container (max-width: 430px) and (min-height: 150px) { #root.sto .st-wx { flex-direction: column; justify-content: center; align-items: stretch; gap: 3cqh; } #root.sto .st-wx .st-fc { display: flex; margin: 0; height: auto; justify-content: space-between; gap: 4px; } #root.sto .st-wx .st-fc i { flex: 1; min-width: 0; padding: 5px 2px; gap: 1px; } #root.sto .st-wx .st-fc i:nth-child(n+4) { display: none; } #root.sto .st-wx .st-fc small { font-size: 10px; } #root.sto .st-wx .st-fc em { font-size: 12px; } #root.sto .st-wx .st-fc ha-icon { --mdc-icon-size: 16px; } }   /* waski, wysoki kafelek Pogoda: prognoza pod temperatura */ @container (max-width: 300px) { #root.sto .st-ra { display: none; } } @container (max-height: 150px) { #root.sto .so-air .so-ap { display: none; } }
 #root.sto .st > .so-nt .so-nl { flex: 1 1 auto; min-height: 0; overflow: auto; }
 #root.sto .st-fu, #root.sto .st-en, #root.sto .st-cv, #root.sto .st-th { display: flex; flex-direction: column; } #root.sto .st-fu .so-fu, #root.sto .st-cvl, #root.sto .st-enl { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 6px; }
 #root.sto .st-enl > div { display: flex; align-items: center; gap: 10px; background: var(--s-soft); border-radius: 14px; padding: 8px 10px; } #root.sto .st-enl span:nth-child(2) { flex: 1; font-size: 13px; color: var(--s-mut); } #root.sto .st-enl b { font-size: clamp(14px, 9cqh, 20px); font-weight: 500; }
@@ -2017,7 +2018,7 @@ ${MD_VARS_CSS}
 /* edytor */
 #root.sto .st-g.ed .st > :not(.st-f) { pointer-events: none !important; }
 #root.sto .st-grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(120,170,230,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,170,230,.16) 1px, transparent 1px); background-size: calc((100% + 12px) / var(--c)) calc((100% + 12px) / var(--r)); }
-#root.sto .st-g.m .st-grid { background-size: calc((100% + 12px) / var(--c)) 56px; }
+#root.sto .st-g.m .st-grid { background-size: calc((100% + 12px) / var(--c)) calc(var(--rh, 44px) + 12px); }
 #root.sto .st-f { position: absolute; inset: 0; z-index: 5; border: 2px solid rgba(103,170,249,.85); border-radius: 22px; background: rgba(10,20,40,.18); cursor: grab; touch-action: none; pointer-events: auto !important; } #root.sto .st.sel .st-f { border-color: #ffc861; box-shadow: 0 0 0 2px #ffc861; background: rgba(255,200,97,.08); }
 #root.sto .st-f span { position: absolute; left: 8px; top: 8px; background: rgba(8,16,30,.85); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 10px; display: flex; gap: 6px; align-items: center; max-width: calc(100% - 16px); overflow: hidden; white-space: nowrap; } #root.sto .st-f small { opacity: .7; font-weight: 500; }
 #root.sto .st-z { position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; border-right: 4px solid #67c8f9; border-bottom: 4px solid #67c8f9; border-radius: 0 0 14px 0; cursor: nwse-resize; }
@@ -3289,8 +3290,8 @@ class AuroraPulseCard extends AuroraBase {
       const S0 = T.s || {}, A0 = T.a || {}, sc = S0.z && S0.z !== 100 ? S0.z / 100 : 0, cls = (S0.bg === 'none' ? ' st-bg0' : S0.bg ? ' st-bgc' : '') + (S0.nb ? ' st-nb' : '') + (S0.ns ? ' st-ns' : '') + (S0.r != null ? ' st-rd' : '') + (sc ? ' st-sc' : '') + (!vis ? ' st-hid' : '');
       const sty = (S0.bg && S0.bg !== 'none' ? `;--tbg:${esc(S0.bg)}` : '') + (S0.r != null ? `;--trad:${+S0.r}px` : '') + (sc ? `;--tz:${sc}` : '');
       return `<div class="st st-${T.t}${E && E.sel === id ? ' sel' : ''}${cls}" data-tid="${id}"${A0.tap && A0.tap.k ? ' data-ta="1"' : ''}${A0.hold && A0.hold.k ? ' data-th="1"' : ''} style="grid-column:${b.x + 1} / span ${b.w};grid-row:${b.y + 1} / span ${b.h}${sty}">${h}${E ? `<div class="st-f" data-tid="${id}"><span>${esc(T.t === 'entity' && T.p && T.p.mode === 'button' ? 'Przycisk' : this._pStoTName(T.t))}${T.t === 'room' ? ' · ' + esc(((this._roomsL().find((r) => r.id === (T.p || {}).r)) || {}).name || '?') : ''}<small>${b.w}×${b.h}</small></span>${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => `<i class="st-z h-${d}" data-h="${d}"></i>`).join('')}</div>` : ''}</div>`; }).join('');
-    const rows = ph ? Math.max(8, ...ids.map((id) => pos[id].y + pos[id].h)) + (E ? 4 : 0) : (L.rows || 16), cols = L.cols || (ph ? 4 : 24);
-    return `<div class="so so-t${ph ? ' m' : ''}${vid ? ' so-tv' : ''}">${P.alB && !vid ? '<div class="st-al">' + P.alB + '</div>' : ''}<div class="st-g${ph ? ' m' : ''}${E ? ' ed' : ''}" style="--c:${cols};--r:${rows}">${E ? '<div class="st-grid"></div>' : ''}${html}</div></div>`;
+    const cols = L.cols || (ph ? 4 : 24), prh = ph ? (L.rh || (cols >= 8 ? 16 : 44)) : 0, rows = ph ? Math.max(cols >= 8 ? 16 : 8, ...ids.map((id) => pos[id].y + pos[id].h)) + (E ? (cols >= 8 ? 8 : 4) : 0) : (L.rows || 16);
+    return `<div class="so so-t${ph ? ' m' : ''}${vid ? ' so-tv' : ''}">${P.alB && !vid ? '<div class="st-al">' + P.alB + '</div>' : ''}<div class="st-g${ph ? ' m' : ''}${E ? ' ed' : ''}" style="--c:${cols};--r:${rows}${ph ? ';--rh:' + prh + 'px' : ''}">${E ? '<div class="st-grid"></div>' : ''}${html}</div></div>`;
   }
   _pStoVis(v) {   /* widocznosc kafelka: uzytkownicy + warunek stanu encji */
     if (!v || !this._hass) return true; const u = this._hass.user;
@@ -3326,11 +3327,11 @@ class AuroraPulseCard extends AuroraBase {
   }
   _stEdCopyLayout(from) {   /* kopiowanie ukladu z innego urzadzenia (tablet <-> komputer skalowanie, telefon - ulozenie po kolei) */
     const E = this._stEd; if (!E || from === E.dev || !E.cfg[from] || !E.cfg[from].pos) return; this._stEdSnap(); const S = E.cfg[from], ph = E.dev === 'phone', sph = from === 'phone', cur = E.cfg[E.dev] || {};
-    const T = ph ? {cols: 4, pos: {}} : {cols: cur.cols || 48, rows: cur.rows || 32, pos: {}}, maxR = ph ? 0 : T.rows, ids = Object.keys(S.pos).sort((a, b) => S.pos[a].y - S.pos[b].y || S.pos[a].x - S.pos[b].x);
+    const T = ph ? {cols: 8, rh: 16, pos: {}} : {cols: cur.cols || 48, rows: cur.rows || 32, pos: {}}, maxR = ph ? 0 : T.rows, ids = Object.keys(S.pos).sort((a, b) => S.pos[a].y - S.pos[b].y || S.pos[a].x - S.pos[b].x);
     const place = (id, w, h) => { for (let hh = h; hh >= 1; hh--) for (let y = 0; y + hh <= (ph ? 400 : maxR); y++) for (let x = 0; x + w <= T.cols; x++) if (this._stEdFits(T, id, x, y, w, hh, maxR)) { T.pos[id] = {x, y, w, h: hh}; return; } };
     if (!ph && !sph) { const kx = T.cols / (S.cols || 24), ky = T.rows / (S.rows || 16); ids.forEach((id) => { const b = S.pos[id], q = {x: Math.round(b.x * kx), y: Math.round(b.y * ky), w: Math.max(1, Math.round(b.w * kx)), h: Math.max(1, Math.round(b.h * ky))}; if (this._stEdFits(T, id, q.x, q.y, q.w, q.h, maxR)) T.pos[id] = q; else place(id, Math.min(q.w, T.cols), q.h); }); }
-    else if (ph) ids.forEach((id) => { const b = S.pos[id]; place(id, b.w >= (S.cols || 48) * .4 ? 4 : 2, Math.max(2, Math.round(b.h * .55))); });
-    else ids.forEach((id) => { const b = S.pos[id]; place(id, Math.round(T.cols * (b.w >= 4 ? .5 : .25)), Math.max(2, Math.round(b.h * 1.7))); });
+    else if (ph) ids.forEach((id) => { const b = S.pos[id]; place(id, b.w >= (S.cols || 48) * .4 ? 8 : 4, Math.max(4, Math.round(b.h * 1.1))); });
+    else ids.forEach((id) => { const sc = S.cols || 4, srh = S.rh || (sc >= 8 ? 16 : 44), b = S.pos[id]; place(id, Math.round(T.cols * (b.w >= sc ? .5 : .25)), Math.max(2, Math.round(b.h * (srh + 12) / 32))); });
     E.cfg[E.dev] = T; E.sel = null; this._stEdRe(); this._pToast('Skopiowano układ z: ' + ({tablet: 'tablet', desktop: 'komputer', phone: 'telefon'})[from]); }
   _pStoViewList() { return Object.keys(PULSE_VIEWS).filter((k) => !['skform', 'pokoj', 'studiov'].includes(k)).map((k) => [k, PULSE_VIEWS[k][0]]).concat(this._pStoViews().map((v) => ['sv:' + v.id, v.name + ' (Studio)'])); }
   _stEdSet(id, key, val) { const E = this._stEd; if (!E || !E.cfg.tiles[id]) return; this._stEdSnap(); const T = E.cfg.tiles[id]; if (val === undefined || val === null || (typeof val === 'object' && !Array.isArray(val) && !Object.keys(val).length)) delete T[key]; else T[key] = val; this._stEdRe(); }
@@ -3436,6 +3437,8 @@ class AuroraPulseCard extends AuroraBase {
         const fr = [...this.shadowRoot.querySelectorAll('.st-f')].reverse().find(inR); if (!fr) return; ev.preventDefault(); ev.stopPropagation(); const hz = [...fr.querySelectorAll('.st-z')].find(inR);
         this._stEdDown({target: hz || fr, clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId, preventDefault() {}, stopPropagation() {}}); };
       window.addEventListener('pointerdown', this._stWinPD, true); }
+    const upPh = (C0) => { const L0 = C0 && C0.phone; if (!L0 || (L0.cols || 4) !== 4 || L0.rh) return; const P0 = {}; Object.keys(L0.pos || {}).forEach((k) => { const b = L0.pos[k]; P0[k] = {x: b.x * 2, y: b.y * 2, w: b.w * 2, h: b.h * 2}; }); C0.phone = {cols: 8, rh: 16, pos: P0}; };   /* gestsza siatka telefonu */
+    upPh(cur); Object.keys(cur.views || {}).forEach((k) => upPh(cur.views[k]));
     this._stEd = {dev, cfg: ed, root: cur, vid: vid || null, hist: [], sel: null}; this._stEd.orig = vid ? '' : JSON.stringify(cur); this.shadowRoot.getElementById('root').classList.add('sted'); this._stEdRe();
   }
   _stEdSnap() { const E = this._stEd; E.hist.push(JSON.stringify(E.cfg)); if (E.hist.length > 60) E.hist.shift(); }
@@ -3464,7 +3467,7 @@ class AuroraPulseCard extends AuroraBase {
   _stEdFits(L, id, x, y, w, h, maxR) { if (x < 0 || y < 0 || x + w > (L.cols || 24) || (maxR && y + h > maxR)) return false; return !Object.keys(L.pos).some((j) => { if (j === id) return false; const b = L.pos[j]; return x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h; }); }
   _stEdAdd(t, props) {
     const E = this._stEd; if (!E) return null; const L = E.cfg[E.dev], ph = E.dev === 'phone', maxR = ph ? 0 : (L.rows || 16), sz = ph ? {w: t === 'clock' || t === 'house' ? 2 : 4, h: 3} : ({banner: [18, 3], clockhouse: [10, 4], gauge: [4, 4], graph: [8, 4], people: [6, 3], alarm: [5, 5], slider: [5, 2], todo: [6, 6], timers: [5, 3], text: [6, 3], house: [3, 3], alerts: [12, 3], clock: [5, 3], weather: [8, 3], lights: [8, 6], room: [6, 2], vac: [5, 2], air: [5, 3], guard: [5, 4], cal: [6, 6], notes: [6, 8], school: [6, 5], fuel: [5, 4], energy: [5, 4], covers: [6, 4], thermo: [4, 3], media: [7, 3], camera: [6, 4], entity: [3, 2]})[t] || [4, 3];
-    const W = ph ? sz.w : Math.max(1, Math.round(sz[0] * (L.cols || 24) / 24)), H = ph ? sz.h : Math.max(1, Math.round(sz[1] * (L.rows || 16) / 16)); let n = 1; while (E.cfg.tiles[t + '-' + n]) n++; const id = t + '-' + n; let spot = null;
+    const W = ph ? Math.round(sz.w * (L.cols || 4) / 4) : Math.max(1, Math.round(sz[0] * (L.cols || 24) / 24)), H = ph ? Math.round(sz.h * 56 / ((L.rh || ((L.cols || 4) >= 8 ? 16 : 44)) + 12)) : Math.max(1, Math.round(sz[1] * (L.rows || 16) / 16)); let n = 1; while (E.cfg.tiles[t + '-' + n]) n++; const id = t + '-' + n; let spot = null;
     for (let hh = H; hh >= 1 && !spot; hh--) for (let ww = W; ww >= 1 && !spot; ww--) for (let y = 0; y + hh <= (ph ? 200 : maxR) && !spot; y++) for (let x = 0; x + ww <= (L.cols || 24) && !spot; x++) if (this._stEdFits(L, id, x, y, ww, hh, maxR)) spot = {x, y, w: ww, h: hh};
     if (!spot) { this._pToast('Brak miejsca – zmniejsz inne kafelki'); return null; }
     this._stEdSnap(); E.cfg.tiles[id] = {t, p: props || {}}; ['tablet', 'desktop', 'phone'].forEach((d) => { if (d !== E.dev && E.cfg[d] && E.cfg[d].pos) { /* na innych urzadzeniach kafelek pojawi sie po ulozeniu */ } }); L.pos[id] = spot; E.sel = id; this._stEdRe(); return id;
@@ -3475,7 +3478,7 @@ class AuroraPulseCard extends AuroraBase {
   }
   _stEdDown(ev) {
     const f = ev.target.closest('.st-f'); if (!f) return; ev.preventDefault(); ev.stopPropagation(); const E = this._stEd, id = f.dataset.tid, L = E.cfg[E.dev], g = this.shadowRoot.querySelector('.st-g'), r = g.getBoundingClientRect(), cs = getComputedStyle(g), gap = parseFloat(cs.columnGap) || 12;
-    const ph = E.dev === 'phone', cw = (r.width + gap) / (L.cols || 24), rh = ph ? 44 + gap : (r.height + gap) / (L.rows || 16), b0 = Object.assign({}, L.pos[id]), hz = ev.target.closest('.st-z'), rz = !!hz, hd = (hz && hz.dataset.h) || 'se', x0 = ev.clientX, y0 = ev.clientY, tile = f.parentElement; let moved = false;
+    const ph = E.dev === 'phone', cw = (r.width + gap) / (L.cols || 24), rh = ph ? (L.rh || ((L.cols || 4) >= 8 ? 16 : 44)) + gap : (r.height + gap) / (L.rows || 16), b0 = Object.assign({}, L.pos[id]), hz = ev.target.closest('.st-z'), rz = !!hz, hd = (hz && hz.dataset.h) || 'se', x0 = ev.clientX, y0 = ev.clientY, tile = f.parentElement; let moved = false;
     try { f.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
     if (!rz) {   /* przesuwanie: kafelek jedzie za palcem nad innymi; po puszczeniu - wolne miejsce, zamiana z kafelkiem pod spodem albo najblizsze wolne */
       const cols = L.cols || 24, mr = ph ? 0 : (L.rows || 16), ov = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

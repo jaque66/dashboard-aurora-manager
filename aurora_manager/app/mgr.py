@@ -869,7 +869,7 @@ def layout_set(path, value):
                             x, y, w, h = (int(b.get(k, 0)) for k in ('x', 'y', 'w', 'h'))
                             if w >= 1 and h >= 1 and x >= 0 and y >= 0 and x + w <= cols and (dev == 'phone' or y + h <= rows):
                                 ps[tid] = {'x': x, 'y': y, 'w': w, 'h': h}
-                    so2[dev] = {'cols': cols, 'pos': ps} if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
+                    so2[dev] = ({'cols': cols, 'pos': ps, 'rh': max(8, min(80, int(d.get('rh'))))} if d.get('rh') else {'cols': cols, 'pos': ps}) if dev == 'phone' else {'cols': cols, 'rows': rows, 'pos': ps}
                 if Sd.get('bg') is False: so2['bg'] = False
                 dk = Sd.get('dock')
                 if isinstance(dk, dict):

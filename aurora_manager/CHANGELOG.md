@@ -9,6 +9,7 @@
 - Studio: nowy kafelek **„Zegar i żywy domek”** w katalogu (Podstawowe) – domek i zegar obok siebie, a w wąskim, wysokim kafelku domek nad zegarem; zegar odświeża się w każdym takim kafelku i banerze (wcześniej tylko w pierwszym).
 - Studio, kafelek Powiadomienia, zakładka Szkoła: dotknięcie wpisu otwiera widok Szkoła u tego ucznia na właściwej zakładce (nowa ocena → Oceny, wiadomości → Wiadomości, uwagi i nieobecności → Frekwencja, zmiany w planie → Plan, sprawdziany → Zadania).
 - Studio na komputerze: na szerokich ekranach treść (pasek boczny, kafelki, widoki) ma najwyżej ok. 1560 px szerokości i stoi na środku strony z marginesami po bokach.
+- Studio, telefon: gęstsza siatka edytora – 8 kolumn i wiersze 16 px (było 4 × 44 px); istniejący układ telefonu przelicza się przy otwarciu edytora z zachowaniem rozmiarów kafelków. Kafelek Pogoda w wąskim, wysokim miejscu pokazuje prognozę godzinową pod temperaturą. Żywy domek stoi na środku kafelka.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -18,6 +19,7 @@
 - Studio: new **“Clock & living house”** tile in the catalogue (Basic) – house and clock side by side, house above the clock in a narrow, tall tile; the clock updates in every such tile and banner (previously only the first one).
 - Studio, Notifications tile, School tab: tapping an entry opens the School view for that student on the right tab (new grade → Grades, messages → Messages, notes and absences → Attendance, timetable changes → Timetable, tests → Tasks).
 - Studio on desktop: on wide screens the content (sidebar, tiles, views) is at most about 1560 px wide and centred on the page with side margins.
+- Studio, phone: a denser editor grid – 8 columns and 16 px rows (was 4 × 44 px); the existing phone layout is converted when the editor opens, keeping tile sizes. The Weather tile in a narrow, tall spot shows the hourly forecast below the temperature. The Living house is centred in its tile.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
