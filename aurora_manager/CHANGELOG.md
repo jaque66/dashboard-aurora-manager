@@ -14,6 +14,7 @@
 - Wygaszacz: dashboardy Studio ze starym wygaszaczem (sprzed wygaszacza z kafelków) dostają w Układ → Wygaszacz ekranu przycisk „Zamień na wygaszacz z kafelków”; po zamianie wygaszacz edytuje się jak ekran główny. Adres się nie zmienia, poprzednia konfiguracja trafia do kopii.
 - Studio: ikona widoku w pasku bocznym i w docku świeci na żółto, gdy w tym widoku (kafelki Światła albo Encja/Przycisk) jest włączone światło; ikona Światła w docku – gdy świeci jakiekolwiek. Kafelek Encja/Przycisk ze światłem: włączone ma ikonę w kolorze światła z poświatą.
 - Kafelek Powiadomienia: nowa opcja „Przewijaj automatycznie, gdy się nie mieszczą” – kafelek pokazuje wszystkie powiadomienia, a lista powoli przewija się sama i łagodnie wraca na początek (pauza po dotknięciu, pod myszką i przy ręcznym przewijaniu). Zakładki, które nie mieszczą się na szerokość, przewijają się w poziomie.
+- Kafelek Media: opcja „Pokazuj aktualnie grający odtwarzacz” – kafelek sam pokazuje to, co gra; gdy gra kilka odtwarzaczy, przełącza się między nimi przeciągnięciem w lewo / prawo (kropki pokazują, który to). Można wybrać, które odtwarzacze śledzić, i który pokazywać, gdy nic nie gra.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -28,6 +29,7 @@
 - Screensaver: Studio dashboards with the old screensaver (from before the tile screensaver) get a "Convert to tile screensaver" button in Layout → Screensaver; after converting it is edited like the home screen. The address stays the same and the previous configuration is backed up.
 - Studio: a view icon in the sidebar and dock glows yellow when a light placed in that view (Lights or Entity/Button tiles) is on; the Lights dock icon glows when any light is on. Entity/Button tile with a light: when on, the icon takes the light colour with a glow.
 - Notifications tile: new option "Scroll automatically when they don't fit" – the tile shows all notifications and the list slowly scrolls by itself and gently returns to the top (pauses on touch, hover and manual scrolling). Tabs that don't fit the width scroll horizontally.
+- Media tile: "Show the currently playing player" option – the tile shows whatever is playing; when several players are playing, swipe left / right to switch between them (dots show which one). You can choose which players to follow and which one to show when nothing is playing.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
