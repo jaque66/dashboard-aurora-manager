@@ -3276,7 +3276,7 @@ class AuroraPulseCard extends AuroraBase {
   _pStoDef() {   /* domyslny uklad = dawny wyglad Studio */
     const T = {}, add = (id, t, p) => { T[id] = {t, p: p || {}}; }, R = this._roomsL();
     add('banner', 'banner'); R.forEach((r) => add('room-' + r.id, 'room', {r: r.id, sty: 'c'}));
-    add('vac', 'vac'); add('air', 'air'); add('guard', 'guard'); add('lights', 'lights'); add('cal', 'cal', {plain: true}); add('notes', 'notes');
+    add('vac', 'vac'); add('air', 'air'); add('guard', 'guard'); add('lights', 'lights'); add('cal', 'cal'); add('notes', 'notes');
     const tab = {cols: 48, rows: 32, pos: {banner: {x: 0, y: 0, w: 34, h: 6}, vac: {x: 0, y: 12, w: 12, h: 4}, air: {x: 0, y: 16, w: 12, h: 7}, guard: {x: 0, y: 23, w: 12, h: 9}, lights: {x: 12, y: 12, w: 22, h: 20}, cal: {x: 34, y: 0, w: 14, h: 11}, notes: {x: 34, y: 11, w: 14, h: 21}}};
     const n = R.length, rc = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 4, rw = Math.floor(34 / rc), rh = n > rc ? 3 : 6;
     R.forEach((r, i) => { const y = 6 + Math.floor(i / rc) * rh; if (y + rh <= 12) tab.pos['room-' + r.id] = {x: (i % rc) * rw, y, w: i % rc === rc - 1 ? 34 - (i % rc) * rw : rw, h: rh}; });
