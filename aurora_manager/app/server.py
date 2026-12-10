@@ -82,7 +82,7 @@ class H(BaseHTTPRequestHandler):
             if p == '/api/layout':
                 b = self._body(); return self._send(200, mgr.layout_set(b.get('path'), b.get('value')))
             if p == '/api/saver':
-                return self._send(200, mgr.saver_create(self._body().get('path')))
+                b = self._body(); return self._send(200, mgr.saver_create(b.get('path'), bool(b.get('convert'))))
             if p == '/api/adopt':
                 return self._send(200, mgr.adopt(self._body().get('path')))
             if p == '/api/preview':

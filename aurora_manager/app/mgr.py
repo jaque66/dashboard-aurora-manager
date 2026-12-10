@@ -652,12 +652,16 @@ def saver_info(path):
         finally:
             await ws.close()
     conf = asyncio.run(run()) or {}
-    has = any(v.get('path') == 'wygaszacz' for v in conf.get('views') or [])
-    return {'path': path, 'has': has}
+    sv = [v for v in conf.get('views') or [] if v.get('path') == 'wygaszacz']
+    found = []; _walk_card({'views': [v for v in conf.get('views') or [] if v.get('path') != 'wygaszacz']}, lambda k: found.append(k))
+    sto = bool(found) and found[0].get('type') == 'custom:aurora-studio-card'
+    svc = [c for c in (sv[0].get('cards') or []) if isinstance(c, dict)] if sv else []
+    tiles = any(c.get('type') == 'custom:aurora-studio-card' and c.get('mode') == 'saver' for c in svc)
+    return {'path': path, 'has': bool(sv), 'studio': sto, 'tiles': tiles, 'legacy': bool(sv) and sto and not tiles}   # legacy: stary wygaszacz bez kafelkow
 
 
-def saver_create(path):
-    """Dodaje widok Wygaszacz (karta aurora-pulse-saver-card z pogoda i alarmami z karty dashboardu). Poprzednia konfiguracja trafia do kopii."""
+def saver_create(path, convert=False):
+    """convert=True: zamienia stary wygaszacz Studio na wygaszacz z kafelkow (karta Studio w trybie wygaszacza). Dodaje widok Wygaszacz (karta aurora-pulse-saver-card z pogoda i alarmami z karty dashboardu). Poprzednia konfiguracja trafia do kopii."""
     path = _lay_path(path)
 
     async def run():
@@ -667,10 +671,22 @@ def saver_create(path):
             conf = r.get('result') if r.get('success') else None
             if not conf:
                 raise RuntimeError('nie udało się odczytać dashboardu /%s' % path)
-            if any(v.get('path') == 'wygaszacz' for v in conf.get('views') or []):
+            svv = [v for v in conf.get('views') or [] if v.get('path') == 'wygaszacz']
+            if svv and not convert:
                 return False
             found = []
-            _walk_card(conf, lambda k: found.append(k))
+            _walk_card({'views': [v for v in conf.get('views') or [] if v.get('path') != 'wygaszacz']}, lambda k: found.append(k))
+            if svv:   # zamiana starego wygaszacza Studio na wygaszacz z kafelkow
+                if not found or found[0].get('type') != 'custom:aurora-studio-card':
+                    raise ValueError('zamiana wygaszacza działa tylko w dashboardzie Studio')
+                bk = os.path.join(DATA, 'adopt_backups'); os.makedirs(bk, exist_ok=True)
+                json.dump(conf, open(os.path.join(bk, '%s-%s.json' % (path, time.strftime('%Y%m%d-%H%M%S'))), 'w', encoding='utf-8'), ensure_ascii=False)
+                svv[0]['cards'] = [dict(json.loads(json.dumps(found[0])), mode='saver')]
+                svv[0].pop('sections', None)
+                r = await c.call({'type': 'lovelace/config/save', 'url_path': path, 'config': conf})
+                if not r.get('success'):
+                    raise RuntimeError('nie udało się zapisać dashboardu: %s' % r.get('error'))
+                return True
             if not found:
                 raise ValueError('w dashboardzie /%s nie ma karty Aurora Pulse' % path)
             card = found[0]; cfg = card.get('cfg') or {}
