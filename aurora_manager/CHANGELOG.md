@@ -16,6 +16,7 @@
 - Kafelek Powiadomienia: nowa opcja „Przewijaj automatycznie, gdy się nie mieszczą” – kafelek pokazuje wszystkie powiadomienia, a lista powoli przewija się sama i łagodnie wraca na początek (pauza po dotknięciu, pod myszką i przy ręcznym przewijaniu). Zakładki, które nie mieszczą się na szerokość, przewijają się w poziomie.
 - Kafelek Media: opcja „Pokazuj aktualnie grający odtwarzacz” – kafelek sam pokazuje to, co gra; gdy gra kilka odtwarzaczy, przełącza się między nimi przeciągnięciem w lewo / prawo (kropki pokazują, który to). Można wybrać, które odtwarzacze śledzić, i który pokazywać, gdy nic nie gra. Opcja „Gdy nic nie gra: napis i wybór urządzenia” – kafelek pisze „Nic nie gra”, a po dotknięciu otwiera okienko z wybranymi odtwarzaczami (pokój i stan); wybrany otwiera sterowanie.
 - Kafelek Kalendarz: domyślnie ma tło jak pozostałe kafelki (wersję bez tła włącza opcja „Bez tła”).
+- Studio: szybsze otwieranie widoków i mniejsze obciążenie słabszych tabletów – automatyczne przewijanie powiadomień działa jako animacja karty graficznej (bez pracy w tle), przewijane napisy sprawdzane tylko po zmianie zawartości, ekran główny pod otwartym widokiem nie jest rysowany, a otwarcie widoku nie wymusza dodatkowego przeliczenia układu.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -32,6 +33,7 @@
 - Notifications tile: new option "Scroll automatically when they don't fit" – the tile shows all notifications and the list slowly scrolls by itself and gently returns to the top (pauses on touch, hover and manual scrolling). Tabs that don't fit the width scroll horizontally.
 - Media tile: "Show the currently playing player" option – the tile shows whatever is playing; when several players are playing, swipe left / right to switch between them (dots show which one). You can choose which players to follow and which one to show when nothing is playing. The "When nothing is playing: label and device picker" option – the tile says "Nothing playing" and a tap opens a window with the chosen players (room and state); picking one opens its controls.
 - Calendar tile: by default it has the same background as other tiles (the "No background" option turns it off).
+- Studio: faster view opening and lower load on weaker tablets – notification auto-scroll runs as a GPU animation (no background work), scrolling labels are checked only after content changes, the home screen under an open view is not painted, and opening a view no longer forces an extra layout pass.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09

@@ -2815,7 +2815,8 @@ class AuroraPulseCard extends AuroraBase {
       ${mu ? `<button class="qb gl in${muOn ? ' on' : ''}" style="--i:12;--qc:#ff7a8a" data-a="mute"><ha-icon icon="${muOn ? 'mdi:microphone-off' : 'mdi:microphone-outline'}"></ha-icon><span><b>Cisza</b><small>asystent ${muOn ? 'wyciszony' : 'słucha'}</small></span></button>` : ''}
       <button class="qb gl in${T.eids.length ? ' on' : ''}" style="--i:13;--qc:${B}" data-a="radio"><ha-icon icon="mdi:radio"></ha-icon><span><b>${T.eids.length ? 'Zatrzymaj radio' : 'Radio'}</b><small>${T.eids.length ? esc(T.title || 'gra') : 'otwórz odtwarzacz'}</small></span></button>`);
     try { this._pBento({iss, alOn, ch, lOn, lAll, rooms, wx, ot, oh, air, LP, hp, hpC}); } catch (e) { /* ekran Kafelki nie moze zablokowac reszty karty */ }
-    if (!this._mqT) this._mqT = setInterval(() => { if (this.isConnected) this._pMarq(); }, 1500);
+    if (!this._mqMO) { this._mqDirty = true; try { this._mqMO = new MutationObserver(() => { this._mqDirty = true; }); this._mqMO.observe(this.shadowRoot, {childList: true, subtree: true}); } catch (x) { this._mqMO = 1; } }   /* przewijane napisy: sprawdzaj tylko po zmianie zawartosci */
+    if (!this._mqT) this._mqT = setInterval(() => { if (this.isConnected && this._mqDirty) { this._mqDirty = false; this._pMarq(); } }, 1500);
     /* orb asystenta + alarm */
     const ast = this._s(this._sat()), orb = this.shadowRoot.getElementById('orb'); ['listening', 'processing', 'responding'].forEach((k) => orb.classList.toggle('st-' + k[0], ast === k));
     const alm = this.shadowRoot.getElementById('alm'); alm.classList.toggle('on', alOn && !this._tb);
@@ -3111,7 +3112,8 @@ class AuroraPulseCard extends AuroraBase {
     this._pRepl = false;
     if (!this._vw) { try { history.pushState({pulse: 1}, ''); this._pushed = true; } catch (e) { this._pushed = false; } }
     this._vw = {k, a}; this._pOv(null); this._pg.vb = null; this._radioEl = null; this._tvEl = null;
-    const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); vw.classList.remove('on', 'out'); void vw.offsetWidth; vw.classList.add('on');
+    const vw = this.shadowRoot.getElementById('vw'), rt0 = this.shadowRoot.getElementById('root'); clearTimeout(this._vwT); clearTimeout(this._vwHT); if (vw.classList.contains('on') && !vw.classList.contains('out')) { vw.classList.remove('on'); requestAnimationFrame(() => { if (this._vw) vw.classList.add('on'); }); } else { vw.classList.remove('on', 'out'); vw.classList.add('on'); }   /* bez wymuszonego przeliczenia ukladu (wolne tablety) */
+    this._vwHT = setTimeout(() => { if (this._vw && rt0) rt0.classList.add('vwo'); }, 450);   /* ekran glowny pod otwartym widokiem: nie rysowany */
     this._pTitle(k, a);
     if (k === 'pogoda') this._loadForecast();
     if (k === 'szkola') { try { this._skS().forEach((q) => this._skLoad(q.k)); } catch (e) { /* ignore */ } }
@@ -3122,7 +3124,7 @@ class AuroraPulseCard extends AuroraBase {
     if (this._pushed) { try { history.back(); return; } catch (e) { /* ignore */ } }
     this._pCloseV();
   }
-  _pCloseV() { if (this._ved) { this._ved = null; const sr0 = this.shadowRoot; sr0.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove()); sr0.getElementById('root').classList.remove('ved'); } this._pVacStop(); this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
+  _pCloseV() { if (this._ved) { this._ved = null; const sr0 = this.shadowRoot; sr0.querySelectorAll('#vw .edf, #edbar, #edph').forEach((x) => x.remove()); sr0.getElementById('root').classList.remove('ved'); } this._pVacStop(); this._gdUnl = false; clearTimeout(this._gdUnlT); this._pLeaveSk(); this._pSkN = null; this._vw = null; this._pBusy(); this._vst = []; this._pushed = false; { const vw = this.shadowRoot.getElementById('vw'); clearTimeout(this._vwT); clearTimeout(this._vwHT); { const rt1 = this.shadowRoot.getElementById('root'); if (rt1) rt1.classList.remove('vwo'); } if (vw.classList.contains('on') && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { vw.classList.add('out'); this._vwT = setTimeout(() => { vw.classList.remove('on', 'out'); }, 250); } else vw.classList.remove('on', 'out'); } this._pg.vb = null; this._radioEl = null; this._tvEl = null; }
   _pVRender(force) {
     if (!this._vw || !this._hass) return; if (!force && this._stEd && this._stEd.vid && this._vw.k === 'studiov') return;   /* edytor widoku Studio: bez odswiezania w trakcie edycji */ const k = this._vw.k, vb = this.shadowRoot.getElementById('vb');
     if (k === 'asystent') { if (!vb.querySelector('#chlog')) { vb.innerHTML = `<div class="chst" id="chst"><i></i>Gotowy</div><div class="chlog" id="chlog"></div><form class="askf" id="askf" autocomplete="off"><button type="button" class="mic" data-a="listen" aria-label="Mów"><ha-icon icon="mdi:microphone-message"></ha-icon></button><input id="asktx" type="text" placeholder="Napisz do asystenta…" autocomplete="off"><button type="submit" aria-label="Wyślij"><ha-icon icon="mdi:send"></ha-icon></button></form>`; this._askRefresh(true); } this._askLiveUpdate(); return; }
