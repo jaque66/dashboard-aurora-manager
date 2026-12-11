@@ -18,7 +18,7 @@
 - Kafelek Kalendarz: domyślnie ma tło jak pozostałe kafelki (wersję bez tła włącza opcja „Bez tła”).
 - Studio: szybsze otwieranie widoków i mniejsze obciążenie słabszych tabletów – automatyczne przewijanie powiadomień działa jako animacja karty graficznej (bez pracy w tle), przewijane napisy sprawdzane tylko po zmianie zawartości, ekran główny pod otwartym widokiem nie jest rysowany, a otwarcie widoku nie wymusza dodatkowego przeliczenia układu.
 - Kafelek Pokój: nowy styl „nowoczesny” – ikona pokoju w kolorowym kwadracie z gradientem, większa nazwa, temperatura i wilgotność (na tablecie, komputerze i telefonie).
-- Kafelek Powiadomienia na telefonie: zawsze 3 powiadomienia i przycisk „Pokaż jeszcze n” / „Zwiń”, bez przewijania wewnątrz kafelka (nie blokuje przewijania strony palcem); gdy lista się nie mieści, kafelek sam się wydłuża, a kafelki pod nim przesuwają się niżej.
+- Kafelek Powiadomienia na telefonie: zawsze 3 powiadomienia i przycisk „Pokaż jeszcze n” / „Zwiń”, bez przewijania wewnątrz kafelka (nie blokuje przewijania strony palcem); wysokość kafelka sama dopasowuje się do listy (niższy przy 3 pozycjach, wyższy po rozwinięciu), a kafelki pod nim przesuwają się odpowiednio.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -37,7 +37,7 @@
 - Calendar tile: by default it has the same background as other tiles (the "No background" option turns it off).
 - Studio: faster view opening and lower load on weaker tablets – notification auto-scroll runs as a GPU animation (no background work), scrolling labels are checked only after content changes, the home screen under an open view is not painted, and opening a view no longer forces an extra layout pass.
 - Room tile: new "modern" style – room icon in a coloured gradient square, larger name, temperature and humidity (on tablet, desktop and phone).
-- Notifications tile on phones: always 3 notifications and a "Show n more" / "Collapse" button, with no scrolling inside the tile (no longer blocks page scrolling); when the list does not fit, the tile grows and the tiles below move down.
+- Notifications tile on phones: always 3 notifications and a "Show n more" / "Collapse" button, with no scrolling inside the tile (no longer blocks page scrolling); the tile height adapts to the list (shorter with 3 items, taller when expanded) and the tiles below move accordingly.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
