@@ -21,6 +21,7 @@
 - Kafelek Powiadomienia na telefonie: zawsze 3 powiadomienia i przycisk „Pokaż jeszcze n” / „Zwiń”, bez przewijania wewnątrz kafelka (nie blokuje przewijania strony palcem); wysokość kafelka sama dopasowuje się do listy (niższy przy 3 pozycjach, wyższy po rozwinięciu), a kafelki pod nim przesuwają się odpowiednio.
 - Kreator nowego dashboardu Aurora Studio: podgląd na żywo pokazuje kartę Studio z wybranymi pokojami (wcześniej Pulse), krok „Ekran główny” opisuje układ z kafelków zamiast bloków Pulse, a „Dock i menu” – pasek boczny Studio. Domyślny układ Studio nie dodaje kafelków Odkurzacz i Aurora Guard, gdy ich nie ma.
 - Kreator: dashboard utworzony ze stylem Aurora Studio powstawał jako Pulse (zapis gubił wybrany styl) – naprawione; zmiana stylu w kreatorze przejętego dashboardu zmienia też typ karty. Podsumowanie w kroku „Zapis” dla Studio opisuje kafelki, wygaszacz z kafelków, motyw Studio i pasek boczny zamiast bloków i motywów Pulse.
+- Kreator, krok „Dom”: wybór pogody nie był zapisywany (podgląd się nie zmieniał) – naprawione. Kafelek Światła w Studio pokazuje domyślnie światła zaznaczone w „Światła na ekranie głównym”, więc zmiany listy widać od razu w podglądzie.
 - Kafelek Pokój: wybór wyglądu (kafelkowy, klasyczny, nowoczesny) przeniesiony z zakładki Treść do zakładki Styl.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
@@ -43,6 +44,7 @@
 - Notifications tile on phones: always 3 notifications and a "Show n more" / "Collapse" button, with no scrolling inside the tile (no longer blocks page scrolling); the tile height adapts to the list (shorter with 3 items, taller when expanded) and the tiles below move accordingly.
 - New Aurora Studio dashboard wizard: the live preview shows the Studio card with the selected rooms (was Pulse), the "Home screen" step describes the tile layout instead of Pulse blocks, and "Dock and menu" the Studio sidebar. The default Studio layout skips the Vacuum and Aurora Guard tiles when they are not available.
 - Wizard: a dashboard created with the Aurora Studio style was created as Pulse (saving dropped the chosen style) – fixed; changing the style of an adopted dashboard in the wizard also changes the card type. The "Save" step summary for Studio describes tiles, the tile screensaver, the Studio theme and sidebar instead of Pulse blocks and themes.
+- Wizard, "Home" step: the weather choice was not saved (the preview did not change) – fixed. The Studio Lights tile shows by default the lights ticked in "Lights on the home screen", so list changes show up in the preview right away.
 - Room tile: the look selector (tiles, classic, modern) moved from the Content tab to the Style tab.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
