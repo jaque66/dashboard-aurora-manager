@@ -2618,7 +2618,9 @@ class AuroraPulseCard extends AuroraBase {
   _pTiles(L) { const t = L && L.tablet; return !!(this._tb && t && typeof t === 'object' && !t.native && t.tiles && t.blocks); }   /* uklad kafelkowy: kazdy pokoj i kazde swiatlo to osobny kafelek na siatce */   /* liczba powiadomien w sekcji (Szkola / Teraz) na tym urzadzeniu; 0 = domyslnie */
   _pLySub() {
     const c = this._hass && this._hass.connection; if (this._lySub || !c || !c.subscribeMessage) return; this._lySub = 1;
-    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); if (!this._bed && this._pg) { this._pg.bento = null; if (this._hass) this._pRender(); } }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
+    const LK = this._pLyKey(), LC = (window.__auroraLyC = window.__auroraLyC || {});   /* ostatni uklad: od razu przy nowej karcie (np. powrot z wygaszacza), bez mrugniecia starym ukladem */
+    if (this._lyOv === undefined) { if (LK in LC) this._lyOv = LC[LK]; else { try { const t = localStorage.getItem('aurora_ly:' + LK); if (t) this._lyOv = JSON.parse(t); } catch (x) { /* ignore */ } } }
+    try { c.subscribeMessage((m) => { const v = m && m.value && typeof m.value === 'object' ? m.value : null; LC[LK] = v; try { if (v) localStorage.setItem('aurora_ly:' + LK, JSON.stringify(v)); else localStorage.removeItem('aurora_ly:' + LK); } catch (x) { /* ignore */ } if (JSON.stringify(v) === JSON.stringify(this._lyOv || null)) return; this._lyOv = v; if (!this._ed) this._pTb(); if (this._vw && !this._ved) this._pVRender(true); if (!this._bed && this._pg) { this._pg.bento = null; if (this._hass) this._pRender(); } }, {type: 'frontend/subscribe_system_data', key: this._pLyKey()})
       .then((u) => { this._lyUn = u; }).catch(() => { this._lySub = 0; }); } catch (e) { this._lySub = 0; }
   }
   _pEdDef(rows) {   /* domyslny uklad na gestej siatce 48 kolumn: uklad 24-kolumnowy w podwojnej rozdzielczosci, ostatni rzad dociagniety do dolu */

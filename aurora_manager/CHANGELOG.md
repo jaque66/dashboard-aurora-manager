@@ -23,6 +23,7 @@
 - Kreator: dashboard utworzony ze stylem Aurora Studio powstawał jako Pulse (zapis gubił wybrany styl) – naprawione; zmiana stylu w kreatorze przejętego dashboardu zmienia też typ karty. Podsumowanie w kroku „Zapis” dla Studio opisuje kafelki, wygaszacz z kafelków, motyw Studio i pasek boczny zamiast bloków i motywów Pulse.
 - Kreator, krok „Dom”: wybór pogody nie był zapisywany (podgląd się nie zmieniał) – naprawione. Kafelek Światła w Studio pokazuje domyślnie światła zaznaczone w „Światła na ekranie głównym”, więc zmiany listy widać od razu w podglądzie.
 - Kafelek Pokój: wybór wyglądu (kafelkowy, klasyczny, nowoczesny) przeniesiony z zakładki Treść do zakładki Styl.
+- Studio: po powrocie z wygaszacza (lub przeładowaniu) ekran główny nie pokazuje już przez chwilę starego układu – karta pamięta ostatni układ kafelków i rysuje go od razu, a zmiany z Home Assistanta dociąga w tle.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
 **EN**
@@ -46,6 +47,7 @@
 - Wizard: a dashboard created with the Aurora Studio style was created as Pulse (saving dropped the chosen style) – fixed; changing the style of an adopted dashboard in the wizard also changes the card type. The "Save" step summary for Studio describes tiles, the tile screensaver, the Studio theme and sidebar instead of Pulse blocks and themes.
 - Wizard, "Home" step: the weather choice was not saved (the preview did not change) – fixed. The Studio Lights tile shows by default the lights ticked in "Lights on the home screen", so list changes show up in the preview right away.
 - Room tile: the look selector (tiles, classic, modern) moved from the Content tab to the Style tab.
+- Studio: after returning from the screensaver (or reloading) the home screen no longer briefly shows the old layout – the card remembers the last tile layout and draws it immediately, fetching changes from Home Assistant in the background.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
 ## 4.0.1 – 2026-12-09
