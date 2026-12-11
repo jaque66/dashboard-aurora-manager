@@ -3902,6 +3902,7 @@ class AuroraPulseCard extends AuroraBase {
     if (a === 'stomp') { this._call('media_player', b.dataset.s, {entity_id: b.dataset.e}); return; }
     if (a === 'stotog') { const e = b.dataset.e, dom = e.split('.')[0]; if (dom === 'button' || dom === 'input_button') this._call(dom, 'press', {entity_id: e}); else if (dom === 'script' || dom === 'scene') this._call(dom, 'turn_on', {entity_id: e}); else if (dom === 'lock') this._call('lock', this._s(e) === 'locked' ? 'unlock' : 'lock', {entity_id: e}); else this._call('homeassistant', 'toggle', {entity_id: e}); return; }
     if (a === 'stomi') { this._pMI(b.dataset.e); return; }
+    if (a === 'ntmore') { const m = (this._pMore = this._pMore || {}); m.ntm = !m.ntm; if (this._pg) this._pg.bento = null; this._pRender(); return; }
     if (a === 'stompick') { this._mpPick = (b.dataset.l || '').split(',').filter((x) => x && this._hass.states[x]); this._pSheet('mppick'); return; }
     if (a === 'mpsh') { this._call('media_player', 'shuffle_set', {entity_id: b.dataset.e, shuffle: b.dataset.v === '1'}); return; }
     if (a === 'mprp') { this._call('media_player', 'repeat_set', {entity_id: b.dataset.e, repeat: b.dataset.v}); return; }
