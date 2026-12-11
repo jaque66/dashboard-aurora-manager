@@ -456,7 +456,7 @@ def save(body):
         path = 'aurora-' + path
     msgs = ensure_cards()
     rec = {'id': rid, 'name': name, 'path': path, 'theme': th, 'scheme': body.get('scheme') or '', 'w': body.get('w') or 1280, 'h': body.get('h') or 800, 'cfg': cfg,
-           'blocks': body.get('blocks') or {}, 'nav': body.get('nav') or {}, 'ui': {k: str(v) for k, v in (body.get('ui') or {}).items() if (k == 'roomCols' and str(v) in ('', '1', '2')) or (k == 'style' and str(v) in ('', 'bento'))}, 'modules': body.get('modules') if isinstance(body.get('modules'), list) else [], 'created': (old or {}).get('created') or time.strftime('%Y-%m-%d %H:%M')}
+           'blocks': body.get('blocks') or {}, 'nav': body.get('nav') or {}, 'ui': {k: str(v) for k, v in (body.get('ui') or {}).items() if (k == 'roomCols' and str(v) in ('', '1', '2')) or (k == 'style' and str(v) in ('', 'studio'))}, 'modules': body.get('modules') if isinstance(body.get('modules'), list) else [], 'created': (old or {}).get('created') or time.strftime('%Y-%m-%d %H:%M')}
     if old and old.get('adopted'):
         rec['adopted'] = True; rec['orig'] = old.get('orig') or {}
         card = adopted_card(rec, body.get('touched'))
@@ -605,6 +605,8 @@ def adopted_card(rec, touched):
         if str(ui.get('roomCols')) == '2': card['roomCols'] = '2'
         else: card.pop('roomCols', None)
         card.pop('style', None)   # dawny uklad Kafelki (usuniety); Studio = osobny typ karty
+        if card.get('type') in ('custom:aurora-pulse-card', 'custom:aurora-studio-card'):   # zmiana stylu w kreatorze = zmiana typu karty
+            card['type'] = 'custom:aurora-studio-card' if ui.get('style') == 'studio' else 'custom:aurora-pulse-card'
     return card
 
 

@@ -20,6 +20,7 @@
 - Kafelek Pokój: nowy styl „nowoczesny” – ikona pokoju w kolorowym kwadracie z gradientem, większa nazwa, temperatura i wilgotność (na tablecie, komputerze i telefonie).
 - Kafelek Powiadomienia na telefonie: zawsze 3 powiadomienia i przycisk „Pokaż jeszcze n” / „Zwiń”, bez przewijania wewnątrz kafelka (nie blokuje przewijania strony palcem); wysokość kafelka sama dopasowuje się do listy (niższy przy 3 pozycjach, wyższy po rozwinięciu), a kafelki pod nim przesuwają się odpowiednio.
 - Kreator nowego dashboardu Aurora Studio: podgląd na żywo pokazuje kartę Studio z wybranymi pokojami (wcześniej Pulse), krok „Ekran główny” opisuje układ z kafelków zamiast bloków Pulse, a „Dock i menu” – pasek boczny Studio. Domyślny układ Studio nie dodaje kafelków Odkurzacz i Aurora Guard, gdy ich nie ma.
+- Kreator: dashboard utworzony ze stylem Aurora Studio powstawał jako Pulse (zapis gubił wybrany styl) – naprawione; zmiana stylu w kreatorze przejętego dashboardu zmienia też typ karty. Podsumowanie w kroku „Zapis” dla Studio opisuje kafelki, wygaszacz z kafelków, motyw Studio i pasek boczny zamiast bloków i motywów Pulse.
 - Kafelek Pokój: wybór wyglądu (kafelkowy, klasyczny, nowoczesny) przeniesiony z zakładki Treść do zakładki Styl.
 - Program TV: przyklejane nagłówki kategorii (np. „Ogólne”) mają nieprzezroczyste tło w kolorze widoku – przy przewijaniu nie nakładają się już na kanały.
 
@@ -41,6 +42,7 @@
 - Room tile: new "modern" style – room icon in a coloured gradient square, larger name, temperature and humidity (on tablet, desktop and phone).
 - Notifications tile on phones: always 3 notifications and a "Show n more" / "Collapse" button, with no scrolling inside the tile (no longer blocks page scrolling); the tile height adapts to the list (shorter with 3 items, taller when expanded) and the tiles below move accordingly.
 - New Aurora Studio dashboard wizard: the live preview shows the Studio card with the selected rooms (was Pulse), the "Home screen" step describes the tile layout instead of Pulse blocks, and "Dock and menu" the Studio sidebar. The default Studio layout skips the Vacuum and Aurora Guard tiles when they are not available.
+- Wizard: a dashboard created with the Aurora Studio style was created as Pulse (saving dropped the chosen style) – fixed; changing the style of an adopted dashboard in the wizard also changes the card type. The "Save" step summary for Studio describes tiles, the tile screensaver, the Studio theme and sidebar instead of Pulse blocks and themes.
 - Room tile: the look selector (tiles, classic, modern) moved from the Content tab to the Style tab.
 - TV guide: sticky category headers (e.g. “General”) get an opaque background matching the view – they no longer overlap the channels while scrolling.
 
