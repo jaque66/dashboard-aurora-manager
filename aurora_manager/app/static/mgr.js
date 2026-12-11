@@ -235,20 +235,11 @@ function previewTablet(hide) {
   return `<div class="mock pv tab ${dk ? '' : 'lt'}" style="--pa:${th.a};--pb:${th.b};--pbg:${th.bg}"><div class="pv-rail">${'<i></i>'.repeat(6)}<i class="o"></i></div><div class="pv-grid" style="grid-template-rows:repeat(${R},1fr)">${tiles}</div></div><div class="sub" style="text-align:center;margin-top:6px">Układ tabletu (3 kolumny, siatka automatyczna)</div>`;
 }
 
-/* 5. Ekran glowny - Aurora Studio: podglad ukladu z kafelkow (zamiast blokow Pulse) */
-function previewStudio() {
-  const R = (D.cfg.rooms || []).map((r) => r.name).slice(0, 8), bx = (txt, st, sub) => `<div style="background:#16233a;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 8px;font-size:10.5px;color:#dfe9f5;overflow:hidden;${st || ''}"><b style="font-weight:600">${txt}</b>${sub ? `<div style="opacity:.6;font-size:9.5px;margin-top:2px">${sub}</div>` : ''}</div>`;
-  const rc = Math.min(3, Math.max(1, R.length)), rooms = R.map((n) => bx(esc(n), '', '22,5° · 55%')).join('') || bx('Pokoje');
-  const tab = `<div class="mock" style="background:#0b1220;border-radius:16px;padding:8px;display:grid;grid-template-columns:22px 1fr;gap:8px;aspect-ratio:16/10"><div style="background:#13203a;border-radius:11px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0">${'<i style="width:10px;height:10px;border-radius:50%;background:#2c4a73;display:block"></i>'.repeat(7)}</div>
-    <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;min-height:0"><div style="display:grid;grid-template-rows:auto auto 1fr;gap:6px;min-height:0">${bx('Baner: domek, zegar, pogoda', 'background:linear-gradient(135deg,#123058,#0d2342);min-height:34px')}<div style="display:grid;grid-template-columns:repeat(${rc},1fr);gap:5px">${rooms}</div><div style="display:grid;grid-template-columns:1fr 2fr;gap:6px">${bx('Powietrze · Guard', '', 'odkurzacz')}${bx('Światła', '', 'przełączniki')}</div></div>
-      <div style="display:grid;grid-template-rows:1fr 1.4fr;gap:6px">${bx('Kalendarz', '', 'tydzień, imieniny')}${bx('Powiadomienia', '', 'alarmy, szkoła, paliwa')}</div></div></div>`;
-  const ph = `<div class="mock" style="background:#0b1220;border-radius:22px;padding:8px;width:150px;margin:0 auto;display:flex;flex-direction:column;gap:6px">${bx('Baner', 'background:linear-gradient(135deg,#123058,#0d2342);min-height:40px', 'zegar, pogoda')}${bx('Powiadomienia', 'min-height:46px', '3 + Pokaż jeszcze')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">${R.slice(0, 4).map((n) => bx(esc(n))).join('')}</div><div style="height:16px;border-radius:9px;background:#13203a"></div></div>`;
-  return `<div class="pvs"><div><div class="pvt">Telefon</div>${ph}</div><div><div class="pvt">Tablet / komputer</div>${tab}</div></div>`;
-}
+/* 5. Ekran glowny */
 function stepMain(el) {
   if (D.ui && D.ui.style === 'studio') {   /* Studio: ekran glowny z kafelkow */
-    el.innerHTML = `<div class="cols"><div><div class="card"><h3>Ekran główny Aurora Studio</h3><div class="sub">Ekran główny Studio składa się z kafelków. Po utworzeniu dashboardu dostaniesz gotowy układ: baner z zegarem i pogodą, kafelki wybranych pokoi, światła, powietrze, kalendarz i powiadomienia – osobno dla telefonu, tabletu i komputera.</div><div class="sub" style="margin-top:8px">Kafelki przestawisz, dodasz z katalogu i ustawisz w zakładce <b>Układ</b> (edytor w podglądzie na żywo).</div></div>
-      <div class="card" style="margin-top:12px"><h3>Styl dashboardu</h3><div class="chips"><button data-ui="style" data-v="">Pulse</button><button data-ui="style" data-v="studio" class="on">Studio</button></div></div></div>${previewStudio()}</div>`;
+    el.innerHTML = `<div class="cols"><div><div class="card"><h3>Ekran główny Aurora Studio</h3><div class="sub">Ekran główny Studio składa się z kafelków. Po utworzeniu dashboardu dostaniesz gotowy układ: baner z zegarem i pogodą, kafelki wybranych pokoi, światła, powietrze, kalendarz i powiadomienia – osobno dla telefonu, tabletu i komputera.</div><div class="sub" style="margin-top:8px">Podgląd po lewej pokazuje, jak będzie wyglądał. Kafelki przestawisz, dodasz z katalogu i ustawisz w zakładce <b>Układ</b> (edytor w podglądzie na żywo).</div></div>
+      <div class="card" style="margin-top:12px"><h3>Styl dashboardu</h3><div class="chips"><button data-ui="style" data-v="">Pulse</button><button data-ui="style" data-v="studio" class="on">Studio</button></div></div></div></div>`;
     $$('[data-ui]', el).forEach((b) => b.onclick = () => { D.ui[b.dataset.ui] = b.dataset.v; stepMain(el); }); return;
   }
   const B = D.blocks, nm = Object.fromEntries(INFO.blocks.map((b) => [b.id, b])), vis = B.order.filter((id) => !B.hide.includes(id));
