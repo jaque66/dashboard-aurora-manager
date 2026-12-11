@@ -2501,7 +2501,7 @@ class AuroraPulseCard extends AuroraBase {
   /* parent wywoluje te metody po zaladowaniu danych - w tej karcie nie ma ich elementow */
   _renderSub() { } _applyView() { } _route() { } _school() { } _now() { }
   setConfig(cfg) {
-    this._config = Object.assign({aurora: true}, cfg || {});
+    this._config = Object.assign({aurora: true}, cfg || {}); this._stDefC = null; this._stDefSv = null;   /* nowa konfiguracja (np. szkic z kreatora): przelicz domyslny uklad Studio */
     this._pcOwn = null; PC = PC0; if (this._config.cfg && typeof this._config.cfg === 'object') { PC = Object.assign({}, this._config.empty ? PC_EMPTY : PC0, this._config.cfg); this._pcOwn = PC;  }
     this.shadowRoot.innerHTML = `<style>${PULSE_CSS}</style><div id="root"><div id="xm"></div><div id="sky"><i class="rb r1"></i><i class="rb r2"></i><i class="rb r3"></i></div><div id="fx"></div><canvas id="mxr"></canvas>
       <div id="scroll"><div id="hero"></div><div id="pulse" class="pcd"></div><div id="lc"><div id="wxt"></div><div class="sec in" id="sect" style="--i:5">Teraz</div><div class="chips" id="chips"></div><div id="schl"></div></div>
@@ -3283,7 +3283,7 @@ class AuroraPulseCard extends AuroraBase {
      wlasciwosci wspolne dla wszystkich urzadzen, polozenie i rozmiar osobno; kafelka bez pozycji na danym urzadzeniu nie widac. */
   _pStoSv() { return !!(this._config && this._config.mode === 'saver'); }   /* karta Studio w trybie wygaszacza (widok /wygaszacz) */
   _pStoKey() { const E = this._stEd; if (E) return E.dev; return this._tb ? (this._pDev() === 'desktop' ? 'desktop' : 'tablet') : 'phone'; }
-  _pStoCfg() { if (this._stEd) return this._stEd.root || this._stEd.cfg; const sv = this._pStoSv(), v = this._lyOv && this._lyOv[sv ? 'studioSv' : 'studio']; if (v && v.tiles) return v; if (sv) return this._stDefSv || (this._stDefSv = this._pStoDefSv()); return this._stDefC || (this._stDefC = this._pStoDef()); }
+  _pStoCfg() { if (this._stEd) return this._stEd.root || this._stEd.cfg; const sv = this._pStoSv(), v = !(this._config && this._config.draft) && this._lyOv && this._lyOv[sv ? 'studioSv' : 'studio'];   /* szkic z kreatora Managera: domyslny uklad, bez zapisanego */ if (v && v.tiles) return v; if (sv) return this._stDefSv || (this._stDefSv = this._pStoDefSv()); return this._stDefC || (this._stDefC = this._pStoDef()); }
   _pStoDefSv() {   /* domyslny wygaszacz Studio: duzy zegar, pogoda, alarmy; tlo z animacja pogody */
     const tab = {cols: 24, rows: 16, pos: {clock: {x: 1, y: 2, w: 13, h: 7}, weather: {x: 15, y: 3, w: 8, h: 5}, alerts: {x: 1, y: 11, w: 22, h: 3}}};
     return {bg: true, tiles: {clock: {t: 'clock', p: {}}, weather: {t: 'weather', p: {fc: 'h', n: 3, fx: false}}, alerts: {t: 'alerts', p: {}}}, tablet: tab, desktop: JSON.parse(JSON.stringify(tab)), phone: {cols: 4, pos: {clock: {x: 0, y: 0, w: 4, h: 4}, weather: {x: 0, y: 4, w: 4, h: 3}, alerts: {x: 0, y: 7, w: 4, h: 3}}}};
@@ -3292,13 +3292,15 @@ class AuroraPulseCard extends AuroraBase {
   _pStoDef() {   /* domyslny uklad = dawny wyglad Studio */
     const T = {}, add = (id, t, p) => { T[id] = {t, p: p || {}}; }, R = this._roomsL();
     add('banner', 'banner'); R.forEach((r) => add('room-' + r.id, 'room', {r: r.id, sty: 'c'}));
-    add('vac', 'vac'); add('air', 'air'); add('guard', 'guard'); add('lights', 'lights'); add('cal', 'cal'); add('notes', 'notes');
-    const tab = {cols: 48, rows: 32, pos: {banner: {x: 0, y: 0, w: 34, h: 6}, vac: {x: 0, y: 12, w: 12, h: 4}, air: {x: 0, y: 16, w: 12, h: 7}, guard: {x: 0, y: 23, w: 12, h: 9}, lights: {x: 12, y: 12, w: 22, h: 20}, cal: {x: 34, y: 0, w: 14, h: 11}, notes: {x: 34, y: 11, w: 14, h: 21}}};
+    const hv = this._pVacs ? this._pVacs().length > 0 : true, hg = !!(PC.guard && PC.guard.length);   /* bez odkurzacza / Guard - bez tych kafelkow */
+    if (hv) add('vac', 'vac'); add('air', 'air'); if (hg) add('guard', 'guard'); add('lights', 'lights'); add('cal', 'cal'); add('notes', 'notes');
+    const tab = {cols: 48, rows: 32, pos: {banner: {x: 0, y: 0, w: 34, h: 6}, lights: {x: 12, y: 12, w: 22, h: 20}, cal: {x: 34, y: 0, w: 14, h: 11}, notes: {x: 34, y: 11, w: 14, h: 21}}};
+    { const LC = [hv && ['vac', 4], ['air', 7], hg && ['guard', 9]].filter(Boolean), sw = LC.reduce((a, x) => a + x[1], 0); let yy = 12; LC.forEach((x, i) => { const hh = i === LC.length - 1 ? 32 - yy : Math.round(x[1] * 20 / sw); tab.pos[x[0]] = {x: 0, y: yy, w: 12, h: hh}; yy += hh; }); }
     const n = R.length, rc = n <= 3 ? Math.max(1, n) : n <= 6 ? 3 : 4, rw = Math.floor(34 / rc), rh = n > rc ? 3 : 6;
     R.forEach((r, i) => { const y = 6 + Math.floor(i / rc) * rh; if (y + rh <= 12) tab.pos['room-' + r.id] = {x: (i % rc) * rw, y, w: i % rc === rc - 1 ? 34 - (i % rc) * rw : rw, h: rh}; });
     const ph = {cols: 4, pos: {banner: {x: 0, y: 0, w: 4, h: 5}, notes: {x: 0, y: 5, w: 4, h: 9}}}; let y = 14;
     R.forEach((r, i) => { ph.pos['room-' + r.id] = {x: (i % 2) * 2, y: y + Math.floor(i / 2) * 2, w: 2, h: 2}; }); y += Math.ceil(n / 2) * 2;
-    ph.pos.air = {x: 0, y, w: 4, h: 4}; ph.pos.guard = {x: 0, y: y + 4, w: 4, h: 5};
+    ph.pos.air = {x: 0, y, w: 4, h: 4}; if (hg) ph.pos.guard = {x: 0, y: y + 4, w: 4, h: 5};
     return {tiles: T, tablet: tab, desktop: JSON.parse(JSON.stringify(tab)), phone: ph};
   }
   _pArea(e) { try { const H = this._hass, r = (H.entities || {})[e] || {}, aid = r.area_id || (r.device_id && H.devices && H.devices[r.device_id] ? H.devices[r.device_id].area_id : null); return aid && H.areas && H.areas[aid] ? H.areas[aid].name : ''; } catch (x) { return ''; } }   /* obszar encji z rejestru HA */

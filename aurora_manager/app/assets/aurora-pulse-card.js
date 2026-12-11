@@ -2097,7 +2097,7 @@ class AuroraPulseCard extends AuroraBase {
   /* parent wywoluje te metody po zaladowaniu danych - w tej karcie nie ma ich elementow */
   _renderSub() { } _applyView() { } _route() { } _school() { } _now() { }
   setConfig(cfg) {
-    this._config = Object.assign({aurora: true}, cfg || {});
+    this._config = Object.assign({aurora: true}, cfg || {}); this._stDefC = null; this._stDefSv = null;   /* nowa konfiguracja (np. szkic z kreatora): przelicz domyslny uklad Studio */
     this._pcOwn = null; PC = PC0; if (this._config.cfg && typeof this._config.cfg === 'object') { PC = Object.assign({}, this._config.empty ? PC_EMPTY : PC0, this._config.cfg); this._pcOwn = PC;  }
     this.shadowRoot.innerHTML = `<style>${PULSE_CSS}</style><div id="root"><div id="xm"></div><div id="sky"><i class="rb r1"></i><i class="rb r2"></i><i class="rb r3"></i></div><div id="fx"></div><canvas id="mxr"></canvas>
       <div id="scroll"><div id="hero"></div><div id="pulse" class="pcd"></div><div id="lc"><div id="wxt"></div><div class="sec in" id="sect" style="--i:5">Teraz</div><div class="chips" id="chips"></div><div id="schl"></div></div>

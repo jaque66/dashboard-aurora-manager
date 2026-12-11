@@ -393,7 +393,7 @@ def list_records():
             if old and (r.get('style') != 'pulse' or r['id'] in seen):
                 continue
             seen.add(r['id'])
-            out.append({'id': r['id'], 'name': r.get('name'), 'path': r.get('path'), 'theme': r.get('theme', 'auto'), 'created': r.get('created'), 'adopted': bool(r.get('adopted')), 'rooms': len((r.get('cfg') or {}).get('rooms') or []), 'legacy': old})
+            out.append({'id': r['id'], 'name': r.get('name'), 'path': r.get('path'), 'theme': r.get('theme', 'auto'), 'created': r.get('created'), 'adopted': bool(r.get('adopted')), 'rooms': len((r.get('cfg') or {}).get('rooms') or []), 'legacy': old, 'studio': (r.get('ui') or {}).get('style') == 'studio'})
     return out
 
 
@@ -489,7 +489,7 @@ def external_dashboards():
                     continue
                 r = await c.call({'type': 'lovelace/config', 'url_path': p})
                 if r.get('success') and has_card(r.get('result')):
-                    out.append({'id': 'ha:' + p, 'name': d.get('title') or p, 'path': p, 'theme': '', 'rooms': 0, 'external': True})
+                    out.append({'id': 'ha:' + p, 'name': d.get('title') or p, 'path': p, 'theme': '', 'rooms': 0, 'external': True, 'studio': '"custom:aurora-studio-card"' in json.dumps(r.get('result'))})
         finally:
             await ws.close()
         return out
