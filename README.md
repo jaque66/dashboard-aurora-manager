@@ -1,8 +1,13 @@
 <p align="center"><a href="https://jaque66.github.io/aurora-demo/"><img src="screenshots/aurora-manager-banner.svg" alt="Aurora Manager – dashboardy Home Assistant bez YAML-a / Home Assistant dashboards without YAML" width="100%"></a></p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/status-stable-brightgreen" alt="status"> <img src="https://img.shields.io/badge/Home%20Assistant-add--on-41BDF5" alt="Home Assistant add-on"> <img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaque66%2Fdashboard-aurora-manager%2Fmain%2Faurora_manager%2Fconfig.yaml&query=%24.version&label=version&color=0078b8" alt="version"> <img src="https://img.shields.io/badge/no%20YAML-drag%20%26%20drop-7ef0c4" alt="no YAML">
+<img src="https://img.shields.io/badge/status-archived-lightgrey" alt="status"> <img src="https://img.shields.io/badge/Home%20Assistant-add--on-41BDF5" alt="Home Assistant add-on"> <img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjaque66%2Fdashboard-aurora-manager%2Fmain%2Faurora_manager%2Fconfig.yaml&query=%24.version&label=version&color=0078b8" alt="version"> <img src="https://img.shields.io/badge/no%20YAML-drag%20%26%20drop-7ef0c4" alt="no YAML">
 </p>
+
+> [!IMPORTANT]
+> **Projekt zakończony (archiwum).** Wersja **4.0.2** jest ostatnią wersją Aurora Managera – działa i można jej dalej używać, ale nie będzie już rozwijana. Następcą będzie **Aurora One**: jeden kafelkowy dashboard, w którym Pulse i Studio są motywami (w przygotowaniu).
+>
+> **Project finished (archived).** Version **4.0.2** is the last release of Aurora Manager – it works and can still be used, but it will no longer be developed. Its successor will be **Aurora One**: a single tile-based dashboard where Pulse and Studio are themes (in preparation).
 
 <p align="center"><b>▶ Demo online / Live demo: <a href="https://jaque66.github.io/aurora-demo/">jaque66.github.io/aurora-demo</a></b> · 🇵🇱 <a href="#polski">Polski</a> · 🇬🇧 <a href="#english">English</a> · <a href="aurora_manager/CHANGELOG.md">Changelog</a></p>
 
