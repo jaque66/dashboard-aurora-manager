@@ -1913,6 +1913,17 @@ ${MD_VARS_CSS}
 #root.sto .st-rc, #root.sto .st-rm { position: relative; display: flex; align-items: center; gap: 6px; font-size: clamp(11px, 11cqh, 14px); min-width: 0; } #root.sto .st-rm span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #root.sto .st-rc span { font-weight: 600; margin-right: auto; }
 #root.sto .st-cal { padding: 14px !important; overflow: auto !important; scrollbar-width: none; } #root.sto .st-cal.pl { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 4px !important; }
 #root.sto .st > .so-ban { padding: 18px 24px !important; } #root.sto .st > .so-rm { width: 100%; height: 100%; }
+#root.sto .st > .so-rm.so-rmm { grid-template-columns: min(62px, 80cqh) minmax(0, 1fr) auto !important; gap: clamp(8px, 3.4cqw, 14px) !important; }   /* pokoj: styl nowoczesny - wieksze tresci, ikona w gradiencie */
+#root.sto .st > .so-rm.so-rmm .so-ra { width: min(58px, 76cqh) !important; height: min(58px, 76cqh) !important; border-radius: 30% !important; display: grid; place-items: center; background: linear-gradient(145deg, color-mix(in srgb, var(--rc) 70%, #fff 10%), color-mix(in srgb, var(--rc) 55%, #000 25%)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 18px color-mix(in srgb, var(--rc) 35%, transparent); color: #fff; }
+#root.sto .st > .so-rm.so-rmm .so-ra ha-icon { --mdc-icon-size: min(32px, 44cqh); color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
+#root.sto .st > .so-rm.so-rmm .so-rt b { font-size: clamp(14px, min(32cqh, 7.4cqw), 20px); font-weight: 650; }
+#root.sto .st > .so-rm.so-rmm .so-rt small { font-size: clamp(11px, min(22cqh, 5.5cqw), 14px); gap: 5px; }
+#root.sto .st > .so-rm.so-rmm .so-rt small i { width: 8px; height: 8px; }
+#root.sto .st > .so-rm.so-rmm .so-rv b { font-size: clamp(18px, min(44cqh, 10.4cqw), 30px); }
+#root.sto .st > .so-rm.so-rmm .so-rv small { font-size: clamp(11px, min(22cqh, 5.5cqw), 14px); }
+#root.sto .st > .so-rm.so-rmm .so-lo ha-icon { --mdc-icon-size: clamp(12px, 22cqh, 15px); }
+#root.sto.sto-m .st > .so-rm.so-rmm { grid-template-columns: 48px minmax(0, 1fr) !important; gap: 8px 12px !important; padding: 12px !important; } #root.sto.sto-m .st > .so-rm.so-rmm .so-ra { width: 48px !important; height: 48px !important; } #root.sto.sto-m .st > .so-rm.so-rmm .so-ra ha-icon { --mdc-icon-size: 27px; } #root.sto.sto-m .st > .so-rm.so-rmm .so-rt b { font-size: 17px; } #root.sto.sto-m .st > .so-rm.so-rmm .so-rt small { font-size: 12.5px; } #root.sto.sto-m .st > .so-rm.so-rmm .so-rv b { font-size: 25px; } #root.sto.sto-m .st > .so-rm.so-rmm .so-rv small { font-size: 13px; }   /* telefon: wieksze tresci pokoju */
+@container (max-width: 210px) { #root.sto .st > .so-rm.so-rmm { grid-template-columns: min(48px, 60cqh) minmax(0, 1fr) !important; } #root.sto .st > .so-rm.so-rmm .so-ra { width: min(44px, 56cqh) !important; height: min(44px, 56cqh) !important; } }
 #root.sto .st > .so-ban { padding: min(18px, 9cqh) min(24px, 2.4cqw) !important; gap: min(26px, 2.4cqw) !important; align-items: center !important; overflow: hidden; }
 #root.sto .st > .so-ban .so-hs { width: min(118px, 93cqh) !important; height: min(96px, 76cqh) !important; }
 #root.sto .st > .so-ban .so-clk b { font-size: min(64px, 40cqh, 7.5cqw) !important; } #root.sto .st > .so-ban .so-clk small { font-size: min(14px, 10cqh) !important; margin-top: min(6px, 3cqh); } #root.sto .st > .so-ban .so-clk .so-hl { font-size: min(15px, 10.5cqh) !important; }
@@ -2481,6 +2492,7 @@ const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r
   if (/controller|gamepad/.test(ic)) return 'game';
   if (/pok[oó]j|room|dzieci|kid/i.test(sx) || /flower|teddy|baby|rocket|unicorn/.test(ic)) return 'kid';
   return 'generic'; };
+const ROOM_MOD = {living: 'mdi:sofa-outline', kitchen: 'mdi:pot-steam-outline', bath: 'mdi:bathtub-outline', hall: 'mdi:coat-rack', kid: 'mdi:teddy-bear', game: 'mdi:gamepad-variant-outline', bed: 'mdi:bed-king-outline', office: 'mdi:desk', generic: 'mdi:home-outline'};   /* nowoczesne ikony pokoi (styl kafelka 'm') */
 const roomArt = (r) => `<svg class="art" viewBox="0 0 24 24" aria-hidden="true">${ROOM_LINE[roomKind(r)]}</svg>`;
 
 class AuroraPulseCard extends AuroraBase {
@@ -3417,7 +3429,7 @@ class AuroraPulseCard extends AuroraBase {
     if (t === 'clockhouse') return P.mkBan({bh: true, bc: true, bw: false, bt: false}).replace('class="so-k so-ban"', 'class="so-k so-ban so-ch"');   /* zegar z zywym domkiem */
     if (t === 'room') {
       const r = this._roomsL().find((x) => x.id === p.r); if (!r) return '<div class="so-k so-em">Wybierz pokój w Managerze</div>';
-      if (p.sty === 'c') { const rx = (X.rooms || []).find((x) => x.id === p.r); if (rx) return P.mkRoomC(rx); }
+      if (p.sty === 'c' || p.sty === 'm') { const rx = (X.rooms || []).find((x) => x.id === p.r); if (rx) return P.mkRoomC(rx, p.sty === 'm'); }
       const S = Array.isArray(p.show) ? p.show : ['t', 'h', 'lux', 'occ', 'light', 'art'], sh = (x) => S.indexOf(x) >= 0, pal = this._pal(r.c), t0 = r.t ? this._n(r.t) : null, h0 = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, occ = r.occ && this._s(r.occ) === 'on';
       const LL = (r.dev || []).filter((x) => /^(light|switch)\./.test(x[0]) && !/hdmi/i.test(x[1] + ' ' + x[0]) && st[x[0]]), lo = LL.filter((x) => this._s(x[0]) === 'on').length;
       const cl = (r.dev || []).map((x) => x[0]).concat(r.clim ? [r.clim] : []).find((e) => /^climate\./.test(e) && st[e]), cs = cl && st[cl], tg = cs && cs.attributes.temperature;
@@ -3608,8 +3620,8 @@ class AuroraPulseCard extends AuroraBase {
       ${on('bt') ? `<button class="so-thm" data-a="stoth" title="Motyw: ${thm === 'auto' ? 'automatyczny' : thm === 'light' ? 'jasny' : 'ciemny'}"><ha-icon icon="${thm === 'auto' ? 'mdi:theme-light-dark' : thm === 'light' ? 'mdi:white-balance-sunny' : 'mdi:weather-night'}"></ha-icon></button>` : ''}</div>`; };
     const banner = mkBan();
     /* pokoje */
-    const mkRoomC = (r) => { const p = this._pal(r.c), t = r.t ? this._n(r.t) : null, h = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, occ = r.occ && this._s(r.occ) === 'on', lo = (r.dev || []).filter((x) => /^(light|switch)\./.test(x[0]) && !/hdmi/i.test(x[1] + ' ' + x[0]) && this._s(x[0]) === 'on').length;
-      return `<button class="so-k so-rm" data-a="room" data-r="${esc(r.id)}" style="--rc:${p[1]}"><span class="so-ra">${roomArt(r)}</span><span class="so-rt"><b>${esc(r.name)}</b><small>${r.occ ? (occ ? '<i class="on"></i>ktoś jest' : '<i></i>pusto') : ''}${lo ? `<em class="so-lo"><ha-icon icon="mdi:lightbulb-on"></ha-icon>${lo}</em>` : ''}</small></span><span class="so-rv"><b>${t !== null ? f1(t) + '°' : lx !== null ? Math.round(lx) + ' lx' : '—'}</b>${h === null ? '' : `<small>${Math.round(h)}%</small>`}</span></button>`; };
+    const mkRoomC = (r, mod) => { const p = this._pal(r.c), t = r.t ? this._n(r.t) : null, h = r.h ? this._n(r.h) : null, lx = r.lux ? this._n(r.lux) : null, occ = r.occ && this._s(r.occ) === 'on', lo = (r.dev || []).filter((x) => /^(light|switch)\./.test(x[0]) && !/hdmi/i.test(x[1] + ' ' + x[0]) && this._s(x[0]) === 'on').length;
+      return `<button class="so-k so-rm${mod ? ' so-rmm' : ''}" data-a="room" data-r="${esc(r.id)}" style="--rc:${p[1]}"><span class="so-ra">${mod ? `<ha-icon icon="${ROOM_MOD[roomKind(r)] || 'mdi:door-sliding'}"></ha-icon>` : roomArt(r)}</span><span class="so-rt"><b>${esc(r.name)}</b><small>${r.occ ? (occ ? '<i class="on"></i>ktoś jest' : '<i></i>pusto') : ''}${lo ? `<em class="so-lo"><ha-icon icon="mdi:lightbulb-on"></ha-icon>${lo}</em>` : ''}</small></span><span class="so-rv"><b>${t !== null ? f1(t) + '°' : lx !== null ? Math.round(lx) + ' lx' : '—'}</b>${h === null ? '' : `<small>${Math.round(h)}%</small>`}</span></button>`; };
     const rN = (X.rooms || []).length, rCol = rN <= 4 ? Math.max(1, rN) : rN <= 6 ? 3 : rN <= 8 ? 4 : Math.ceil(rN / 2);   /* rowne rzedy pokoi niezaleznie od szerokosci ekranu */
     const rooms = `<div class="so-rg" style="--rcol:${rCol}">${(X.rooms || []).map(mkRoomC).join('')}</div>`;
     /* szkola: najblizsze wydarzenia uczniow */

@@ -2089,6 +2089,7 @@ const roomKind = (r) => { const sx = (r.name || '') + ' ' + (r.id || ''), ic = r
   if (/controller|gamepad/.test(ic)) return 'game';
   if (/pok[oó]j|room|dzieci|kid/i.test(sx) || /flower|teddy|baby|rocket|unicorn/.test(ic)) return 'kid';
   return 'generic'; };
+const ROOM_MOD = {living: 'mdi:sofa-outline', kitchen: 'mdi:pot-steam-outline', bath: 'mdi:bathtub-outline', hall: 'mdi:coat-rack', kid: 'mdi:teddy-bear', game: 'mdi:gamepad-variant-outline', bed: 'mdi:bed-king-outline', office: 'mdi:desk', generic: 'mdi:home-outline'};   /* nowoczesne ikony pokoi (styl kafelka 'm') */
 const roomArt = (r) => `<svg class="art" viewBox="0 0 24 24" aria-hidden="true">${ROOM_LINE[roomKind(r)]}</svg>`;
 
 class AuroraPulseCard extends AuroraBase {
